@@ -71,6 +71,39 @@
 .lp-ticker-half span:after{content:"·";color:var(--lp-blue)}
 @keyframes lp-scroll{to{transform:translateX(-50%)}}
 
+/* stats strip */
+.lp-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;padding:clamp(36px,4vw,52px) 0 0}
+.lp-stat{display:flex;flex-direction:column;gap:4px;border-left:2px solid var(--lp-blue);padding-left:16px}
+.lp-stat b{font-size:clamp(26px,3vw,38px);font-weight:750;letter-spacing:-.03em;line-height:1}
+.lp-stat span{font-size:12px;color:var(--lp-sub);letter-spacing:.04em}
+
+/* use cases */
+.lp-cases{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.lp-case{background:var(--lp-card);border:1px solid var(--lp-line);border-radius:18px;padding:26px;display:flex;flex-direction:column;gap:10px;box-shadow:0 14px 40px -32px rgba(16,20,24,.3);transition:transform .15s,box-shadow .15s}
+.lp-case:hover{transform:translateY(-2px);box-shadow:0 20px 44px -30px rgba(16,20,24,.35)}
+.lp-case-glyph{display:inline-flex;align-items:center;justify-content:center;width:38px;height:38px;border-radius:11px;background:#EAF3FF;color:var(--lp-blue);font-size:17px}
+.lp-case h3{margin:4px 0 0;font-size:16.5px;font-weight:650;letter-spacing:-.01em}
+.lp-case p{margin:0;color:var(--lp-sub);font-size:13px;line-height:1.75;flex:1}
+.lp-case-link{font-size:13px;font-weight:600;color:var(--lp-blue)}
+.lp-case-link:hover{text-decoration:underline;text-underline-offset:3px}
+
+/* control band: full-bleed dark for rhythm */
+.lp-control{width:100vw;margin-left:calc(50% - 50vw);background:var(--lp-ink);color:#F4F6F3;padding:clamp(56px,7vw,92px) clamp(20px,4vw,56px)}
+.lp-control-grid{max-width:1200px;margin:0 auto;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(28px,5vw,72px);align-items:start}
+.lp-control .lp-kicker{color:#6CB8FF}
+.lp-control h2{margin:12px 0 14px;font-size:clamp(28px,3.4vw,44px);font-weight:700;letter-spacing:-.03em;line-height:1.1}
+.lp-control p{margin:0 0 24px;color:#C6CDC5;font-size:13.5px;line-height:1.8;max-width:400px}
+.lp-control a.lp-btn.ghost{background:transparent;color:#F4F6F3;border-color:#4A514A}
+.lp-control a.lp-btn.ghost:hover{border-color:#F4F6F3}
+.lp-control-list{list-style:none;margin:0;padding:34px 0 0;display:flex;flex-direction:column;gap:14px}
+.lp-control-list li{display:flex;gap:13px;align-items:flex-start;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.1);border-radius:13px;padding:15px 17px;font-size:13px;line-height:1.7;color:#E8ECE7}
+.lp-control-list li span{color:#28C840;font-weight:700;flex:none}
+
+/* pricing */
+.lp-pricing{background:var(--lp-card);border:1px solid var(--lp-line);border-radius:22px;padding:clamp(32px,4vw,52px);text-align:center;box-shadow:0 14px 40px -32px rgba(16,20,24,.3);margin-bottom:clamp(56px,7vw,96px)}
+.lp-pricing h2{margin:12px auto 10px;font-size:clamp(24px,3vw,38px);font-weight:700;letter-spacing:-.025em;max-width:720px;line-height:1.15}
+.lp-pricing p{margin:0 auto 24px;color:var(--lp-sub);font-size:13.5px;line-height:1.8;max-width:560px}
+
 /* sections */
 .lp-section{padding:clamp(56px,7vw,96px) 0}
 .lp-section-head{display:flex;align-items:baseline;justify-content:space-between;gap:24px;margin-bottom:36px}
@@ -146,6 +179,10 @@
 
 @media(max-width:960px){
   .lp-nav{display:none}
+  .lp-stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:22px}
+  .lp-cases{grid-template-columns:1fr}
+  .lp-control-grid{grid-template-columns:1fr}
+  .lp-control-list{padding-top:0}
   .lp-hero{padding-bottom:clamp(96px,12vw,130px)}
   .lp-hero-grid{grid-template-columns:1fr;align-items:start}
   .lp-window-main{width:100%;margin-top:-90px}
