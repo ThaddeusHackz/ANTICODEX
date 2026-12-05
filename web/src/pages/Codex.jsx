@@ -1,7 +1,8 @@
-import React, { useCallback, useEffect, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState, useReducer } from 'react';
 import { chatStream, workspace as workspaceApi, workspaceFs, egress as egressApi, mcp as mcpApi, rea as reaApi } from '../lib/api.js';
 import { Link } from 'react-router-dom';
 import { useApp, userKey } from '../lib/state.jsx';
+import {initialBuffers, editorBuffers} from '../lib/editor-buffers.js';
 import ModelPicker from '../ModelPicker.jsx';
 import { renderMarkdown } from '../lib/markdown.js';
 import { CopyBtn, Pill } from '../ui.jsx';
@@ -46,6 +47,10 @@ function DiffView({ hunks = [], truncated_hunks }) {
 }
 
 export default function CodexPage() {
+  const {user} = useApp();
+  return <EditorWorkspace key={String(user?.id ?? 'anon')} />;
+}
+function EditorWorkspace(){
   const { model, notify, user, effort } = useApp();
   const account = String(user?.id ?? 'anon');
   const fsKey = userKey('acx_fs', user?.id);
@@ -67,7 +72,8 @@ export default function CodexPage() {
   const [wsMode, setWsMode] = useState('checking'); // checking | real | demo
   const [nodes, setNodes] = useState({});           // dir path -> {dirs, files} | undefined
   const [openDirs, setOpenDirs] = useState({});     // dir path -> true
-  const [active, setActive] = useState(null);       // {path, content, base, truncated}
+  const [buffers,dispatch]=useReducer(editorBuffers,null,initialBuffers);
+  const active=buffers.files.get(buffers.current) || null;
   const [demoFs, setDemoFs] = useState(() => readFs(fsKey));
 
   // --- approvals ------------------------------------------------------------
@@ -143,24 +149,24 @@ export default function CodexPage() {
 
   // --- file ops ---------------------------------------------------------------
   async function openFile(p) {
+    if(buffers.files.has(p)){dispatch({type:'select',path:p});return;}
     const r = await workspaceFs.read(p, policy());
     if (r.needs_local) { setWsMode('demo'); return; }
     if (!r.ok) { notify(r.error || 'Could not open file'); return; }
-    setActive({ path: p, content: r.content, base: r.content, truncated: r.truncated });
+    dispatch({type:'open',path:p,content:r.content,truncated:r.truncated});
   }
 
   async function saveActive() {
-    if (!active) return;
-    const r = await workspaceFs.write(active.path, active.content, policy());
-    if (r.needs_approval) { askApproval('write', active.path, async () => {
-      const c = await workspaceFs.write(active.path, active.content, { ...policy(), confirm: true });
-      if (c.ok) { setActive((a) => ({ ...a, base: a.content })); setPending(null); notify(`Saved ${c.path} (${c.bytes} bytes)`); }
-      else { setPending(null); notify(c.error || 'Write failed'); }
-    }); return; }
-    if (r.error) { notify(r.error); return; }
-    setActive((a) => ({ ...a, base: a.content }));
-    notify(`Saved ${r.path} (${r.bytes} bytes)`);
-    loadDir(path0(active.path));
+    if(!active || active.truncated || active.content===active.base)return;
+    const {path:file,content}=active; const ack=()=>dispatch({type:'saved',path:file,content});
+    if(wsMode==='demo'){setDemoFs(fs=>({...fs,[file]:content}));ack();notify(`Saved ${file} in demo storage`);return;}
+    if(wsMode!=='real')return;
+    const write=async(approved=false)=>{
+      try{const r=await workspaceFs.write(file,content,{...policy(),...(approved?{confirm:true}:{})});
+        if(r.needs_approval&&!approved){askApproval('write',file,()=>write(true));return;}if(approved)setPending(null);
+        if(!r.ok){notify(r.error || 'Write failed');return;}ack();notify(`Saved ${file} (${r.bytes} bytes)`);loadDir(path0(file));
+      }catch{if(approved)setPending(null);notify('Save failed; your edits are still open.');}
+    };await write();
   }
 
   async function newFile() {
@@ -170,9 +176,9 @@ export default function CodexPage() {
     if (!r.ok && !r.needs_approval) { notify(r.error || 'Could not create file'); return; }
     if (r.needs_approval) { askApproval('write', name, async () => {
       const c = await workspaceFs.write(name, '', { ...policy(), confirm: true });
-      if (c.ok) { setPending(null); setActive({ path: c.path, content: '', base: '' }); loadDir(path0(c.path)); }
+      if (c.ok) { setPending(null); dispatch({type:'open',path:c.path,content:''}); loadDir(path0(c.path)); }
     }); return; }
-    setActive({ path: r.path, content: '', base: '' });
+    dispatch({type:'open',path:r.path,content:''});
     loadDir(path0(r.path));
   }
 
@@ -181,10 +187,10 @@ export default function CodexPage() {
     const r = await workspaceFs.rm(active.path, policy());
     if (r.needs_approval) { askApproval('rm', active.path, async () => {
       const c = await workspaceFs.rm(active.path, { ...policy(), confirm: true });
-      if (c.ok) { setPending(null); setActive(null); notify(`Removed ${c.removed}`); loadDir(path0(active.path)); }
+      if (c.ok) { setPending(null); dispatch({type:'close',path:active.path}); notify(`Removed ${c.removed}`); loadDir(path0(active.path)); }
     }); return; }
     if (!r.ok) { notify(r.error || 'Remove failed'); return; }
-    setActive(null); notify(`Removed ${r.removed}`); loadDir(path0(active.path));
+    dispatch({type:'close',path:active.path}); notify(`Removed ${r.removed}`); loadDir(path0(active.path));
   }
 
   const path0 = (p) => (String(p).includes('/') ? String(p).slice(0, String(p).lastIndexOf('/')) : '');
@@ -331,7 +337,7 @@ export default function CodexPage() {
     if (mentions.length && wsMode === 'real') {
       const missing = [];
       for (const rel of mentions) {
-        try { const r = await workspaceFs({ op: 'read', path: rel, cwd: cwd || undefined }); if (!r?.ok) missing.push(rel); }
+        try { const r = await workspaceFs.read(rel, policy()); if (!r?.ok) missing.push(rel); }
         catch { missing.push(rel); }
       }
       if (missing.length) say('These @mentions were not found in the workspace: ' + missing.map((m) => '`' + m + '`').join(', ') + '. Sending the prompt anyway.');
@@ -424,7 +430,7 @@ export default function CodexPage() {
 
   function applyProposalLocally(p, silent) {
     setProposals((ps) => ps.map((x) => x.id === p.id ? { ...x, applied: true } : x));
-    if (active?.path === p.path) setActive({ ...active, content: p.content, base: p.content });
+    dispatch({type:'external',path:p.path,content:p.content});
     if (!silent) notify(`Applied ${p.path} (+${p.added}/−${p.removed})`);
     else notify(`Auto-applied ${p.path} (+${p.added}/−${p.removed}) under ${mode}`);
     loadDir(path0(p.path));
@@ -509,7 +515,7 @@ export default function CodexPage() {
           <>
             {Object.keys(demoFs).map((f) => (
               <button key={f} className={`file-item ${active?.path === f ? 'active' : ''}`}
-                onClick={() => setActive({ path: f, content: demoFs[f], base: demoFs[f] })}>▤ {f}</button>
+                onClick={() => dispatch({type:'open',path:f,content:demoFs[f]})}>▤ {f}</button>
             ))}
             <div className="tiny" style={{ padding: 10, opacity: 0.8 }}>
               Virtual demo workspace — <Link to="/desktop" style={{ color: 'var(--accent)' }}>ANTICODEX Desktop</Link> (or your own <code>npm start</code>) edits a real folder here.
@@ -567,15 +573,19 @@ export default function CodexPage() {
       </div>
 
       <div className="editor-pane" id="workspace-editor" role="tabpanel" aria-labelledby="workspace-tab-editor">
+        <div className="row" role="group" aria-label="Open files" style={{overflowX:'auto',padding:'4px 8px',gap:4}}>
+          {[...buffers.files.values()].map(b=><button type="button" className="btn small" key={b.path} aria-pressed={b.path===buffers.current} onClick={()=>dispatch({type:'select',path:b.path})}>{b.path}{b.content!==b.base?' •':''}</button>)}
+          {active && <button type="button" className="btn small ghost" aria-label={`Close ${active.path}`} onClick={()=>{if(!dirty || window.confirm('Discard unsaved edits to this file?'))dispatch({type:'close',path:active.path});}}>Close file</button>}
+        </div>
         <div className="row between" style={{ padding: '10px 16px', borderBottom: '1px solid var(--border-soft)' }}>
           <b style={{ fontFamily: 'var(--mono)', fontSize: 12.5 }}>{active ? active.path : 'no file open'}</b>
           <div className="row" style={{ gap: 6 }}>
             {active && dirty && <Pill kind="warn">unsaved</Pill>}
-            {active?.truncated && <Pill kind="warn">truncated</Pill>}
+            {active?.truncated && <Pill kind="warn">Partial preview · read-only</Pill>}
             <Pill kind={sandbox === 'danger-full-access' ? 'warn' : 'ok'}>{sandbox}{net ? ' · net' : ''}</Pill>
             {active && <CopyBtn text={active.content} />}
             {active && <button className="btn small ghost" onClick={deleteActive}>rm</button>}
-            {active && <button className="btn small primary" disabled={!dirty} onClick={saveActive}>Save</button>}
+            {active && <button className="btn small primary" disabled={!dirty || active.truncated} onClick={saveActive}>Save</button>}
           </div>
         </div>
         {pending && (
@@ -591,7 +601,9 @@ export default function CodexPage() {
           <textarea
             value={active.content}
             spellCheck={false}
-            onChange={(e) => setActive((a) => ({ ...a, content: e.target.value }))}
+            aria-label={`Edit ${active.path}`} readOnly={!!active.truncated}
+            onKeyDown={e=>{if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='s'){e.preventDefault();void saveActive();}}}
+            onChange={e=>dispatch({type:'edit',path:active.path,content:e.target.value})}
             placeholder="empty file"
           />
         ) : (

@@ -24,8 +24,16 @@ function Shell({ children, foot }) {
   );
 }
 
+function WebsiteAccount({intent}) {
+  const [busy,setBusy]=useState(false); const [error,setError]=useState('');
+  if (!window.anticodexDesktop?.websiteAccount) return null;
+  return <section aria-label="Online account"><button type="button" className="auth-btn" disabled={busy} onClick={async()=>{
+    setBusy(true);setError('');try {const r=await window.anticodexDesktop.websiteAccount(intent);if(!r?.ok)setError(r?.error || 'Could not open the online account.');} catch {setError('Could not open the online account. Retry when online.');} finally {setBusy(false);}
+  }}>{busy ? 'Opening…' : intent==='signup' ? 'Create an online account with email' : 'Sign in to your online account with email'}</button>
+  <p className="auth-sub">Continue in a separate online workspace in this app. GitHub is not required. This will not link your local files.</p><Err error={error}/></section>;
+}
 function Err({ error }) {
-  return error ? <div className="auth-err">{error}</div> : null;
+  return error ? <div className="auth-err" role="alert">{error}</div> : null;
 }
 
 /** Copyable list of steps for a half-configured GitHub OAuth app. */
@@ -310,6 +318,7 @@ export function LoginPage() {
         if (/sign up|created with github/i.test(r.error || '')) sessionStorage.setItem('acx_pending_email', email);
         return;
       }
+      if (!r.token || !r.user) {setError('No session was returned. Please retry.');return;}
       signIn(r.token, r.user);
       await claimDesktopPair(r.user, r.token);
       notify(`Welcome back, ${r.user?.name || r.user?.email}`);
@@ -322,7 +331,7 @@ export function LoginPage() {
   return (
     <Shell foot={<>Don't have an account? <a onClick={() => nav('/signup')}>Sign up</a></>}>
       <h1 className="auth-title">Welcome back</h1>
-      <p className="auth-sub">Sign in to ANTICODEX</p>
+      <WebsiteAccount intent="login" /><p className="auth-sub">{window.anticodexDesktop?.websiteAccount ? "Other choices: GitHub pairing, or sign in with a device-only email account below." : "Sign in to ANTICODEX"}</p>
       <GitHubButton notify={notify} signIn={signIn} nav={nav} />
       <div className="auth-divider"><span>or</span></div>
       <form onSubmit={submit}>
@@ -382,12 +391,12 @@ export function SignupPage() {
   return (
     <Shell foot={<>Already have an account? <a onClick={() => nav('/login')}>Log in</a></>}>
       <h1 className="auth-title">Create your account</h1>
-      <p className="auth-sub">An email address and a password is all it takes</p>
+      <WebsiteAccount intent="signup" /><p className="auth-sub">{window.anticodexDesktop?.websiteAccount ? "Other choices: GitHub pairing, or create a device-only email account below." : "Create an account with your email address and a password."}</p>
       <GitHubButton notify={notify} signIn={signIn} nav={nav} />
       <div className="auth-divider"><span>or</span></div>
       <form onSubmit={submit}>
-        <label className="auth-label">Your name</label>
-        <input className="auth-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Display name" required minLength={2} />
+        <label className="auth-label" htmlFor="signup-name">Display name (optional)</label>
+        <input id="signup-name" className="auth-input" autoComplete="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="Display name" />
         <label className="auth-label">Email address</label>
         <input className="auth-input" type="email" autoComplete="username" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" required />
         <label className="auth-label">Password</label>
