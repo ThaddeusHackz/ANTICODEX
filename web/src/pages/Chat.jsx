@@ -392,11 +392,9 @@ export default function ChatPage() {
           <div className="hero">
             <h1>What can I do for you?</h1>
             <div className="sub">
-              {stats
-                ? `${stats.count.toLocaleString()} skills · ${stats.sandbox} runtime${stats.sandbox === 1 ? '' : 's'} · ${stats.daytona} · every model you have connected`
-                : 'Chat, Codex, Agents, Connectors — powered by your models'}
+              Chat, code, agents and media, powered by the models you connect.
             </div>
-            <div className="row wrap" style={{ justifyContent: 'center', gap: 5, marginTop: 6 }}>
+            <div className="hero-stats">
               {[
                 { label: 'Skills', value: stats ? stats.count.toLocaleString() : '…', to: '/skills', hint: 'retrievable, and grounded into every turn' },
                 { label: 'Sandbox', value: stats ? `${stats.sandbox} local · ${stats.daytona}` : '…', to: '/sandbox', hint: 'this machine, or Daytona over SSH' },
@@ -405,12 +403,12 @@ export default function ChatPage() {
               ].map((tile) => (
                 <button
                   key={tile.label}
-                  className="pill"
+                  className="pill hero-stat"
                   title={tile.hint}
                   onClick={() => navigate(tile.to)}
-                  style={{ cursor: 'pointer', padding: '4px 10px' }}
+                  style={{ cursor: 'pointer' }}
                 >
-                  {tile.label} <b style={{ marginLeft: 4 }}>{tile.value}</b>
+                  {tile.label} <b>{tile.value}</b>
                 </button>
               ))}
             </div>

@@ -697,7 +697,7 @@ globalThis.__mount = (route) => {
   ok('the SDK tab shows the client specimen', (win.document.getElementById('root')?.textContent || '').includes('createClient'));
   ok('landing has an honest FAQ', win.document.querySelectorAll('#root .lp-faq details').length >= 5 && /How do I get started/.test(landingText));
   const welcomeText = await mountAt('/welcome');
-  ok('/welcome renders the same public landing', /Eight surfaces/.test(welcomeText), welcomeText.slice(0, 120));
+  ok('/welcome renders the same public landing', /Everything in one place/.test(welcomeText), welcomeText.slice(0, 120));
   ok('landing mounts without uncaught errors', errors.length === 0, errors.join(' | ').slice(0, 200));
 
   console.log('\n— workspace data is per account —');

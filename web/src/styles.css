@@ -167,7 +167,7 @@ button { font-family: inherit; }
   line-height: 1.5; max-height: 240px; padding: 6px 8px;
 }
 .composer textarea::placeholder { color: var(--muted); }
-.composer-bar { display: flex; align-items: center; gap: 6px; padding: 4px 2px 2px; }
+.composer-bar { display: flex; align-items: center; gap: 8px; padding: 8px 6px 4px; }
 .chip-toggle {
   display: inline-flex; align-items: center; gap: 6px; height: 34px; padding: 0 12px;
   border-radius: 999px; border: 1px solid var(--border); background: transparent;
@@ -188,13 +188,22 @@ button { font-family: inherit; }
   background: linear-gradient(90deg, var(--cyan), var(--violet));
   -webkit-background-clip: text; background-clip: text; color: transparent;
 }
-.hero .sub { color: var(--muted); margin-bottom: 8px; }
+.hero .sub { color: var(--muted); margin-bottom: 10px; font-size: 13px; }
+.hero-stats { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 4px; }
+.pill.hero-stat {
+  background: transparent; border: 1px solid var(--border); color: var(--muted);
+  font-size: 11px; padding: 3px 10px; letter-spacing: .02em;
+}
+.pill.hero-stat b { font-weight: 500; color: var(--text-2); margin-left: 4px; }
+.pill.hero-stat:hover { border-color: var(--text-2); color: var(--text-2); }
 .suggest-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 18px 0 0; }
 .suggest-card {
-  text-align: left; background: var(--bg-composer); border: 1px solid var(--border);
-  color: var(--text-2); border-radius: 16px; padding: 12px 14px; cursor: pointer; font-size: 13.5px;
+  text-align: left; background: var(--bg-sidebar); border: 1px solid var(--border);
+  color: var(--muted); border-radius: 14px; padding: 11px 14px; cursor: pointer; font-size: 13px;
 }
-.suggest-card:hover { background: var(--hover); color: var(--text); }
+.suggest-card strong { font-weight: 550; color: var(--text-2); }
+.suggest-card:hover { background: var(--hover); color: var(--text-2); border-color: var(--text-2); }
+.suggest-card:hover strong { color: var(--text); }
 .disclaimer { text-align: center; color: var(--muted); font-size: 12px; padding: 10px 0 2px; }
 .typing { display: inline-flex; gap: 4px; padding: 6px 2px; }
 .typing i { width: 6px; height: 6px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite; }
@@ -427,6 +436,7 @@ h3 { font-size: 16px; }
   background: transparent; color: var(--text); padding: 12px 14px;
   font-family: var(--mono); font-size: 12.5px; line-height: 1.65; tab-size: 2;
 }
+.monaco-host { flex: 1 1 auto; min-height: 0; width: 100%; }
 .agent-pane { width: 392px; flex: none; display: flex; flex-direction: column; min-width: 0; background: var(--bg-sidebar); border-left: 1px solid var(--border); }
 .messages { flex: 1 1 auto; min-height: 0; overflow-y: auto; padding: 4px 12px; }
 /* avatar + bubble side by side (Chat.jsx stacks them vertically, so scope it) */
@@ -1423,7 +1433,7 @@ body { letter-spacing: 0.005em; }
 .composer-inner, .composer-box { background: var(--bg-composer); border: 1px solid var(--border); border-radius: 24px; box-shadow: var(--shadow); }
 .composer textarea { line-height: 1.6; }
 .hero, .empty-hero { text-align: center; padding: 3rem 1rem 2rem; }
-.hero h1, .empty-hero h1, .hero-title { font-family: Georgia, "Times New Roman", serif; font-weight: 500; font-size: clamp(1.8rem, 4vw, 2.6rem); letter-spacing: -0.015em; line-height: 1.15; color: var(--text); }
+.hero h1, .empty-hero h1, .hero-title { font-family: Georgia, "Times New Roman", serif; font-weight: 400; font-size: clamp(2.2rem, 5vw, 3.4rem); letter-spacing: -0.03em; line-height: 1.08; color: var(--text); }
 .hero p, .empty-hero p { color: var(--text-2); max-width: 34rem; margin: 0.6rem auto 0; }
 .mode-card, .card { border-radius: var(--radius); border: 1px solid var(--border); background: var(--bg-elev); transition: border-color 150ms ease, transform 150ms ease; }
 .mode-card:hover, .card:hover { border-color: var(--accent); transform: translateY(-1px); }

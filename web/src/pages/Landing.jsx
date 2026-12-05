@@ -5,7 +5,7 @@ import '../landing.css';
 
 // The public landing page. Pure presentation: no bridge calls, no account state,
 // so it renders identically on the website, in the packaged app and offline.
-// Claims here mirror README.md — keep them honest when the product moves.
+// Claims here mirror README.md. Keep them honest when the product moves.
 
 const PROVIDERS = [
   'NVIDIA NIM', 'Numes AI', 'DeepSeek', 'OpenAI', 'Anthropic',
@@ -14,13 +14,13 @@ const PROVIDERS = [
 
 const FEATURES = [
   { glyph: '⌗', title: 'Multi-model chat', body: 'One calm thread across 28 provider endpoints. Bring your own keys; switch models mid-conversation, retry any answer, search every chat.' },
-  { glyph: '⌘', title: 'Codex workspace', body: 'A code agent on a real folder: apply_patch envelopes, plans, cumulative diffs, JSONL rollouts and `anticodex resume` — with per-action approvals.' },
+  { glyph: '⌘', title: 'Codex workspace', body: 'A code agent working on a real folder you pick. Patch envelopes, plans, cumulative diffs and session rollouts you can resume from the CLI. Every write asks first.' },
   { glyph: '✳', title: 'Agent Studio', body: 'Plans, memory, skills and a tool log in one surface. Compose agents from the same provider layer the chat uses.' },
   { glyph: '▦', title: 'Images · Flux', body: 'Text-to-image through Flux endpoints, kept beside the conversation that prompted them.' },
   { glyph: '▶', title: 'Video · Hailuo', body: 'Text-to-video generation without leaving the workspace.' },
   { glyph: '⇄', title: 'Connectors · MCP', body: 'MCP servers plus Composio Connect (1,500+ apps). Local stdio spawning stays registry-only and policy-gated.' },
   { glyph: '▣', title: 'Computer Use', body: 'Screen and input control from the desktop app, under the same approval policy as every other tool.' },
-  { glyph: '✦', title: 'Skills & REA', body: 'An indexed skill atlas and Reverse Engineer Anything — evidence-backed teardowns, not guesses.' }
+  { glyph: '✦', title: 'Skills & REA', body: 'An indexed skill atlas plus Reverse Engineer Anything: teardowns backed by evidence you can check.' }
 ];
 
 const RAIL = [
@@ -33,7 +33,7 @@ const RAIL = [
   { glyph: '⇄', label: 'Connectors', kbd: '' }
 ];
 
-// Decorative product specimen, drawn in CSS — the surfaces it shows are real
+// Decorative product specimen, drawn in CSS. The surfaces it shows are real
 // (rail order mirrors App.jsx; the dirty tab and approval pill mirror Codex).
 function AppMockup() {
   return (
@@ -74,7 +74,7 @@ function AppMockup() {
 const WAYS = [
   {
     id: 'web', label: 'Web app', kicker: 'In the browser', title: 'The whole workspace, one tab.',
-    body: 'Chat, Codex, Agent Studio, images, video and connectors as a fast React app — installable as a PWA. Your threads sync to your account; local copies keep working offline.',
+    body: 'Chat, Codex, Agent Studio, images, video and connectors in a fast React app you can install as a PWA. Threads sync to your account, and local copies keep working offline.',
     cta: { to: '/signup', text: 'Open the web app' }
   },
   {
@@ -85,12 +85,12 @@ const WAYS = [
   {
     id: 'cli', label: 'CLI', kicker: 'In your shell', title: 'The same agent, in your terminal.',
     body: 'npx anticodex runs tasks with per-tool approvals; exec --json streams Codex-shaped events for scripts; resume picks up JSONL rollouts; doctor checks the bridge.',
-    cta: { to: '/install', text: 'Install the CLI' }
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-3.0.0.tgz', text: 'Download the CLI' }
   },
   {
     id: 'sdk', label: 'SDK', kicker: 'In your code', title: 'A typed client for the bridge.',
-    body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts, cancellation and structured errors — no hidden retries. Preview, unpublished.',
-    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/tree/main/sdk', text: 'Read the SDK source' }
+    body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts, cancellation and structured errors, with no hidden retries. This is a preview; download it from the release page.',
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-sdk-3.0.0.tgz', text: 'Download the SDK' }
   }
 ];
 
@@ -145,7 +145,7 @@ function WayVisual({ id }) {
       <div className="lp-app-bar"><i /><i /><i /><span>ANTICODEX · chat</span><em>model: your choice</em></div>
       <div className="lp-chat">
         <div className="lp-chat-user">Refactor the auth flow and add tests.</div>
-        <div className="lp-chat-ai"><b>ANTICODEX</b> Plan ready — 3 files, 2 new tests. Approve the first patch?</div>
+        <div className="lp-chat-ai"><b>ANTICODEX</b> Plan ready: 3 files, 2 new tests. Approve the first patch?</div>
         <div className="lp-chat-input">Ask anything… <span>↵</span></div>
       </div>
     </div>
@@ -153,9 +153,9 @@ function WayVisual({ id }) {
 }
 
 const FAQ = [
-  { q: 'How do I get started?', a: 'Create a free account and open the web app, or run your own bridge with npm start and point the CLI at it. The desktop app and PWA are on the Install page. No model key is needed to look around — a local demo provider answers without one.' },
-  { q: 'Which AI models power it?', a: 'Yours. ANTICODEX routes to 28 provider endpoints — NVIDIA NIM and Numes AI first, plus DeepSeek, OpenAI, Anthropic, Gemini, Grok, Kimi, Qwen and any OpenAI- or Anthropic-compatible gateway. Bring your own keys; switch models mid-conversation.' },
-  { q: 'Is it open source? What does it cost?', a: 'The code is Apache-2.0. You pay your providers directly for what you use — there is no markup layer and no bundled subscription. Keys resolve from the desktop keychain, your account, or the environment, never from source.' },
+  { q: 'How do I get started?', a: 'Create a free account and open the web app, or run your own bridge with npm start and point the CLI at it. The desktop app and PWA are on the Install page. You do not need a model key to look around; a local demo provider answers without one.' },
+  { q: 'Which AI models power it?', a: 'Yours. ANTICODEX routes to 28 provider endpoints: NVIDIA NIM and Numes AI first, plus DeepSeek, OpenAI, Anthropic, Gemini, Grok, Kimi, Qwen and any OpenAI- or Anthropic-compatible gateway. Bring your own keys and switch models mid-conversation.' },
+  { q: 'Is it open source? What does it cost?', a: 'The code is Apache-2.0. You pay your providers directly for what you use. There is no markup layer and no bundled subscription. Keys resolve from the desktop keychain, your account or the environment, never from source.' },
   { q: 'Where does my data live?', a: 'Local-first: JSON storage on the machine running the bridge, with optional Supabase sync for accounts. Workspaces, chats and keys are scoped per account, and the agent asks before it writes, deletes or runs.' },
   { q: 'Which platforms are supported?', a: 'The web app and PWA run anywhere modern; desktop builds ship for Windows and macOS; the CLI and SDK run on Node 20.3+. See the Install page for the current artifacts.' }
 ];
@@ -172,6 +172,7 @@ export default function LandingPage() {
             <a href="#features">Features</a>
             <a href="#bridge">Build your way</a>
             <a href="#faq">FAQ</a>
+            <a href="#download">Download</a>
             <Link to="/install">Install</Link>
             <a href="https://github.com/ThaddeusHackz/ANTICODEX" rel="noreferrer">GitHub</a>
           </nav>
@@ -187,7 +188,7 @@ export default function LandingPage() {
             <h1 className="lp-reveal lp-d1">Every model.<br /><em>One workspace.</em></h1>
             <p className="lp-reveal lp-d2">
               Chat-class conversation, Codex-class code agents, an agent studio, Flux images,
-              Hailuo video, MCP connectors and computer use — powered by your own model keys
+              Hailuo video, MCP connectors and computer use, powered by your own model keys
               across 28 provider endpoints. Local-first, BYOK, Apache-2.0.
             </p>
             <div className="lp-cta lp-reveal lp-d3">
@@ -216,9 +217,9 @@ export default function LandingPage() {
           <div className="lp-section-head">
             <div>
               <div className="lp-kicker">What is inside</div>
-              <h2>Eight surfaces, one ledger.</h2>
+              <h2>Everything in one place.</h2>
             </div>
-            <p className="note">Every feature goes through the same bridge and the same approval policy. Nothing here is a mock.</p>
+            <p className="note">Every feature runs through the same bridge and the same approval policy.</p>
           </div>
           <div className="lp-ledger">
             {FEATURES.map((f, i) => (
@@ -238,7 +239,7 @@ export default function LandingPage() {
               <div className="lp-kicker">One bridge, four front doors</div>
               <h2>Build your way.</h2>
             </div>
-            <p className="note">Web, desktop, CLI and SDK all speak to the same api/bridge.js — a fix that lands in one lands in all.</p>
+            <p className="note">Web, desktop, CLI and SDK all speak to the same api/bridge.js, so a fix that lands in one lands in all.</p>
           </div>
           <div className="lp-ways" role="tablist" aria-label="Ways to run ANTICODEX">
             {WAYS.map((w) => (
@@ -262,7 +263,7 @@ export default function LandingPage() {
           <div className="lp-section-head">
             <div>
               <div className="lp-kicker">Questions</div>
-              <h2>Asked often, answered honestly.</h2>
+              <h2>Frequently asked questions</h2>
             </div>
           </div>
           <div className="lp-faq">
@@ -273,6 +274,37 @@ export default function LandingPage() {
               </details>
             ))}
           </div>
+        </section>
+
+        <section className="lp-section" id="download" aria-label="Download">
+          <div className="lp-section-head">
+            <div>
+              <div className="lp-kicker">v3.0.0</div>
+              <h2>Download the tools.</h2>
+            </div>
+            <p className="note">Packages are attached to the GitHub release. Desktop installers are listed on the Install page.</p>
+          </div>
+          <div className="lp-downloads">
+            <div className="lp-dl">
+              <h3>CLI</h3>
+              <p>The terminal agent: tasks, exec --json, resume and doctor. Node 20.3 or newer.</p>
+              <code>npm install -g ./anticodex-3.0.0.tgz</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-3.0.0.tgz">Download CLI</a>
+            </div>
+            <div className="lp-dl">
+              <h3>SDK</h3>
+              <p>Typed JavaScript client for the bridge: health, models, me and chat. No runtime dependencies.</p>
+              <code>npm install ./anticodex-sdk-3.0.0.tgz</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-sdk-3.0.0.tgz">Download SDK</a>
+            </div>
+            <div className="lp-dl">
+              <h3>Desktop app</h3>
+              <p>Windows, macOS and Linux builds, plus the installable PWA. Pair it with your account in one step.</p>
+              <code>Windows · macOS · Linux · PWA</code>
+              <Link className="lp-btn small" to="/install">Install options</Link>
+            </div>
+          </div>
+          <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.0.0" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.0.0</a></p>
         </section>
 
         <section className="lp-section" aria-label="Install">
