@@ -30,6 +30,7 @@ One workspace for every way you work with AI, running on **your** model keys acr
 
 **New in v3.1.x**
 
+- **No sign-in wall in the local apps**: the desktop app and the IDE open straight into the workspace. An account is optional, for sync only. The SDK never required one.
 - **ANTICODEX IDE**: the code workspace as its own app for Windows, macOS and Linux, with the Monaco editor (the engine VS Code uses).
 - **Grok bot in the CLI**: `anticodex grok` on your xAI key, any provider key, or the local demo core. Persistent sessions, JSON events, REPL.
 - **Desktop email accounts fixed**: create an account and sign in with email in the desktop app. Online account (website ledger) or device-only, your explicit choice. No GitHub required.
@@ -42,8 +43,8 @@ One workspace for every way you work with AI, running on **your** model keys acr
 |---|---|---|
 | **Desktop app** (full workspace) | [Windows x64 · macOS arm64/x64 · Linux x64/arm64](https://github.com/ThaddeusHackz/ANTICODEX/releases/latest) | unzip, run `ANTICODEX.exe` / `ANTICODEX.app` / `ANTICODEX` |
 | **IDE app** (code workspace) | [Same five targets](https://github.com/ThaddeusHackz/ANTICODEX/releases/latest) | unzip, run `ANTICODEX-IDE` |
-| **CLI** (agent + Grok bot) | [`anticodex-3.1.1.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.1/anticodex-3.1.1.tgz) | `npm install -g ./anticodex-3.1.1.tgz` |
-| **SDK** (typed client, preview) | [`anticodex-sdk-3.1.1.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.1/anticodex-sdk-3.1.1.tgz) | `npm install ./anticodex-sdk-3.1.1.tgz` |
+| **CLI** (agent + Grok bot) | [`anticodex-3.1.2.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-3.1.2.tgz) | `npm install -g ./anticodex-3.1.2.tgz` |
+| **SDK** (typed client, preview) | [`anticodex-sdk-3.1.2.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-sdk-3.1.2.tgz) | `npm install ./anticodex-sdk-3.1.2.tgz` |
 | **Web / PWA** | [anticodex.vercel.app](https://anticodex.vercel.app) | open, or install from the browser |
 
 Builds are unsigned: your OS may ask you to confirm the first launch (macOS: right-click, Open). Everything works keyless in **demo mode** so you can explore before adding keys.
@@ -159,6 +160,7 @@ CI runs the matrix on Node 20 and 22 (Electron 31 embeds the 20 line; Vercel run
 
 | Version | What shipped | Notes |
 |---|---|---|
+| **3.1.2** | No sign-in wall in the desktop app and IDE | [RELEASE-3.1.2](docs/RELEASE-3.1.2.md) |
 | **3.1.1** | Desktop email accounts fixed (online / device-only authority) | [RELEASE-3.1.1](docs/RELEASE-3.1.1.md) |
 | **3.1.0** | IDE app, Grok bot, full downloads | [RELEASE-3.1.0](docs/RELEASE-3.1.0.md) |
 | **3.0.0** | Agent Teams, Sites, shared UI, MCP ownership isolation | [RELEASE-3.0.0](docs/RELEASE-3.0.0.md) |
