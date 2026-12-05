@@ -209,10 +209,11 @@ for (const arch of ARCHS) {
     run('ditto', ['-c', '-k', '--keepParent', appPath, zipPath]);
     log(`  ✓ zip: ${path.relative(ROOT, zipPath)}`);
   } else {
-    // electron-packager can build the .app on Linux, but the release asset is
-    // produced on macOS (ditto preserves symlinks and resource forks correctly).
-    try { fs.rmSync(zipPath, { force: true }); } catch { /* none */ }
-    log('  ! ditto is macOS-only; leaving the .app directory as the artifact');
+    // Cross-built .app bundles have no resource forks; Info-ZIP with -y keeps
+    // the framework symlinks intact, which is what macOS needs to unpack them.
+    // Same asset name the release workflow checks.
+    run('zip', ['-qry', zipPath, NAME], { cwd: OUT });
+    log(`  ✓ zip (cross-built, unsigned): ${path.relative(ROOT, zipPath)}`);
   }
 
   if (RELEASE && onMac && capture('which', ['hdiutil'])) {
