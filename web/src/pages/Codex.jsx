@@ -3,6 +3,7 @@ import { chatStream, workspace as workspaceApi, workspaceFs, egress as egressApi
 import { Link } from 'react-router-dom';
 import { useApp, userKey } from '../lib/state.jsx';
 import {initialBuffers, editorBuffers} from '../lib/editor-buffers.js';
+import CodeEditor from '../lib/code-editor.jsx';
 import ModelPicker from '../ModelPicker.jsx';
 import { renderMarkdown } from '../lib/markdown.js';
 import { CopyBtn, Pill } from '../ui.jsx';
@@ -598,13 +599,14 @@ function EditorWorkspace(){
           </div>
         )}
         {active ? (
-          <textarea
+          <CodeEditor
+            key={active.path}
             value={active.content}
-            spellCheck={false}
-            aria-label={`Edit ${active.path}`} readOnly={!!active.truncated}
-            onKeyDown={e=>{if((e.metaKey||e.ctrlKey) && e.key.toLowerCase()==='s'){e.preventDefault();void saveActive();}}}
-            onChange={e=>dispatch({type:'edit',path:active.path,content:e.target.value})}
-            placeholder="empty file"
+            path={active.path}
+            readOnly={!!active.truncated}
+            ariaLabel={`Edit ${active.path}`}
+            onChange={(content)=>dispatch({type:'edit',path:active.path,content})}
+            onSave={()=>void saveActive()}
           />
         ) : (
           <div className="muted" style={{ padding: 16, flex: 1 }}>Select a file from the tree.</div>

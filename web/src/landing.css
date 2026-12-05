@@ -129,6 +129,17 @@
 .lp-term pre i{color:var(--muted);font-style:normal}
 .lp-term pre u{color:var(--accent);text-decoration:none}
 
+/* downloads */
+.lp-downloads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lp-dl{border:1px solid var(--border);border-radius:14px;background:var(--bg-sidebar);padding:22px;display:flex;flex-direction:column;gap:10px}
+.lp-dl h3{margin:0;font-size:15px;font-weight:600}
+.lp-dl p{margin:0;color:var(--text-2);font-size:12px;line-height:1.8;flex:1}
+.lp-dl code{font-family:var(--mono,ui-monospace,monospace);font-size:10.5px;color:var(--text-2);border:1px solid var(--border);border-radius:8px;background:var(--bg);padding:8px 10px;overflow-x:auto;white-space:nowrap}
+.lp-dl .lp-btn{align-self:flex-start}
+.lp-dl-note{color:var(--muted);font-size:11px;margin:18px 0 0}
+.lp-dl-note a{color:var(--text-2);text-decoration:underline;text-underline-offset:3px}
+.lp-dl-note a:hover{color:var(--text)}
+
 /* install band */
 .lp-install{border:1px solid var(--border);border-radius:18px;background:var(--bg-sidebar);padding:clamp(28px,4vw,48px);display:flex;align-items:center;justify-content:space-between;gap:26px;flex-wrap:wrap}
 .lp-install h2{font-family:Georgia,serif;font-weight:400;font-size:clamp(24px,2.8vw,36px);letter-spacing:-.03em;margin:10px 0 8px}
@@ -149,6 +160,7 @@
   .lp-hero{grid-template-columns:1fr}
   .lp-app-body{grid-template-columns:140px minmax(0,1fr)}
   .lp-way-panel{grid-template-columns:1fr}
+  .lp-downloads{grid-template-columns:1fr}
   .lp-row{grid-template-columns:44px 32px minmax(0,1fr);gap:12px}
   .lp-row p{grid-column:2/4}
   .lp-nav{display:none}

@@ -1,4 +1,6 @@
-# ANTICODEX 3.0.0 — draft, not released
+# ANTICODEX 3.0.0
+
+Status: published 2026-12-05 (GitHub release v3.0.0). The original draft scope from PR #28 is below, followed by the release addendum.
 
 ## Implemented scope
 
@@ -18,3 +20,22 @@
 ## Evidence
 
 `tests/test-v3.mjs` exercises validation/escaping, request isolation, real JSON-store CRUD, OAuth single-use claims, bounded team coordination, failure/cancellation behavior, and browser/native transport contracts. `tests/test-v3-ui.mjs` mounts both new pages and exercises preview, style/device switching, save/export, errors and account changes. The existing CI matrix includes both suites.
+
+## Release addendum (2026-12-05)
+
+What shipped on top of the draft scope, with evidence:
+
+- **Desktop accounts** (PR #30): online email login/signup opens the HTTPS website in a sandboxed Electron window (own persistent partition, no preload, no Node integration). Display name is optional; Unicode names and plus-addresses are accepted. Logout captures the token before clearing storage. Seen: `tests/test-transform-starter.mjs` 10/10, mounted UI harness PASS. Unknown: behavior on installed Windows/macOS/Linux binaries; no native session handoff yet.
+- **Codex editor** (PR #30 + this release): multi-file buffers with dirty-tab protection, Ctrl/Cmd+S, read-only partial previews. This release adds Monaco (the editor engine VS Code uses) vendored locally at `/monaco/vs`, loaded at runtime with the plain textarea as the fallback whenever layout or the loader is unavailable (jsdom, offline-first paint). Seen: build output, mount harness, `tests/test-transform-ui.mjs`. Not claimed: parity with or superiority over VS Code; no LSP/DAP/extension host.
+- **CLI**: `doctor`, `--version`, JSON-mode exit-code correctness, `text` provider responses. Seen: `tests/test-cli.mjs` 9/9 and the starter harness. The v3.0.0 GitHub release attaches `anticodex-3.0.0.tgz` (npm pack of this repo; install with `npm install -g ./anticodex-3.0.0.tgz`). Not published to the npm registry.
+- **SDK**: `sdk/` ES module + TypeScript declarations (health, models, me, text chat), no runtime dependencies. The release attaches `anticodex-sdk-3.0.0.tgz`. Preview quality; no stable-API guarantee; not published to the npm registry.
+- **Landing page** (PRs #31, #32 + this release): public `/` and `/welcome`, product specimen hero, Build-your-way tabs, FAQ, and a Download section pointing at the v3.0.0 release artifacts. Copy rewritten in plain language without em-dashes.
+- **Chat home polish**: larger serif hero with tighter tracking, quieter stat strip, roomier composer bar, receding suggestion cards. Seen: `tests/test-ui27.mjs`, `tests/test-web.mjs`, mount harness.
+- **Composio Connect**: the owner-approved shared key slot was updated by the owner on 2026-12-05; `COMPOSIO_API_KEY` env or Admin → Keys overrides it. Live OAuth per app still requires each user's own approval in the browser.
+- **Numes AI**: already pinned in `lib/catalog.js` with `models_dynamic: true`; Sync models replaces the pinned ids with whatever the key can reach. No change needed.
+
+Release gates still open (owner tasks, not verified here):
+
+1. Build and sign desktop installers (Windows, macOS, Linux) on the target platforms and run the playbook-01 account lifecycle on clean profiles. This sandbox is Linux-only and cannot produce or verify signed .exe/.dmg artifacts.
+2. Apply the Supabase migration if Supabase is configured (still not executed).
+3. npm registry publication of CLI/SDK, if desired, under the owner's npm account.

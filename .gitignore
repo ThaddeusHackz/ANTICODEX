@@ -30,3 +30,4 @@ relay/work/
 # web/public/ is what ships. `npm run apis -- --refresh` re-fetches it.
 vendor/public-apis-README.md
 data/rollouts/
+web/public/monaco/
