@@ -32,6 +32,24 @@ function WebsiteAccount({intent}) {
   }}>{busy ? 'Opening…' : intent==='signup' ? 'Create an online account with email' : 'Sign in to your online account with email'}</button>
   <p className="auth-sub">Continue in a separate online workspace in this app. GitHub is not required. This will not link your local files.</p><Err error={error}/></section>;
 }
+function AccountMode() {
+  const has = typeof window !== 'undefined' && window.anticodexDesktop?.account;
+  const [mode, setMode] = useState(() => sessionStorage.getItem('acx_account_mode') || 'online');
+  if (!has) return null;
+  const pick = (m) => { sessionStorage.setItem('acx_account_mode', m); setMode(m); };
+  return (
+    <div className="auth-mode">
+      <div className="auth-mode-switch" role="group" aria-label="Account type">
+        <button type="button" aria-pressed={mode === 'online'} onClick={() => pick('online')}>Online account</button>
+        <button type="button" aria-pressed={mode === 'device'} onClick={() => pick('device')}>Use only on this device</button>
+      </div>
+      <p className="auth-sub">{mode === 'online'
+        ? 'Syncs with the ANTICODEX website. Sign in with your website account, or create one here.'
+        : 'Stays on this computer only. It will not exist on the website.'}</p>
+    </div>
+  );
+}
+
 function Err({ error }) {
   return error ? <div className="auth-err" role="alert">{error}</div> : null;
 }
@@ -331,7 +349,7 @@ export function LoginPage() {
   return (
     <Shell foot={<>Don't have an account? <a onClick={() => nav('/signup')}>Sign up</a></>}>
       <h1 className="auth-title">Welcome back</h1>
-      <WebsiteAccount intent="login" /><p className="auth-sub">{window.anticodexDesktop?.websiteAccount ? "Other choices: GitHub pairing, or sign in with a device-only email account below." : "Sign in to ANTICODEX"}</p>
+      <AccountMode /><p className="auth-sub">{window.anticodexDesktop?.account ? 'Email and password below. GitHub pairing is optional.' : 'Sign in to ANTICODEX'}</p>
       <GitHubButton notify={notify} signIn={signIn} nav={nav} />
       <div className="auth-divider"><span>or</span></div>
       <form onSubmit={submit}>
@@ -345,6 +363,7 @@ export function LoginPage() {
       <div style={{ textAlign: 'right', marginTop: 10 }}>
         <a className="auth-link" onClick={() => { signOut?.(); nav('/forgot'); }}>Forgot your password?</a>
       </div>
+      <WebsiteAccount intent="login" />
     </Shell>
   );
 }
@@ -391,7 +410,7 @@ export function SignupPage() {
   return (
     <Shell foot={<>Already have an account? <a onClick={() => nav('/login')}>Log in</a></>}>
       <h1 className="auth-title">Create your account</h1>
-      <WebsiteAccount intent="signup" /><p className="auth-sub">{window.anticodexDesktop?.websiteAccount ? "Other choices: GitHub pairing, or create a device-only email account below." : "Create an account with your email address and a password."}</p>
+      <AccountMode /><p className="auth-sub">{window.anticodexDesktop?.account ? 'An email address and a password is all it takes.' : 'Create an account with your email address and a password.'}</p>
       <GitHubButton notify={notify} signIn={signIn} nav={nav} />
       <div className="auth-divider"><span>or</span></div>
       <form onSubmit={submit}>
@@ -409,6 +428,7 @@ export function SignupPage() {
         Your chats sync to this account. We only email you if the owner turns on
         email verification.
       </div>
+      <WebsiteAccount intent="signup" />
     </Shell>
   );
 }

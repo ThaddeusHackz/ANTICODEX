@@ -505,6 +505,14 @@ h3 { font-size: 16px; }
 }
 .auth-card h1 { font-size: 21px; margin: 0; }
 .auth-card .sub { color: var(--text-2); font-size: 13.5px; margin: 0 0 4px; }
+.auth-mode { margin: 6px 0 10px; }
+.auth-mode-switch { display: flex; gap: 6px; }
+.auth-mode-switch button {
+  flex: 1; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--border);
+  background: transparent; color: var(--text-2); font-size: 12px; cursor: pointer;
+}
+.auth-mode-switch button[aria-pressed="true"] { border-color: var(--accent); color: var(--text); background: #0285ff14; }
+.auth-mode .auth-sub { margin: 8px 0 0; font-size: 12px; }
 .spark { box-shadow: 0 24px 70px -30px #000c, 0 0 0 1px #ffffff08 inset; }
 .switch {
   width: 40px; height: 23px; flex: none; border-radius: 999px; cursor: pointer; position: relative;

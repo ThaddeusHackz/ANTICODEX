@@ -174,15 +174,32 @@ export const syncModels = (payload) => api('sync_models', payload);
 export const config = () => api('config');
 export const testEndpoint = (payload) => api('test_endpoint', payload);
 
+// Desktop email accounts go through the dedicated main-process authority
+// (website ledger by default, device-only by explicit choice). The mode is
+// remembered for the whole lifecycle: verify, resend, reset and logout all
+// submit to the ledger that issued the challenge. In a plain browser this
+// falls through to the same-origin bridge exactly as before.
+async function authCall(action, payload = {}) {
+  if (typeof window !== 'undefined' && window.anticodexDesktop?.account) {
+    const mode = sessionStorage.getItem('acx_account_mode') || 'online';
+    try {
+      return await window.anticodexDesktop.account(action, { ...payload, mode });
+    } catch {
+      return { ok: false, error: 'The desktop account bridge did not answer. Try again.' };
+    }
+  }
+  return api(action, payload);
+}
+
 export const auth = {
-  register: (p) => api('register', p),
-  verifyCode: (p) => api('verify_code', p),
-  resend: (p) => api('resend_code', p),
-  login: (p) => api('login', p),
+  register: (p) => authCall('register', p),
+  verifyCode: (p) => authCall('verify_code', p),
+  resend: (p) => authCall('resend_code', p),
+  login: (p) => authCall('login', p),
   me: () => api('me'),
-  logout: () => api('logout', {}).catch(() => ({ ok: true })),
-  forgot: (p) => api('forgot', p),
-  reset: (p) => api('reset', p),
+  logout: () => authCall('logout', {}).catch(() => ({ ok: true })),
+  forgot: (p) => authCall('forgot', p),
+  reset: (p) => authCall('reset', p),
   github: (p) => api('github_login', p || {}),
   oauthCallback: (p) => api('oauth_callback', p)
 };
