@@ -683,6 +683,19 @@ globalThis.__mount = (route) => {
   ok('signed-out / renders the landing page', /Every model/.test(landingText) && /One workspace/.test(landingText), landingText.slice(0, 120));
   ok('landing offers signup and sign-in links', Boolean(win.document.querySelector('#root a[href="/signup"]')) && Boolean(win.document.querySelector('#root a[href="/login"]')));
   ok('landing names the real surfaces', /Codex workspace/.test(landingText) && /Connectors/.test(landingText) && /28 provider endpoints/.test(landingText), landingText.slice(0, 200));
+  // Qoder-style product story: a tab per front door, each with its own specimen,
+  // and an honest FAQ. The tabs must actually switch panels, not just look clickable.
+  const wayTabs = [...win.document.querySelectorAll('#root [role="tab"]')].map((b) => b.textContent);
+  ok('landing offers Web / Desktop / CLI / SDK tabs', ['Web app', 'Desktop', 'CLI', 'SDK'].every((t) => wayTabs.includes(t)), wayTabs.join(','));
+  const cliTab = [...win.document.querySelectorAll('#root [role="tab"]')].find((b) => b.textContent === 'CLI');
+  cliTab.click();
+  await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('npx anticodex'));
+  ok('the CLI tab shows the terminal specimen', (win.document.getElementById('root')?.textContent || '').includes('anticodex doctor'));
+  const sdkTab = [...win.document.querySelectorAll('#root [role="tab"]')].find((b) => b.textContent === 'SDK');
+  sdkTab.click();
+  await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('@anticodex/sdk'));
+  ok('the SDK tab shows the client specimen', (win.document.getElementById('root')?.textContent || '').includes('createClient'));
+  ok('landing has an honest FAQ', win.document.querySelectorAll('#root .lp-faq details').length >= 5 && /How do I get started/.test(landingText));
   const welcomeText = await mountAt('/welcome');
   ok('/welcome renders the same public landing', /Eight surfaces/.test(welcomeText), welcomeText.slice(0, 120));
   ok('landing mounts without uncaught errors', errors.length === 0, errors.join(' | ').slice(0, 200));
