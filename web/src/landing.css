@@ -130,7 +130,7 @@
 .lp-term pre u{color:var(--accent);text-decoration:none}
 
 /* downloads */
-.lp-downloads{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.lp-downloads{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}
 .lp-dl{border:1px solid var(--border);border-radius:14px;background:var(--bg-sidebar);padding:22px;display:flex;flex-direction:column;gap:10px}
 .lp-dl h3{margin:0;font-size:15px;font-weight:600}
 .lp-dl p{margin:0;color:var(--text-2);font-size:12px;line-height:1.8;flex:1}

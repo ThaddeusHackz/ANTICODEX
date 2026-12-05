@@ -1,0 +1,18 @@
+{
+  "name": "anticodex-ide",
+  "productName": "ANTICODEX IDE",
+  "version": "3.1.0",
+  "description": "ANTICODEX IDE: the Codex code workspace as a standalone app. Monaco editor, agent with approvals, terminal runner.",
+  "main": "main.mjs",
+  "type": "module",
+  "author": "ANTICODEX",
+  "license": "Apache-2.0",
+  "scripts": {
+    "start": "electron .",
+    "package": "node package-ide.mjs"
+  },
+  "devDependencies": {
+    "electron": "^31.3.1",
+    "electron-packager": "^17.1.2"
+  }
+}

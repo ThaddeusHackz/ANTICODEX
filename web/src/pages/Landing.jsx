@@ -85,12 +85,12 @@ const WAYS = [
   {
     id: 'cli', label: 'CLI', kicker: 'In your shell', title: 'The same agent, in your terminal.',
     body: 'npx anticodex runs tasks with per-tool approvals; exec --json streams Codex-shaped events for scripts; resume picks up JSONL rollouts; doctor checks the bridge.',
-    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-3.0.0.tgz', text: 'Download the CLI' }
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.0/anticodex-3.1.0.tgz', text: 'Download the CLI' }
   },
   {
     id: 'sdk', label: 'SDK', kicker: 'In your code', title: 'A typed client for the bridge.',
     body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts, cancellation and structured errors, with no hidden retries. This is a preview; download it from the release page.',
-    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-sdk-3.0.0.tgz', text: 'Download the SDK' }
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.0/anticodex-sdk-3.1.0.tgz', text: 'Download the SDK' }
   }
 ];
 
@@ -279,7 +279,7 @@ export default function LandingPage() {
         <section className="lp-section" id="download" aria-label="Download">
           <div className="lp-section-head">
             <div>
-              <div className="lp-kicker">v3.0.0</div>
+              <div className="lp-kicker">v3.1.0</div>
               <h2>Download the tools.</h2>
             </div>
             <p className="note">Packages are attached to the GitHub release. Desktop installers are listed on the Install page.</p>
@@ -288,14 +288,20 @@ export default function LandingPage() {
             <div className="lp-dl">
               <h3>CLI</h3>
               <p>The terminal agent: tasks, exec --json, resume and doctor. Node 20.3 or newer.</p>
-              <code>npm install -g ./anticodex-3.0.0.tgz</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-3.0.0.tgz">Download CLI</a>
+              <code>npm install -g ./anticodex-3.1.0.tgz</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.0/anticodex-3.1.0.tgz">Download CLI</a>
             </div>
             <div className="lp-dl">
               <h3>SDK</h3>
               <p>Typed JavaScript client for the bridge: health, models, me and chat. No runtime dependencies.</p>
-              <code>npm install ./anticodex-sdk-3.0.0.tgz</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.0.0/anticodex-sdk-3.0.0.tgz">Download SDK</a>
+              <code>npm install ./anticodex-sdk-3.1.0.tgz</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.0/anticodex-sdk-3.1.0.tgz">Download SDK</a>
+            </div>
+            <div className="lp-dl">
+              <h3>IDE app</h3>
+              <p>ANTICODEX IDE: the code workspace as its own app. Monaco editor, agent with approvals, terminal runner. Windows, macOS and Linux.</p>
+              <code>ANTICODEX-IDE-3.1.0-*.zip</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.0">Download IDE</a>
             </div>
             <div className="lp-dl">
               <h3>Desktop app</h3>
@@ -304,7 +310,7 @@ export default function LandingPage() {
               <Link className="lp-btn small" to="/install">Install options</Link>
             </div>
           </div>
-          <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.0.0" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.0.0</a></p>
+          <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.0" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.0</a></p>
         </section>
 
         <section className="lp-section" aria-label="Install">
