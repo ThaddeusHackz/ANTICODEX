@@ -76,7 +76,7 @@ function createWindow() {
     backgroundColor: '#212121',
     title: 'ANTICODEX IDE',
     autoHideMenuBar: false,
-    webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true }
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   win.loadURL(`${apiBase}/codex`);
   win.webContents.setWindowOpenHandler(({ url }) => {
@@ -91,7 +91,7 @@ function buildMenu() {
     {
       label: 'File',
       submenu: [
-        { label: 'New Chat Window', click: () => { const w = new BrowserWindow({ width: 1200, height: 860, backgroundColor: '#212121', title: 'ANTICODEX', webPreferences: { contextIsolation: true, nodeIntegration: false, sandbox: true } }); w.loadURL(`${apiBase}/`); } },
+        { label: 'New Chat Window', click: () => { const w = new BrowserWindow({ width: 1200, height: 860, backgroundColor: '#212121', title: 'ANTICODEX', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } }); w.loadURL(`${apiBase}/`); } },
         { type: 'separator' },
         { role: 'quit' }
       ]

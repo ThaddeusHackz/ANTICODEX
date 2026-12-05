@@ -386,18 +386,24 @@ function Shell({ children }) {
   );
 }
 
+// The packaged desktop app and the IDE are local products: they open straight
+// into the workspace with no sign-in wall. Signing in stays optional (rail →
+// Sign in) for account sync. The website keeps its accounts gate.
+const isLocalApp = () => typeof window !== 'undefined' && Boolean(window.anticodexDesktop || window.anticodexLocal);
+
 function Guarded({ children }) {
   const { user } = useApp();
-  if (!user) return <Navigate to="/login" replace />;
+  if (!user && !isLocalApp()) return <Navigate to="/login" replace />;
   return children;
 }
 
 // Signed-out visitors get the public landing page at `/` instead of a bare
 // redirect to the login form; signed-in behavior is unchanged (Shell + Chat).
-// `/welcome` is the same page as an explicit, shareable URL.
+// `/welcome` is the same page as an explicit, shareable URL. Local apps skip
+// the landing and open the chat directly.
 function HomeRoute() {
   const { user } = useApp();
-  if (!user) return <LandingPage />;
+  if (!user && !isLocalApp()) return <LandingPage />;
   return <Shell><ChatPage /></Shell>;
 }
 

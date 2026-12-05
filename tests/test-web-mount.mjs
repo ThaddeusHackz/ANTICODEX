@@ -703,6 +703,17 @@ globalThis.__mount = (route) => {
   ok('/welcome renders the same public landing', /Everything in one place/.test(welcomeText), welcomeText.slice(0, 120));
   ok('landing mounts without uncaught errors', errors.length === 0, errors.join(' | ').slice(0, 200));
 
+  // Local products (desktop app, IDE) have no sign-in wall: the workspace opens
+  // anonymously; signing in stays optional for sync. The website keeps the gate.
+  win.eval('window.anticodexLocal = true');
+  const localCodex = await mountAt('/codex');
+  await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('Codex agent'));
+  const localCodexText = win.document.getElementById('root').textContent.replace(/\s+/g, ' ');
+  ok('local app opens Codex with no account', /Codex agent/.test(localCodexText) && !/Welcome back/.test(localCodexText), localCodexText.slice(0, 120));
+  const localHome = await mountAt('/');
+  ok('local app opens chat, not the landing or login', /What can I do for you\?/.test(localHome), localHome.slice(0, 120));
+  win.eval('delete window.anticodexLocal');
+
   console.log('\n— workspace data is per account —');
   win.eval('localStorage.clear()');
   const r2 = await (await fetch(`${BASE}/api/bridge`, {
