@@ -18,7 +18,15 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'release');
 const argv = process.argv.slice(2);
-const arg = (f, d) => { const i = argv.indexOf(f); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
+// Accept both `--targets linux-x64` and `--targets=linux-x64` (the usage comment
+// shows the = form; the old parser only handled the space form and silently fell
+// back to ALL targets).
+const arg = (f, d) => {
+  const i = argv.indexOf(f);
+  if (i >= 0 && argv[i + 1]) return argv[i + 1];
+  const eq = argv.find((a) => a.startsWith(f + '='));
+  return eq ? eq.slice(f.length + 1) : d;
+};
 
 const ALL = ['win32-x64', 'darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'];
 const targets = arg('--targets', ALL.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
@@ -62,7 +70,9 @@ for (const target of targets) {
     '--ignore=node_modules/electron-packager($|/)',
     '--extra-resource=' + path.join(root, 'web', 'dist'),
     '--extra-resource=' + path.join(root, 'api'),
-    '--extra-resource=' + path.join(root, 'lib')
+    '--extra-resource=' + path.join(root, 'lib'),
+    // The runtime window icon (ide/main.mjs ICON) resolves resources/icons.
+    '--extra-resource=' + path.join(root, 'desktop', 'icons')
   ];
   if (platform !== 'win32' || wineOk) args.push(`--app-version=${version}`);
   if (platform === 'darwin') {

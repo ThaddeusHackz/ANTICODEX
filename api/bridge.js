@@ -88,6 +88,7 @@ import { daytonaStatus, sshExec, sshProbe, sshList, sshRead, sshWrite, publicKey
 import { codexParity, crateDetail, biggestCrates } from '../lib/codex-map.js';
 import { qoderFieldKit } from '../lib/qoder-fieldkit.js';
 import { ARTIFACT_CATALOG, librarySummary, recordArtifact, listLibrary } from '../lib/library.js';
+import { PERSONA as GROK_PERSONA, newSessionId as grokSessionId, loadSession as grokLoad, saveSession as grokSave, listSessions as grokList, deleteSession as grokDelete, resolveGrokTarget } from '../lib/grok.js';
 
 // ---------------------------------------------------------------------------
 // Everything routes through /api/bridge with {action:...} so the same handlers
@@ -329,6 +330,7 @@ export default async function handler(req, res) {
       case 'codex_map': return handleCodexMap(body, res);
       case 'qoder_fieldkit': return json(res, 200, qoderFieldKit());
       case 'library': return await handleLibrary(req, body, res);
+      case 'grokbot': return await handleGrokBot(req, body, res);
       default: return json(res, 404, { error: `unknown action: ${action}` });
     }
   } catch (e) {
@@ -2975,4 +2977,84 @@ async function accountKeyFor(req, body) {
   const user = auth ? await authx.findByToken(auth).catch(() => null) : null;
   if (user?.id) return String(user.id);
   return 'default';
+}
+
+// --- GROK BOT -----------------------------------------------------------------
+// The ANTICODEX GROK BOT app talks to this same bridge (one bridge, every
+// product). Sessions are files on this machine (lib/grok.js — the CLI's
+// `anticodex grok` reads and writes the very same store), so every op is
+// loopback-only: a hosted deployment must never read or write this machine's
+// conversations, and a key save here is the machine owner configuring their
+// own install, exactly like the other local ops.
+async function handleGrokBot(req, body, res) {
+  if (!isLoopback(req)) return needsLocal(res, 'The Grok bot keeps its sessions on your machine — open the ANTICODEX GROK BOT app, or run `npm start` locally.');
+  const op = body.op || 'state';
+  const idOk = (id) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(id || ''));
+
+  if (op === 'state') {
+    const target = resolveGrokTarget(body.model || null);
+    return json(res, 200, { ok: true, target, sessions: grokList(), persona: GROK_PERSONA, version: VERSION });
+  }
+  if (op === 'load') {
+    if (!idOk(body.session_id)) return json(res, 400, { ok: false, error: 'session_id required' });
+    const s = grokLoad(body.session_id);
+    if (!s) return json(res, 404, { ok: false, error: `No session named ${body.session_id}.` });
+    return json(res, 200, { ok: true, session: s });
+  }
+  if (op === 'rename') {
+    if (!idOk(body.session_id)) return json(res, 400, { ok: false, error: 'session_id required' });
+    const s = grokLoad(body.session_id);
+    if (!s) return json(res, 404, { ok: false, error: `No session named ${body.session_id}.` });
+    const name = String(body.name || '').trim().slice(0, 80);
+    if (!name) return json(res, 400, { ok: false, error: 'name required' });
+    grokSave(body.session_id, { ...s, name });
+    return json(res, 200, { ok: true, session_id: body.session_id, name });
+  }
+  if (op === 'delete') {
+    if (!idOk(body.session_id)) return json(res, 400, { ok: false, error: 'session_id required' });
+    const gone = grokDelete(body.session_id);
+    return json(res, 200, { ok: true, deleted: gone });
+  }
+  if (op === 'clear') {
+    if (!idOk(body.session_id)) return json(res, 400, { ok: false, error: 'session_id required' });
+    const s = grokLoad(body.session_id);
+    if (!s) return json(res, 404, { ok: false, error: `No session named ${body.session_id}.` });
+    grokSave(body.session_id, { ...s, messages: [{ role: 'system', content: GROK_PERSONA }] });
+    return json(res, 200, { ok: true, session_id: body.session_id });
+  }
+  if (op === 'key') {
+    // Write-only: the value is stored, never echoed back (same rule as every
+    // other key path in this file).
+    if (!body.key_env || !/^[A-Z][A-Z0-9_]{2,60}$/.test(String(body.key_env))) return json(res, 400, { ok: false, error: 'key_env must look like an env var name (e.g. XAI_API_KEY)' });
+    if (!allKeyEnvs().includes(body.key_env)) return json(res, 400, { ok: false, error: `${body.key_env} is not a managed key slot`, allowed: allKeyEnvs().slice(0, 40) });
+    if (typeof body.value !== 'string' || !body.value.trim()) return json(res, 400, { ok: false, error: 'value required' });
+    const patch = {}; patch[body.key_env] = body.value.trim();
+    let persisted = true;
+    try { saveRuntime(patch); } catch { persisted = false; }
+    if (!persisted) process.env[body.key_env] = patch[body.key_env];
+    return json(res, 200, { ok: true, key_env: body.key_env, persisted, message: persisted ? 'Saved to this machine\'s config.' : 'This install is read-only, so the key lives in memory until restart.' });
+  }
+  if (op === 'chat') {
+    const prompt = String(body.message || '').trim();
+    if (!prompt) return json(res, 400, { ok: false, error: 'message required' });
+    const target = resolveGrokTarget(body.model || null);
+    const sessionId = idOk(body.session_id) ? body.session_id : grokSessionId();
+    const prior = grokLoad(sessionId);
+    const messages = prior?.messages?.length ? [...prior.messages] : [{ role: 'system', content: GROK_PERSONA }];
+    messages.push({ role: 'user', content: prompt });
+    try {
+      const out = await chat({ model: target.ref, messages, temperature: 0.4, keys: await mergedKeys(req, body) });
+      const msg = out && (out.message || out);
+      const text = String(msg?.content ?? msg?.text ?? '');
+      messages.push({ role: 'assistant', content: text });
+      const name = prior?.name || String(body.name || '').trim().slice(0, 80) || prompt.slice(0, 48);
+      grokSave(sessionId, { messages, target: target.ref, name });
+      const provider = out?.provider || target.provider;
+      return json(res, 200, { ok: true, text, session_id: sessionId, name, target: target.ref, provider, model: out?.model || target.model, source: target.source, demo: provider === 'demo' });
+    } catch (e) {
+      // A failed turn is not saved — the session survives, exactly like the REPL.
+      return json(res, 200, { ok: false, error: String(e?.message || e), session_id: sessionId, target: target.ref, fix: 'Check the key and model in the bot panel, or pick another model.' });
+    }
+  }
+  return json(res, 400, { ok: false, error: `Unknown grokbot op "${op}".` });
 }

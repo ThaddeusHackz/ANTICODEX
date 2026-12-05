@@ -34,6 +34,7 @@ const ParityPage = lazy(() => import('./pages/Parity.jsx'));
 const EvidencePage = lazy(() => import('./pages/Evidence.jsx'));
 const InstallPage = lazy(() => import('./pages/Install.jsx'));
 const LandingPage = lazy(() => import('./pages/Landing.jsx'));
+const ModelHealthPanel = lazy(() => import('./pages/ModelHealth.jsx'));
 import { LoginPage, SignupPage, ForgotPage, ResetPage, VerifyPage, CallbackPage, EmailLinkHandler, DesktopLinkHandler, DesktopDeepLinkHandler } from './pages/Auth.jsx';
 
 // ---------------------------------------------------------------------------
@@ -254,18 +255,35 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
                 <span>◈ Admin</span><span className="desc">Platform console</span>
               </button>
             )}
-            <button className="m-item" onClick={() => { setMenuOpen(false); signOut(); nav('/login'); }}>
-              <span>⇥ Log out</span>
-            </button>
+            {user ? (
+              <button className="m-item" onClick={() => { setMenuOpen(false); signOut(); nav('/login'); }}>
+                <span>⇥ Log out</span>
+              </button>
+            ) : (
+              <button className="m-item" onClick={() => { setMenuOpen(false); nav('/login'); }}>
+                <span>⇥ Sign in</span><span className="desc">Optional — sync chats across devices</span>
+              </button>
+            )}
           </div>
         )}
-        <button className="user-pill" onClick={() => setMenuOpen((v) => !v)}>
-          <div className="avatar">{(user?.name || user?.email || '?').slice(0, 1).toUpperCase()}</div>
-          <div className="who">
-            <b>{user ? user.name || user.email : 'Sign in'}</b>
-            <span>{user ? (cfg?.name || 'ANTICODEX') : 'Sync your chats'}</span>
+        {isIde() ? (
+          // The IDE is account-free by design: no sign-in, no sign-out, no pill menu.
+          <div className="user-pill" role="note" aria-label="Local workspace">
+            <div className="avatar">A</div>
+            <div className="who">
+              <b>Local workspace</b>
+              <span>{cfg?.name || 'ANTICODEX IDE'}</span>
+            </div>
           </div>
-        </button>
+        ) : (
+          <button className="user-pill" onClick={() => setMenuOpen((v) => !v)}>
+            <div className="avatar">{(user?.name || user?.email || '?').slice(0, 1).toUpperCase()}</div>
+            <div className="who">
+              <b>{user ? user.name || user.email : 'Sign in'}</b>
+              <span>{user ? (cfg?.name || 'ANTICODEX') : 'Sync your chats'}</span>
+            </div>
+          </button>
+        )}
       </div>
     </aside>
   );
@@ -290,7 +308,7 @@ function Topbar({ onOpenPalette }) {
   const nav = useNavigate();
   const title = useMemo(() => {
     const all = [...NAV_TOP, ...NAV_WORKSPACE, ...NAV_INTEL,
-      { to: '/settings', label: 'Settings' }, { to: '/admin', label: 'Admin' }];
+      { to: '/settings', label: 'Settings' }, { to: '/model-health', label: 'Model health' }, { to: '/admin', label: 'Admin' }];
     const hit = all.find((n) => (n.end ? loc.pathname === n.to : loc.pathname === n.to || loc.pathname.startsWith(n.to + '/')));
     return hit?.label || 'ANTICODEX';
   }, [loc.pathname]);
@@ -390,6 +408,21 @@ function Shell({ children }) {
 // into the workspace with no sign-in wall. Signing in stays optional (rail →
 // Sign in) for account sync. The website keeps its accounts gate.
 const isLocalApp = () => typeof window !== 'undefined' && Boolean(window.anticodexDesktop || window.anticodexLocal);
+// The IDE goes further than the desktop app: accounts are removed entirely, not
+// just optional. No sign-in pill, no auth routes, no sign-out button.
+const isIde = () => typeof window !== 'undefined' && Boolean(window.anticodexLocal) && !window.anticodexDesktop;
+
+// Auth routes exist for the website and (optionally) the desktop app. In the IDE
+// they bounce straight back into the workspace.
+function AuthRoute({ children }) {
+  if (isIde()) return <Navigate to="/codex" replace />;
+  return children;
+}
+
+function ModelHealthPage() {
+  const { notify } = useApp();
+  return <div className="page"><ModelHealthPanel notify={notify} /></div>;
+}
 
 function Guarded({ children }) {
   const { user } = useApp();
@@ -416,12 +449,12 @@ export default function App() {
       <DesktopDeepLinkHandler />
       <Suspense fallback={<div role="status" style={{ padding: '2rem', opacity: 0.6 }}>Loading…</div>}>
       <Routes>
-        <Route path="/login" element={<LoginPage />} />
-        <Route path="/signup" element={<SignupPage />} />
-        <Route path="/forgot" element={<ForgotPage />} />
-        <Route path="/reset" element={<ResetPage />} />
-        <Route path="/verify" element={<VerifyPage />} />
-        <Route path="/auth/callback" element={<CallbackPage />} />
+        <Route path="/login" element={<AuthRoute><LoginPage /></AuthRoute>} />
+        <Route path="/signup" element={<AuthRoute><SignupPage /></AuthRoute>} />
+        <Route path="/forgot" element={<AuthRoute><ForgotPage /></AuthRoute>} />
+        <Route path="/reset" element={<AuthRoute><ResetPage /></AuthRoute>} />
+        <Route path="/verify" element={<AuthRoute><VerifyPage /></AuthRoute>} />
+        <Route path="/auth/callback" element={<AuthRoute><CallbackPage /></AuthRoute>} />
         <Route path="/" element={<HomeRoute />} />
         <Route path="/welcome" element={<LandingPage />} />
         <Route path="/codex" element={<Shell><Guarded><CodexPage /></Guarded></Shell>} />
@@ -447,6 +480,7 @@ export default function App() {
         <Route path="/computer" element={<Shell><Guarded><ComputerPage /></Guarded></Shell>} />
         <Route path="/setup" element={<Shell><Guarded><SetupPage /></Guarded></Shell>} />
         <Route path="/settings" element={<Shell><Guarded><SettingsPage /></Guarded></Shell>} />
+        <Route path="/model-health" element={<Shell><Guarded><ModelHealthPage /></Guarded></Shell>} />
         <Route path="/admin" element={<Shell><AdminPage /></Shell>} />
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

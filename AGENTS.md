@@ -6,7 +6,7 @@ Instructions for coding agents working in this repository. Read this before you 
 
 ANTICODEX — a universal AI workspace. React + Vite SPA (`web/`), one Node bridge
 (`api/bridge.js`) that also runs inside Electron (`desktop/`), JSON/Supabase storage
-(`lib/store.js`), and a provider layer covering 26 endpoints (`lib/catalog.js`).
+(`lib/store.js`), and a provider layer covering 28 endpoints (`lib/catalog.js`).
 
 ## Rules
 

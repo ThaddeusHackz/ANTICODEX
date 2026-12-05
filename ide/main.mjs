@@ -1,13 +1,16 @@
 // ANTICODEX IDE: a dedicated Electron shell for the Codex workspace.
 // It serves the same web bundle and the same api/bridge.js as the website and
 // the desktop app, and opens straight into /codex: Monaco editor, file tree,
-// agent with approvals, terminal runner. Keys resolve from the environment or
-// your account, exactly like the web app; nothing is hardcoded here.
+// agent with approvals, terminal runner. Keys resolve from the environment;
+// the IDE has no accounts and no sign-in surface at all (see web/src/App.jsx).
 //
-// Deliberately slim next to desktop/main.mjs: no computer-use, no updater, no
-// pairing. This is the code workspace as its own app.
+// v3.2 shell upgrades: single-instance lock, remembered window size/position,
+// remembered zoom, File → Open Folder (native dialog → /codex?root=…),
+// crash recovery, and the real ANTICODEX icon on every platform.
+// Still deliberately slim next to desktop/main.mjs: no computer-use, no
+// updater, no pairing. This is the code workspace as its own app.
 
-import { app, BrowserWindow, Menu, shell } from 'electron';
+import { app, BrowserWindow, Menu, dialog, shell } from 'electron';
 import path from 'node:path';
 import fs from 'node:fs';
 import http from 'node:http';
@@ -24,6 +27,14 @@ const BRIDGE = [
   path.join(__dirname, '..', 'api', 'bridge.js'),
   path.join(RES_ROOT, 'api', 'bridge.js')
 ].find((p) => fs.existsSync(p));
+const ICON = [
+  path.join(__dirname, '..', 'desktop', 'icons', 'icon.png'),
+  path.join(RES_ROOT, 'icons', 'icon.png')
+].find((p) => fs.existsSync(p));
+
+// Matches the app's current background token (styles.css --bg), so the window
+// never flashes a foreign color before the bundle paints.
+const BG = '#0e0f12';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',
@@ -34,6 +45,22 @@ const MIME = {
 
 let apiBase = null;
 let win = null;
+
+// --- remembered window state ------------------------------------------------
+// A code editor that forgets its size and place on every launch is a chore.
+// One small JSON file in userData; a corrupt or absent file means defaults.
+const stateFile = () => path.join(app.getPath('userData'), 'window-state.json');
+function loadState() {
+  try { return JSON.parse(fs.readFileSync(stateFile(), 'utf8')) || {}; } catch { return {}; }
+}
+function saveState(w) {
+  if (!w || w.isDestroyed() || w.isMinimized()) return;
+  try {
+    const bounds = w.isMaximized() ? loadState().bounds || w.getNormalBounds() : w.getBounds();
+    fs.mkdirSync(path.dirname(stateFile()), { recursive: true });
+    fs.writeFileSync(stateFile(), JSON.stringify({ bounds, maximized: w.isMaximized(), zoom: w.webContents.getZoomLevel() }));
+  } catch { /* a read-only userData is not a reason to crash */ }
+}
 
 async function startLocalServer() {
   let bridge = null;
@@ -61,7 +88,7 @@ async function startLocalServer() {
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(WEB_DIST, 'index.html');
     if (!contains(WEB_DIST, file) || !fs.existsSync(file)) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end('<!doctype html><html><body style="font-family:system-ui;background:#212121;color:#ececec;display:flex;align-items:center;justify-content:center;height:100vh"><div style="text-align:center"><h1>ANTICODEX IDE</h1><p>Web bundle missing. Reinstall the app.</p></div></body></html>');
+      return res.end(`<!doctype html><html><body style="font-family:system-ui;background:${BG};color:#ececec;display:flex;align-items:center;justify-content:center;height:100vh"><div style="text-align:center"><h1>ANTICODEX IDE</h1><p>Web bundle missing. Reinstall the app.</p></div></body></html>`);
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
@@ -70,20 +97,52 @@ async function startLocalServer() {
   apiBase = `http://127.0.0.1:${server.address().port}`;
 }
 
-function createWindow() {
-  win = new BrowserWindow({
-    width: 1440, height: 920, minWidth: 960, minHeight: 640,
-    backgroundColor: '#212121',
-    title: 'ANTICODEX IDE',
-    autoHideMenuBar: false,
-    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+function wireWindow(w) {
+  // Remember zoom across launches; the View menu roles change it live.
+  const saved = loadState();
+  if (typeof saved.zoom === 'number') w.webContents.setZoomLevel(saved.zoom);
+  let t = null;
+  const queueSave = () => { clearTimeout(t); t = setTimeout(() => saveState(w), 400); };
+  w.on('resize', queueSave);
+  w.on('move', queueSave);
+  w.on('maximize', queueSave);
+  w.on('unmaximize', queueSave);
+  w.on('close', () => saveState(w));
+  // A renderer crash should not strand a dead window: reload it once.
+  w.webContents.on('render-process-gone', (_e, details) => {
+    if (details.reason !== 'clean-exit' && !w.isDestroyed()) w.webContents.reload();
   });
-  win.loadURL(`${apiBase}/codex`);
-  win.webContents.setWindowOpenHandler(({ url }) => {
+  w.webContents.setWindowOpenHandler(({ url }) => {
     if (url.startsWith('https://') || url.startsWith('http://')) shell.openExternal(url);
     return { action: 'deny' };
   });
+}
+
+function createWindow(url = `${apiBase}/codex`) {
+  const saved = loadState();
+  const b = saved.bounds || {};
+  win = new BrowserWindow({
+    width: b.width || 1440, height: b.height || 920,
+    x: b.x, y: b.y,
+    minWidth: 960, minHeight: 640,
+    backgroundColor: BG,
+    title: 'ANTICODEX IDE',
+    icon: ICON,
+    autoHideMenuBar: false,
+    webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true }
+  });
+  if (saved.maximized) win.maximize();
+  wireWindow(win);
+  win.loadURL(url);
   win.on('closed', () => { win = null; });
+}
+
+async function openFolder() {
+  const target = win || BrowserWindow.getAllWindows()[0];
+  const r = await dialog.showOpenDialog(target, { title: 'Open a workspace folder', properties: ['openDirectory', 'createDirectory'] });
+  if (r.canceled || !r.filePaths?.[0]) return;
+  const url = `${apiBase}/codex?root=${encodeURIComponent(r.filePaths[0])}`;
+  if (target) target.loadURL(url); else createWindow(url);
 }
 
 function buildMenu() {
@@ -91,7 +150,9 @@ function buildMenu() {
     {
       label: 'File',
       submenu: [
-        { label: 'New Chat Window', click: () => { const w = new BrowserWindow({ width: 1200, height: 860, backgroundColor: '#212121', title: 'ANTICODEX', webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } }); w.loadURL(`${apiBase}/`); } },
+        { label: 'Open Folder…', accelerator: 'CmdOrCtrl+O', click: openFolder },
+        { label: 'New Workspace Window', accelerator: 'CmdOrCtrl+Shift+N', click: () => createWindow(`${apiBase}/codex`) },
+        { label: 'New Chat Window', click: () => { const w = new BrowserWindow({ width: 1200, height: 860, backgroundColor: BG, title: 'ANTICODEX', icon: ICON, webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true } }); wireWindow(w); w.loadURL(`${apiBase}/`); } },
         { type: 'separator' },
         { role: 'quit' }
       ]
@@ -118,10 +179,20 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
-app.whenReady().then(async () => {
-  await startLocalServer();
-  buildMenu();
-  createWindow();
-  app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
-});
-app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+// One IDE per machine: a second launch focuses the window you already have
+// instead of spawning a rival server on a new port.
+if (!app.requestSingleInstanceLock()) {
+  app.quit();
+} else {
+  app.on('second-instance', () => {
+    if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
+    else createWindow();
+  });
+  app.whenReady().then(async () => {
+    await startLocalServer();
+    buildMenu();
+    createWindow();
+    app.on('activate', () => { if (BrowserWindow.getAllWindows().length === 0) createWindow(); });
+  });
+  app.on('window-all-closed', () => { if (process.platform !== 'darwin') app.quit(); });
+}

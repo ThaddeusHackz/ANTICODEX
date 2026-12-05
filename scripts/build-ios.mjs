@@ -86,15 +86,20 @@ async function main() {
   // so the repo stays small and the mark stays crisp at every scale.
   for (const [w, h] of SPLASH) {
     const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">
-  <defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
-    <stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#6c8cff"/><stop offset="100%" stop-color="#a78bfa"/>
-  </linearGradient></defs>
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/><stop offset="55%" stop-color="#6c8cff"/><stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+    <linearGradient id="t" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c2030"/><stop offset="100%" stop-color="#0b0d14"/>
+    </linearGradient>
+  </defs>
   <rect width="${w}" height="${h}" fill="#0e0f12"/>
   <g transform="translate(${w / 2 - w * 0.12} ${h / 2 - w * 0.12}) scale(${(w * 0.24) / 64})">
-    <rect x="6" y="6" width="52" height="52" rx="15" fill="url(#g)"/>
-    <path d="M32 16 L46 40 L32 48 L18 40 Z" fill="none" stroke="#0b0d14" stroke-width="3.4" stroke-linejoin="round"/>
-    <path d="M32 16 L32 48 M18 40 L46 40" stroke="#0b0d14" stroke-width="2.4" opacity="0.75"/>
-    <circle cx="32" cy="34" r="4.6" fill="#0b0d14"/>
+    <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#t)"/>
+    <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" fill="none" stroke="#6c8cff" stroke-opacity="0.35" stroke-width="1.5"/>
+    <path d="M15 46 L32 16 L49 46" fill="none" stroke="url(#g)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+    <rect x="24" y="36" width="16" height="7.5" rx="2.5" fill="#22d3ee"/>
   </g>
   <text x="${w / 2}" y="${h / 2 + w * 0.22}" fill="#eef0f4" font-family="-apple-system, Inter, sans-serif" font-size="${Math.round(w * 0.05)}" font-weight="700" text-anchor="middle" letter-spacing="2">ANTICODEX</text>
 </svg>`;

@@ -1,7 +1,7 @@
 {
   "name": "anticodex-ide",
   "productName": "ANTICODEX IDE",
-  "version": "3.1.2",
+  "version": "3.2.0",
   "description": "ANTICODEX IDE: the Codex code workspace as a standalone app. Monaco editor, agent with approvals, terminal runner.",
   "main": "main.mjs",
   "type": "module",

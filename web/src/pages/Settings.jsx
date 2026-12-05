@@ -215,6 +215,8 @@ function githubNote(cfg) {
 export default function SettingsPage() {
   const { notify, cfg, setCfg, theme, setTheme, user, model, setModel, signOut } = useApp();
   const nav = useNavigate();
+  // The IDE ships without accounts (see App.jsx isIde): hide every auth surface.
+  const isIde = typeof window !== 'undefined' && Boolean(window.anticodexLocal) && !window.anticodexDesktop;
   // `/settings?tab=models` is a real entry point (the picker links to it when it
   // hides a model), so the tab has to come from the URL, not always 'providers'.
   const [tab, setTab] = useState(() => {
@@ -530,7 +532,7 @@ export default function SettingsPage() {
       {tab === 'account' && (
         <div className="card">
           <h3>Account</h3>
-          <p className="sub">{user ? `${user.name} · ${user.email}` : 'Not signed in'}</p>
+          <p className="sub">{isIde ? 'The IDE is account-free: everything runs locally, no sign-in exists.' : user ? `${user.name} · ${user.email}` : 'Not signed in'}</p>
           <div className="perm-row">
             <div>
               <div style={{ fontWeight: 700, fontSize: 13 }}>Appearance</div>
@@ -562,9 +564,9 @@ export default function SettingsPage() {
           <div className="perm-row">
             <div>
               <div style={{ fontWeight: 700, fontSize: 13 }}>Account role</div>
-              <div className="tiny">{user ? (user.role === 'admin' ? 'Administrator — full access to the app and the desktop build' : 'Member') : 'Signed out'}</div>
+              <div className="tiny">{isIde ? 'Local workspace — accounts are removed from the IDE' : user ? (user.role === 'admin' ? 'Administrator — full access to the app and the desktop build' : 'Member') : 'Signed out'}</div>
             </div>
-            <button className="btn" onClick={() => { signOut(); nav('/login'); }}>Sign out</button>
+            {!isIde && <button className="btn" onClick={() => { signOut(); nav('/login'); }}>Sign out</button>}
           </div>
         </div>
       )}

@@ -1,0 +1,94 @@
+#!/usr/bin/env node
+// Packages ANTICODEX GROK BOT for every supported target and zips each build.
+// Mirrors ide/package-ide.mjs: electron-packager downloads the official Electron
+// payloads; wine is only needed for the Windows version stamp / icon (skipped
+// honestly when absent). The UI is static (grokbot/ui) — there is no web build
+// step; the bridge (api/) and provider layer (lib/) ship as extra resources so
+// the app is fully self-contained and local-first.
+//
+// Usage:
+//   node grokbot/package-grokbot.mjs                  # all five targets
+//   node grokbot/package-grokbot.mjs --targets=linux-x64,darwin-arm64
+
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '..');
+const out = path.join(root, 'release');
+const argv = process.argv.slice(2);
+// Accept both `--targets linux-x64` and `--targets=linux-x64` (the usage comment
+// shows the = form; the old parser only handled the space form and silently fell
+// back to ALL targets).
+const arg = (f, d) => {
+  const i = argv.indexOf(f);
+  if (i >= 0 && argv[i + 1]) return argv[i + 1];
+  const eq = argv.find((a) => a.startsWith(f + '='));
+  return eq ? eq.slice(f.length + 1) : d;
+};
+
+const ALL = ['win32-x64', 'darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'];
+const targets = arg('--targets', ALL.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
+for (const t of targets) if (!ALL.includes(t)) { console.error(`unknown target ${t}`); process.exit(1); }
+
+fs.mkdirSync(out, { recursive: true });
+
+if (!fs.existsSync(path.join(__dirname, 'ui', 'index.html'))) {
+  console.error('✗ grokbot/ui/index.html is missing.');
+  process.exit(1);
+}
+
+if (!fs.existsSync(path.join(__dirname, 'node_modules', 'electron-packager'))) {
+  console.log('→ installing GROK BOT packaging deps…');
+  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: __dirname, stdio: 'inherit', shell: process.platform === 'win32' });
+  if (r.status !== 0) process.exit(r.status);
+}
+
+const version = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version;
+const wineOk = process.platform === 'win32' || spawnSync('wine', ['--version'], { stdio: 'ignore' }).status === 0;
+if (!wineOk) console.log('! wine absent: Windows builds will not carry the version stamp (still runnable).');
+
+for (const target of targets) {
+  const [platform, arch] = target.split('-');
+  const name = `ANTICODEX-GROKBOT-${target}`;
+  console.log(`→ packaging ${name}…`);
+  const args = [
+    path.join(__dirname, 'node_modules', 'electron-packager', 'bin', 'electron-packager.js'),
+    __dirname,
+    'ANTICODEX-GROKBOT',
+    `--platform=${platform}`,
+    `--arch=${arch}`,
+    `--out=${out}`,
+    '--overwrite',
+    '--asar',
+    '--ignore=node_modules/electron($|/)',
+    '--ignore=node_modules/electron-packager($|/)',
+    '--extra-resource=' + path.join(__dirname, 'ui'),
+    '--extra-resource=' + path.join(root, 'api'),
+    '--extra-resource=' + path.join(root, 'lib'),
+    '--extra-resource=' + path.join(root, 'desktop', 'icons')
+  ];
+  if (platform !== 'win32' || wineOk) args.push(`--app-version=${version}`);
+  if (platform === 'darwin') {
+    args.push(`--app-bundle-id=app.anticodex.grokbot`, '--app-category-type=public.app-category.productivity');
+    const icon = path.join(root, 'desktop', 'icons', 'icon.icns');
+    if (fs.existsSync(icon)) args.push(`--icon=${icon}`);
+  }
+  if (platform === 'win32' && wineOk) {
+    const icon = path.join(root, 'desktop', 'icons', 'icon.ico');
+    if (fs.existsSync(icon)) args.push(`--icon=${icon}`);
+  }
+  const res = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: __dirname });
+  if (res.status !== 0) { console.error(`packaging ${target} failed`); process.exit(res.status || 1); }
+
+  const dirName = `ANTICODEX-GROKBOT-${platform}-${arch}`;
+  const zipPath = path.join(out, `ANTICODEX-GROKBOT-${version}-${target}.zip`);
+  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
+  let zip = spawnSync('zip', ['-qry', zipPath, dirName], { cwd: out, stdio: 'inherit' });
+  if (zip.status !== 0) zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, dirName], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+  if (zip.status === 0) console.log(`✓ ${zipPath}`);
+  else console.log(`(zip skipped for ${target}; folder is ready)`);
+}
+console.log('Done.');

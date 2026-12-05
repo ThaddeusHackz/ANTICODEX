@@ -96,7 +96,9 @@ function EditorWorkspace(){
   useEffect(() => () => streamRef.current?.abort(), [account]);
   const [agents, setAgents] = useState(null);
   const [showAgents, setShowAgents] = useState(false);
-  const [cwd, setCwd] = useState(() => localStorage.getItem('acx_workspace_cwd') || '');
+  // `?root=` is how the IDE's File → Open Folder lands you in a directory; the
+  // remembered path is the fallback for a plain open.
+  const [cwd, setCwd] = useState(() => new URLSearchParams(window.location.search).get('root') || localStorage.getItem('acx_workspace_cwd') || '');
   const [egress, setEgress] = useState({ running: false, local: true, allowed: 0, denied: 0 });
   const [agentTools, setAgentTools] = useState({ loading: true, connections: [], rea: null });
 
