@@ -72,10 +72,11 @@ export function AppProvider({ children }) {
   }, []);
 
   const signOut = useCallback(() => {
+    // The request captures the authenticated token before clearing storage.
+    void api.auth.logout();
     localStorage.removeItem('acx_token');
     localStorage.removeItem('acx_user');
     setUser(null);
-    api.auth.logout();
   }, []);
 
   return (
