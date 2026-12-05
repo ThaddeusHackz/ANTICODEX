@@ -39,12 +39,12 @@ const WAYS = [
   {
     id: 'cli', label: 'CLI', kicker: 'In your shell', title: 'The same agent, in your terminal.',
     body: 'npx anticodex runs tasks with per-tool approvals; exec --json streams Codex-shaped events for scripts; resume picks up JSONL rollouts; doctor checks the bridge. New: the Grok bot, on your xAI key or any provider.',
-    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-3.1.2.tgz', text: 'Download the CLI' }, visual: 'cli'
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.2.0/anticodex-3.2.0.tgz', text: 'Download the CLI' }, visual: 'cli'
   },
   {
     id: 'sdk', label: 'SDK', kicker: 'In your code', title: 'A typed client for the bridge.',
     body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts, cancellation and structured errors, with no hidden retries. This is a preview; download it from the release page.',
-    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-sdk-3.1.2.tgz', text: 'Download the SDK' }, visual: 'sdk'
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.2.0/anticodex-sdk-3.2.0.tgz', text: 'Download the SDK' }, visual: 'sdk'
   }
 ];
 
@@ -149,8 +149,8 @@ export default function LandingPage() {
         </header>
 
         <section className="lp-hero" aria-label="Introduction">
-          <a className="lp-promo lp-reveal" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.2" rel="noreferrer">
-            <span className="lp-promo-dot" /> v3.1.2 is out: desktop email accounts fixed <span aria-hidden="true">→</span>
+          <a className="lp-promo lp-reveal" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0" rel="noreferrer">
+            <span className="lp-promo-dot" /> v3.2.0 is out: the GROK BOT app, a new mark, and an account-free IDE <span aria-hidden="true">→</span>
           </a>
           <div className="lp-hero-grid">
             <h1 className="lp-reveal lp-d1">Every model.<br />One workspace.</h1>
@@ -286,7 +286,7 @@ export default function LandingPage() {
         <section className="lp-section" id="download" aria-label="Download">
           <div className="lp-section-head">
             <div>
-              <div className="lp-kicker">v3.1.2</div>
+              <div className="lp-kicker">v3.2.0</div>
               <h2>Download the tools.</h2>
             </div>
             <p className="note">Packages are attached to the GitHub release. Desktop installers are listed on the Install page.</p>
@@ -295,29 +295,35 @@ export default function LandingPage() {
             <div className="lp-dl">
               <h3>CLI</h3>
               <p>The terminal agent plus the Grok bot: tasks, exec --json, resume, doctor. Node 20.3 or newer.</p>
-              <code>npm install -g ./anticodex-3.1.2.tgz</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-3.1.2.tgz">Download CLI</a>
+              <code>npm install -g ./anticodex-3.2.0.tgz</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.2.0/anticodex-3.2.0.tgz">Download CLI</a>
             </div>
             <div className="lp-dl">
               <h3>SDK</h3>
               <p>Typed JavaScript client for the bridge: health, models, me and chat. No runtime dependencies.</p>
-              <code>npm install ./anticodex-sdk-3.1.2.tgz</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-sdk-3.1.2.tgz">Download SDK</a>
+              <code>npm install ./anticodex-sdk-3.2.0.tgz</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.2.0/anticodex-sdk-3.2.0.tgz">Download SDK</a>
             </div>
             <div className="lp-dl">
               <h3>IDE app</h3>
               <p>ANTICODEX IDE: the code workspace as its own app. Monaco editor, agent with approvals, terminal runner. Windows, macOS and Linux.</p>
-              <code>ANTICODEX-IDE-3.1.2-*.zip</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.2">Download IDE</a>
+              <code>ANTICODEX-IDE-3.2.0-*.zip</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0">Download IDE</a>
             </div>
             <div className="lp-dl">
               <h3>Desktop app</h3>
               <p>Portable builds for Windows x64, macOS arm64/x64 and Linux x64/arm64, plus the installable PWA. Unsigned: your OS may ask you to confirm the first launch.</p>
               <code>Windows · macOS · Linux · PWA</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.2">Download desktop</a>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0">Download desktop</a>
+            </div>
+            <div className="lp-dl">
+              <h3>GROK BOT app</h3>
+              <p>Your own team of AI bots in a messenger. Each bot is a real model on your key, with its own memory and an animated mascot. Local-first, no account. Windows, macOS and Linux.</p>
+              <code>ANTICODEX-GROKBOT-3.2.0-*.zip</code>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0">Download GROK BOT</a>
             </div>
           </div>
-          <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.2" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.2</a></p>
+          <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0</a></p>
         </section>
 
         <section className="lp-pricing" id="pricing" aria-label="Pricing">

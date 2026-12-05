@@ -59,7 +59,17 @@ const SIGN = has('--sign') || Boolean(process.env.CODESIGN_IDENTITY);
 const OUT = path.join(ROOT, 'release');
 const PKG = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8'));
 const VERSION = String(PKG.version || '0.0.0');
-const ELECTRON = String(PKG.devDependencies?.electron || '31.3.1').replace(/^[^0-9]*/, '');
+// The exact Electron the lockfile resolves — not the devDependency range. Pinning
+// the range's floor (31.3.1) while win/linux/IDE ship the locked patch (31.7.x)
+// means macOS users run a different engine than everyone else.
+const ELECTRON = (() => {
+  try {
+    const lock = JSON.parse(fs.readFileSync(path.join(HERE, 'package-lock.json'), 'utf8'));
+    const v = lock.packages?.['node_modules/electron']?.version;
+    if (v) return String(v);
+  } catch { /* no lockfile — fall back to the declared range */ }
+  return String(PKG.devDependencies?.electron || '31.3.1').replace(/^[^0-9]*/, '');
+})();
 const ICON = fs.existsSync(path.join(HERE, 'icons', 'icon.icns'))
   ? 'icons/icon.icns'
   : (fs.existsSync(path.join(HERE, 'icons', 'icon.png')) ? 'icons/icon.png' : null);

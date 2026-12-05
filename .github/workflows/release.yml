@@ -172,12 +172,187 @@ jobs:
           name: ANTICODEX-linux
           path: release/ANTICODEX-*-linux-*.zip
 
+  # The IDE app: the same web bundle + bridge in a slim Electron shell. Each
+  # target is packaged on its NATIVE OS (Windows metadata stamping needs wine off-
+  # Windows, and the macOS .app layout belongs on macOS) — the same proven pattern
+  # the desktop jobs use. Unsigned; signing is not configured anywhere in this repo.
+  ide:
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            targets: win32-x64
+          - os: macos-latest
+            targets: darwin-arm64,darwin-x64
+          - os: ubuntu-latest
+            targets: linux-x64,linux-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build web bundle
+        run: |
+          cd web
+          npm ci || npm install
+          npm run build
+      - name: Package ANTICODEX IDE
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: node ide/package-ide.mjs --targets ${{ matrix.targets }} --skip-build
+      - name: Verify the assets match the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          v=$(node -p "require('./ide/package.json').version")
+          if [ "v$v" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match ide/package.json version $v"
+            exit 1
+          fi
+          IFS=',' read -ra TS <<< "${{ matrix.targets }}"
+          for t in "${TS[@]}"; do
+            if [ ! -f "release/ANTICODEX-IDE-$v-$t.zip" ]; then
+              echo "::error::release/ANTICODEX-IDE-$v-$t.zip was not produced"
+              exit 1
+            fi
+          done
+        env:
+          TAG: ${{ github.ref_name }}
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: release/ANTICODEX-IDE-*.zip
+          generate_release_notes: true
+      - name: Upload build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANTICODEX-IDE-${{ matrix.os }}
+          path: release/ANTICODEX-IDE-*.zip
+
+  # The GROK BOT app: a standalone messenger with its own static UI (no web build
+  # step) over the same bridge. Packaged per native OS, like the IDE.
+  grokbot:
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            targets: win32-x64
+          - os: macos-latest
+            targets: darwin-arm64,darwin-x64
+          - os: ubuntu-latest
+            targets: linux-x64,linux-arm64
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Package ANTICODEX GROK BOT
+        env:
+          CSC_IDENTITY_AUTO_DISCOVERY: 'false'
+        run: node grokbot/package-grokbot.mjs --targets ${{ matrix.targets }}
+      - name: Verify the assets match the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        shell: bash
+        run: |
+          v=$(node -p "require('./grokbot/package.json').version")
+          if [ "v$v" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match grokbot/package.json version $v"
+            exit 1
+          fi
+          IFS=',' read -ra TS <<< "${{ matrix.targets }}"
+          for t in "${TS[@]}"; do
+            if [ ! -f "release/ANTICODEX-GROKBOT-$v-$t.zip" ]; then
+              echo "::error::release/ANTICODEX-GROKBOT-$v-$t.zip was not produced"
+              exit 1
+            fi
+          done
+        env:
+          TAG: ${{ github.ref_name }}
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: release/ANTICODEX-GROKBOT-*.zip
+          generate_release_notes: true
+      - name: Upload build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANTICODEX-GROKBOT-${{ matrix.os }}
+          path: release/ANTICODEX-GROKBOT-*.zip
+
+  # The CLI and SDK tarballs the README links to. `npm pack` honours the `files`
+  # whitelist in each package.json; the web bundle is built first so the CLI tgz
+  # carries a current web/dist (the bridge serves it).
+  cli-sdk:
+    if: startsWith(github.ref, 'refs/tags/') || github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Build web bundle
+        run: |
+          cd web
+          npm ci || npm install
+          npm run build
+      - name: Pack CLI and SDK
+        run: |
+          mkdir -p release
+          npm pack --pack-destination release
+          cd sdk && npm pack --pack-destination ../release
+      - name: Verify the tarballs match the tag
+        if: startsWith(github.ref, 'refs/tags/')
+        run: |
+          v=$(node -p "require('./package.json').version")
+          sv=$(node -p "require('./sdk/package.json').version")
+          if [ "v$v" != "$TAG" ]; then
+            echo "::error::tag $TAG does not match package.json version $v"
+            exit 1
+          fi
+          if [ ! -f "release/anticodex-$v.tgz" ]; then
+            echo "::error::release/anticodex-$v.tgz was not produced"
+            exit 1
+          fi
+          if [ ! -f "release/anticodex-sdk-$sv.tgz" ]; then
+            echo "::error::release/anticodex-sdk-$sv.tgz was not produced"
+            exit 1
+          fi
+        env:
+          TAG: ${{ github.ref_name }}
+      - name: Attach to GitHub Release
+        if: startsWith(github.ref, 'refs/tags/')
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            release/anticodex-*.tgz
+            release/anticodex-sdk-*.tgz
+          generate_release_notes: true
+      - name: Upload build artifact
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ANTICODEX-cli-sdk
+          path: release/*.tgz
+
   tests:
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        suite: [api, auth, web-static, web-mount, desktop, agent, a11y, cli, grok, desktop-accounts, uicore, qoder-catalog, ui27, qoder-atlas, codex-parity, qoder-ladder, owner-bootstrap, v3, v3-ui]
+        suite: [api, auth, web-static, web-mount, desktop, agent, a11y, cli, grok, grokbot, desktop-accounts, uicore, qoder-catalog, ui27, qoder-atlas, codex-parity, qoder-ladder, owner-bootstrap, v3, v3-ui]
         # Two Node versions on purpose. Vercel runs 22; the packaged .exe embeds
         # Electron 31's Node, which is the 20 line — so `api/` + `lib/` have to work
         # on both, and a runner pinned to one silently stops testing the other.
@@ -223,6 +398,7 @@ jobs:
             a11y) f=tests/test-a11y.mjs ;;
             cli) f=tests/test-cli.mjs ;;
             grok) f=tests/test-grok.mjs ;;
+            grokbot) f=tests/test-grokbot.mjs ;;
             desktop-accounts) f=tests/test-desktop-accounts.mjs ;;
             uicore) f=tests/test-uicore.mjs ;;
             qoder-catalog) f=tests/test-qoder-catalog.mjs ;;

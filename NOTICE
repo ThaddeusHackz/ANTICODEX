@@ -12,3 +12,13 @@ command execution, code-mode structured tool calls.
 REA (Reverse Engineer Anything) skill pack © morluto/rea and leanrea
 © aicodeking/leanrea are vendored as documentation/skill files under
 skills/ with their original licenses intact.
+
+The ANTICODEX GROK BOT app's design language (three-place messenger layout,
+calm token-only surfaces, role-aware animated mascot, inline setup cards) was
+informed by study of the open-source openmausbot project (Apache License 2.0):
+    https://github.com/milind-soni/openmausbot
+
+No source code from openmausbot is redistributed in this repository. The
+"Grokkit" mascot, the ANTICODEX name and mark, and all GROK BOT UI code are
+original ANTICODEX work. "OpenMausBot", "MausBot" and the "SupaMaus" mascot are
+trademarks of Supamaus Software Private Limited and are not used here.

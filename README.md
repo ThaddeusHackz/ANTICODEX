@@ -28,6 +28,13 @@ Chat · Codex code agents · Agent Studio · Teams · Sites · Flux images · Ha
 
 One workspace for every way you work with AI, running on **your** model keys across **28 provider endpoints** (NVIDIA NIM and Numes AI first, plus DeepSeek, OpenAI, Anthropic, Gemini, Grok, Kimi, Qwen and any OpenAI-/Anthropic-compatible gateway). Local-first, BYOK, Apache-2.0. No token markup, no bundled subscription, no hosted key broker.
 
+**New in v3.2.0**
+
+- **ANTICODEX GROK BOT**: a standalone messenger app where every chat is a real AI bot on your key — its own personality, persistent memory and an animated mascot ("Grokkit"). Local-first, no account, Windows/macOS/Linux. Design language after the open-source [openmausbot](https://github.com/milind-soni/openmausbot) project (Apache-2.0); the mascot and name are original ANTICODEX work.
+- **A new mark**: the ANTICODEX logo is now a terminal caret "A" with a cursor-block crossbar, applied across the web app, PWA icons, desktop and IDE — including a real Windows `.ico` (the apps no longer ship the default Electron icon).
+- **Account-free IDE**: sign-in is removed from the IDE entirely (not just optional). The shell remembers its window size/position and zoom, opens folders natively, and locks to a single instance.
+- **Honest release pipeline**: CI now builds the IDE and GROK BOT apps for all five targets and packs the CLI/SDK tarballs — the assets the README promises are produced by the workflow, not uploaded by hand.
+
 **New in v3.1.x**
 
 - **No sign-in wall in the local apps**: the desktop app and the IDE open straight into the workspace. An account is optional, for sync only. The SDK never required one.
@@ -43,8 +50,9 @@ One workspace for every way you work with AI, running on **your** model keys acr
 |---|---|---|
 | **Desktop app** (full workspace) | [Windows x64 · macOS arm64/x64 · Linux x64/arm64](https://github.com/ThaddeusHackz/ANTICODEX/releases/latest) | unzip, run `ANTICODEX.exe` / `ANTICODEX.app` / `ANTICODEX` |
 | **IDE app** (code workspace) | [Same five targets](https://github.com/ThaddeusHackz/ANTICODEX/releases/latest) | unzip, run `ANTICODEX-IDE` |
-| **CLI** (agent + Grok bot) | [`anticodex-3.1.2.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-3.1.2.tgz) | `npm install -g ./anticodex-3.1.2.tgz` |
-| **SDK** (typed client, preview) | [`anticodex-sdk-3.1.2.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.1.2/anticodex-sdk-3.1.2.tgz) | `npm install ./anticodex-sdk-3.1.2.tgz` |
+| **GROK BOT app** (AI messenger) | [Same five targets](https://github.com/ThaddeusHackz/ANTICODEX/releases/latest) | unzip, run `ANTICODEX-GROKBOT` |
+| **CLI** (agent + Grok bot) | [`anticodex-3.2.0.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.2.0/anticodex-3.2.0.tgz) | `npm install -g ./anticodex-3.2.0.tgz` |
+| **SDK** (typed client, preview) | [`anticodex-sdk-3.2.0.tgz`](https://github.com/ThaddeusHackz/ANTICODEX/releases/download/v3.2.0/anticodex-sdk-3.2.0.tgz) | `npm install ./anticodex-sdk-3.2.0.tgz` |
 | **Web / PWA** | [anticodex.vercel.app](https://anticodex.vercel.app) | open, or install from the browser |
 
 Builds are unsigned: your OS may ask you to confirm the first launch (macOS: right-click, Open). Everything works keyless in **demo mode** so you can explore before adding keys.
@@ -66,6 +74,7 @@ node desktop/package-win.mjs      # Windows portable zip
 node desktop/package-mac.mjs      # macOS .app (arm64 + x64; sign on macOS)
 node desktop/package-linux.mjs    # Linux x64 + arm64
 node ide/package-ide.mjs          # the IDE app, all five targets
+node grokbot/package-grokbot.mjs  # the GROK BOT app, all five targets
 ```
 
 ## The CLI and the Grok bot
@@ -160,6 +169,7 @@ CI runs the matrix on Node 20 and 22 (Electron 31 embeds the 20 line; Vercel run
 
 | Version | What shipped | Notes |
 |---|---|---|
+| **3.2.0** | GROK BOT app, new logo, account-free IDE, honest release pipeline | [RELEASE-3.2.0](docs/RELEASE-3.2.0.md) |
 | **3.1.2** | No sign-in wall in the desktop app and IDE | [RELEASE-3.1.2](docs/RELEASE-3.1.2.md) |
 | **3.1.1** | Desktop email accounts fixed (online / device-only authority) | [RELEASE-3.1.1](docs/RELEASE-3.1.1.md) |
 | **3.1.0** | IDE app, Grok bot, full downloads | [RELEASE-3.1.0](docs/RELEASE-3.1.0.md) |
@@ -177,6 +187,6 @@ Every release note marks what was **seen**, what is **inferred**, and what is st
 
 ## License
 
-Apache-2.0 (see [`LICENSE`](LICENSE)). Architecture study credits `openai/codex` (Apache-2.0); see [`NOTICE`](NOTICE). All ANTICODEX branding, UI and code are original; no proprietary OpenAI/Anthropic assets are redistributed.
+Apache-2.0 (see [`LICENSE`](LICENSE)). Architecture study credits `openai/codex` (Apache-2.0); the GROK BOT app's design language credits `milind-soni/openmausbot` (Apache-2.0) — see [`NOTICE`](NOTICE). All ANTICODEX branding, UI, code and the Grokkit mascot are original; no proprietary OpenAI/Anthropic assets are redistributed, and no Supamaus trademarks are used.
 
 <!-- Made by ThaddeusTechz in collaboration with TTECHNOLOGIES. -->

@@ -43,10 +43,21 @@ if (m) {
   ok('start_url is /', m.start_url === '/');
   ok('scope is /', m.scope === '/');
   ok('display is standalone', m.display === 'standalone');
-  // Colors must be the real tokens from styles.css, not invented hexes.
+  // Colors must be the real tokens from styles.css, not invented hexes. The
+  // effective tokens are the last :root definitions (the ANTICODEX 3 redesign
+  // overrides the legacy ChatGPT-fidelity block; a later media-query :root only
+  // tweaks --rail-w). [data-theme="light"] is not :root and must not be picked up.
+  // Reading the first :root pinned the manifest to retired hexes.
   const css = read(path.join(root, 'web', 'src', 'styles.css'));
-  const bg = (css.match(/--bg:\s*(#[0-9a-fA-F]{6})/) || [])[1];
-  const accent = (css.match(/--accent:\s*(#[0-9a-fA-F]{6})/) || [])[1];
+  const rootCss = [...css.matchAll(/:root\s*\{([^}]*)\}/g)].map((x) => x[1]).join('\n');
+  const lastHex = (name) => {
+    const re = new RegExp(name + ':\\s*(#[0-9a-fA-F]{6})', 'g');
+    let mm, val = null;
+    while ((mm = re.exec(rootCss))) val = mm[1];
+    return val;
+  };
+  const bg = lastHex('--bg');
+  const accent = lastHex('--accent');
   ok(`background_color matches --bg (${bg})`, !!bg && m.background_color.toLowerCase() === bg.toLowerCase());
   ok(`theme_color matches --accent (${accent})`, !!accent && m.theme_color.toLowerCase() === accent.toLowerCase());
   const icons = Array.isArray(m.icons) ? m.icons : [];

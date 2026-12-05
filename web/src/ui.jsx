@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 
-// The ANTICODEX mark: a clean geometric prism/keystone — deliberately the
-// opposite of organic knot/asterisk logos: sharp nested rhombus, void core.
+// The ANTICODEX mark (v3.2): a terminal caret "A" with a cursor-block crossbar
+// on a deep-space tile — the prompt you type into, not a prism. Matches
+// web/public/favicon.svg and desktop/icons/icon.png pixel-for-pixel in shape.
 export function Logo({ size = 32, mono = false }) {
   const id = React.useId();
   return (
@@ -9,14 +10,24 @@ export function Logo({ size = 32, mono = false }) {
       <defs>
         <linearGradient id={`lg${id}`} x1="0" y1="0" x2="1" y2="1">
           <stop offset="0%" stopColor="#22d3ee" />
-          <stop offset="55%" stopColor="#6c7bff" />
+          <stop offset="55%" stopColor="#6c8cff" />
           <stop offset="100%" stopColor="#a78bfa" />
         </linearGradient>
+        <linearGradient id={`tile${id}`} x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stopColor="#1c2030" />
+          <stop offset="100%" stopColor="#0b0d14" />
+        </linearGradient>
       </defs>
-      <rect x="6" y="6" width="52" height="52" rx="15" fill={mono ? 'currentColor' : `url(#lg${id})`} />
-      <path d="M32 16 L46 40 L32 48 L18 40 Z" fill="none" stroke="#0b0d14" strokeWidth="3.4" strokeLinejoin="round" />
-      <path d="M32 16 L32 48 M18 40 L46 40" stroke="#0b0d14" strokeWidth="2.4" opacity="0.75" />
-      <circle cx="32" cy="34" r="4.6" fill="#0b0d14" />
+      {mono ? (
+        <rect x="4" y="4" width="56" height="56" rx="16" fill="currentColor" opacity="0.16" />
+      ) : (
+        <>
+          <rect x="4" y="4" width="56" height="56" rx="16" fill={`url(#tile${id})`} />
+          <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" fill="none" stroke="#6c8cff" strokeOpacity="0.35" strokeWidth="1.5" />
+        </>
+      )}
+      <path d="M15 46 L32 16 L49 46" fill="none" stroke={mono ? 'currentColor' : `url(#lg${id})`} strokeWidth="7" strokeLinecap="round" strokeLinejoin="round" />
+      <rect x="24" y="36" width="16" height="7.5" rx="2.5" fill={mono ? 'currentColor' : '#22d3ee'} />
     </svg>
   );
 }
@@ -110,7 +121,6 @@ export function Pill({ kind = '', children }) {
 
 export function Toast({ toast }) {
   if (!toast) return null;
-  return <div className="toast" role="status">{toast.message}</div>;
   // role="status" + aria-live: a toast that appears for three seconds and is never
   // announced does not exist for a screen-reader user.
   return <div className="toast spark" role="status" aria-live="polite">{toast.message}</div>;

@@ -23,8 +23,11 @@ jobs:
           cache: npm
           cache-dependency-path: web/package-lock.json
       - run: npm ci --prefix web
-      - working-directory: web
-        run: npx --no-install playwright-core install --with-deps --only-shell chromium
       - run: npm run build
       - run: node tests/test-web.mjs
-      - run: npm run test:navigation
+      # The navigation contract is tests/test-web-mount.mjs: it mounts the real
+      # React app in jsdom against the real bridge and pins the rail order and
+      # per-page render survival. (This workflow used to call a `test:navigation`
+      # script that does not exist, and install playwright-core which is not a
+      # dependency — it could never pass.)
+      - run: node tests/test-web-mount.mjs

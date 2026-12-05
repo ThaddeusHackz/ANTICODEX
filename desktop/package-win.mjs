@@ -58,10 +58,9 @@ const args = [
   '--overwrite',
   '--asar',
   `--app-version=${appVersion}`,
-  // The skill atlas is 17 MB of prose that the bridge reads from web/public at
-  // runtime, and the page that browses it must work offline in the .exe. Keep it.
-  // The skill atlas (2,208 skills) lives in web/dist/skills-atlas and the Skills
-  // page browses it offline in the .exe — do not prune it with the rest of public/.
+  // The skill atlas (45,762 indexed skills) lives in web/dist/skills-atlas and the
+  // Skills page browses it offline in the .exe — do not prune it with the rest of
+  // public/.
   '--ignore=node_modules/electron($|/)',
   '--ignore=node_modules/electron-packager($|/)',
   '--extra-resource=' + path.join(root, 'web', 'dist'),
@@ -69,6 +68,13 @@ const args = [
   '--extra-resource=' + path.join(root, 'api'),
   '--extra-resource=' + path.join(root, 'lib')
 ];
+
+// The exe icon: rcedit needs wine off-Windows, so stamp it only when it can.
+// Without this the Windows app shipped the default Electron atom icon.
+const wineOk = process.platform === 'win32' || spawnSync('wine', ['--version'], { stdio: 'ignore' }).status === 0;
+const icoPath = path.join(__dirname, 'icons', 'icon.ico');
+if (wineOk && fs.existsSync(icoPath)) args.push(`--icon=${icoPath}`);
+else console.log('! exe icon skipped (needs icon.ico + wine off-Windows); the window icon is still set at runtime.');
 
 const res = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: __dirname });
 if (res.status !== 0) {
