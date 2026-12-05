@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Brand } from '../ui.jsx';
 import '../landing.css';
@@ -24,16 +24,145 @@ const FEATURES = [
 ];
 
 const RAIL = [
-  { glyph: '⌗', label: 'Chat', tag: '28 endpoints', hot: true },
-  { glyph: '⌘', label: 'Codex', tag: 'real files' },
-  { glyph: '✳', label: 'Agent Studio', tag: 'plans · memory' },
-  { glyph: '▦', label: 'Images', tag: 'Flux' },
-  { glyph: '▶', label: 'Video', tag: 'Hailuo' },
-  { glyph: '⇄', label: 'Connectors', tag: 'MCP' },
-  { glyph: '▣', label: 'Computer Use', tag: 'desktop' }
+  { glyph: '＋', label: 'New chat', kbd: '⌘N' },
+  { glyph: '⌕', label: 'Search chats', kbd: '⌘K' },
+  { glyph: '⌗', label: 'Chat', kbd: '', hot: true },
+  { glyph: '⌘', label: 'Codex', kbd: '' },
+  { glyph: '✳', label: 'Agent Studio', kbd: '' },
+  { glyph: '◌', label: 'Agent Teams', kbd: '' },
+  { glyph: '⇄', label: 'Connectors', kbd: '' }
+];
+
+// Decorative product specimen, drawn in CSS — the surfaces it shows are real
+// (rail order mirrors App.jsx; the dirty tab and approval pill mirror Codex).
+function AppMockup() {
+  return (
+    <div className="lp-app" role="img" aria-label="Preview of the ANTICODEX workspace: navigation rail, open files with an unsaved tab, and an agent approval prompt">
+      <div className="lp-app-bar"><i /><i /><i /><span>ANTICODEX · workspace</span><em>⌘K</em></div>
+      <div className="lp-app-body">
+        <div className="lp-app-rail">
+          {RAIL.map((r) => (
+            <div key={r.label} className={`lp-app-item ${r.hot ? 'hot' : ''}`}>
+              <span aria-hidden="true">{r.glyph}</span> {r.label}
+              {r.kbd && <kbd>{r.kbd}</kbd>}
+            </div>
+          ))}
+        </div>
+        <div className="lp-app-main">
+          <div className="lp-app-tabs">
+            <span className="dirty">App.jsx •</span><span>index.js</span><span className="save">⌘S save</span>
+          </div>
+          <pre className="lp-app-code">
+            <i>1</i>  <b>export default function</b> App() {'{'}{'\n'}
+            <i>2</i>    <u>return</u> &lt;Workspace model={'{model}'} /&gt;{'\n'}
+            <i>3</i>  {'}'}
+          </pre>
+          <div className="lp-app-ask">
+            <span className="dot" /> Agent wants to write <b>src/App.jsx</b>
+            <span className="ok">Allow</span><span className="no">Deny</span>
+          </div>
+          <div className="lp-app-team">
+            <div><b>Explore agent</b><span>Done · mapped 14 files</span></div>
+            <div><b>Build agent</b><span>Running · apply_patch</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const WAYS = [
+  {
+    id: 'web', label: 'Web app', kicker: 'In the browser', title: 'The whole workspace, one tab.',
+    body: 'Chat, Codex, Agent Studio, images, video and connectors as a fast React app — installable as a PWA. Your threads sync to your account; local copies keep working offline.',
+    cta: { to: '/signup', text: 'Open the web app' }
+  },
+  {
+    id: 'desktop', label: 'Desktop', kicker: 'On your machine', title: 'Native files, native keys.',
+    body: 'An Electron app that edits a real folder you pick, keeps provider keys in the OS keychain, pairs with your account, and updates itself. Computer use lives here, under the same approvals.',
+    cta: { to: '/install', text: 'Download the app' }
+  },
+  {
+    id: 'cli', label: 'CLI', kicker: 'In your shell', title: 'The same agent, in your terminal.',
+    body: 'npx anticodex runs tasks with per-tool approvals; exec --json streams Codex-shaped events for scripts; resume picks up JSONL rollouts; doctor checks the bridge.',
+    cta: { to: '/install', text: 'Install the CLI' }
+  },
+  {
+    id: 'sdk', label: 'SDK', kicker: 'In your code', title: 'A typed client for the bridge.',
+    body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts, cancellation and structured errors — no hidden retries. Preview, unpublished.',
+    cta: { href: 'https://github.com/ThaddeusHackz/ANTICODEX/tree/main/sdk', text: 'Read the SDK source' }
+  }
+];
+
+// Per-tab specimen for the "Build your way" section.
+function WayVisual({ id }) {
+  if (id === 'cli') {
+    return (
+      <div className="lp-term" aria-label="Terminal example">
+        <div className="lp-term-head"><i /><i /><i /> terminal</div>
+        <pre>
+          <i># the same workspace, in your shell</i>{'\n'}
+          <b>$</b> npx anticodex <u>"explain this repo"</u>{'\n'}
+          <b>$</b> anticodex exec <u>"add a test"</u> --json{'\n'}
+          <b>$</b> anticodex resume{'\n'}
+          <b>$</b> anticodex doctor{'\n'}
+          <i>Bridge reachable: ANTICODEX</i>
+        </pre>
+      </div>
+    );
+  }
+  if (id === 'sdk') {
+    return (
+      <div className="lp-term" aria-label="SDK example">
+        <div className="lp-term-head"><i /><i /><i /> client.mjs</div>
+        <pre>
+          <b>import</b> {'{'} createClient {'}'} <b>from</b> <u>'@anticodex/sdk'</u>{'\n'}
+          {'\n'}
+          <b>const</b> acx = createClient({'{'} baseUrl {'}'}){'\n'}
+          <b>await</b> acx.health(){'\n'}
+          <b>const</b> {'{'} text {'}'} = <b>await</b> acx.chat({'{'}{'\n'}
+          {'  '}messages: [{'{'} role: <u>'user'</u>, content: <u>'Hello'</u> {'}'}]{'\n'}
+          {'}'})
+        </pre>
+      </div>
+    );
+  }
+  if (id === 'desktop') {
+    return (
+      <div className="lp-app lp-app-mini" role="img" aria-label="Preview of desktop pairing and key storage">
+        <div className="lp-app-bar"><i /><i /><i /><span>ANTICODEX · desktop</span></div>
+        <div className="lp-desk-rows">
+          <div><span className="dot ok" /> Paired with your account <em>device + website stay separate</em></div>
+          <div><span className="dot ok" /> Provider keys in the OS keychain <em>never in source</em></div>
+          <div><span className="dot ok" /> Editing a folder you picked <em>approvals on every write</em></div>
+          <div><span className="dot" /> Auto-update <em>keeps the app current</em></div>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="lp-app lp-app-mini" role="img" aria-label="Preview of a chat conversation">
+      <div className="lp-app-bar"><i /><i /><i /><span>ANTICODEX · chat</span><em>model: your choice</em></div>
+      <div className="lp-chat">
+        <div className="lp-chat-user">Refactor the auth flow and add tests.</div>
+        <div className="lp-chat-ai"><b>ANTICODEX</b> Plan ready — 3 files, 2 new tests. Approve the first patch?</div>
+        <div className="lp-chat-input">Ask anything… <span>↵</span></div>
+      </div>
+    </div>
+  );
+}
+
+const FAQ = [
+  { q: 'How do I get started?', a: 'Create a free account and open the web app, or run your own bridge with npm start and point the CLI at it. The desktop app and PWA are on the Install page. No model key is needed to look around — a local demo provider answers without one.' },
+  { q: 'Which AI models power it?', a: 'Yours. ANTICODEX routes to 28 provider endpoints — NVIDIA NIM and Numes AI first, plus DeepSeek, OpenAI, Anthropic, Gemini, Grok, Kimi, Qwen and any OpenAI- or Anthropic-compatible gateway. Bring your own keys; switch models mid-conversation.' },
+  { q: 'Is it open source? What does it cost?', a: 'The code is Apache-2.0. You pay your providers directly for what you use — there is no markup layer and no bundled subscription. Keys resolve from the desktop keychain, your account, or the environment, never from source.' },
+  { q: 'Where does my data live?', a: 'Local-first: JSON storage on the machine running the bridge, with optional Supabase sync for accounts. Workspaces, chats and keys are scoped per account, and the agent asks before it writes, deletes or runs.' },
+  { q: 'Which platforms are supported?', a: 'The web app and PWA run anywhere modern; desktop builds ship for Windows and macOS; the CLI and SDK run on Node 20.3+. See the Install page for the current artifacts.' }
 ];
 
 export default function LandingPage() {
+  const [way, setWay] = useState('web');
+  const active = WAYS.find((w) => w.id === way) || WAYS[0];
   return (
     <div className="lp">
       <div className="lp-wrap">
@@ -41,7 +170,8 @@ export default function LandingPage() {
           <Link to="/" aria-label="ANTICODEX home"><Brand /></Link>
           <nav className="lp-nav" aria-label="Landing sections">
             <a href="#features">Features</a>
-            <a href="#bridge">One bridge</a>
+            <a href="#bridge">Build your way</a>
+            <a href="#faq">FAQ</a>
             <Link to="/install">Install</Link>
             <a href="https://github.com/ThaddeusHackz/ANTICODEX" rel="noreferrer">GitHub</a>
           </nav>
@@ -67,16 +197,7 @@ export default function LandingPage() {
             </div>
             <div className="lp-trust lp-reveal lp-d3">Your keys · your files · open source</div>
           </div>
-          <aside className="lp-specimen lp-reveal lp-d2" aria-label="Workspace rail preview">
-            <div className="lp-specimen-head"><span>The rail</span><span>web · desktop</span></div>
-            {RAIL.map((r) => (
-              <div key={r.label} className={`lp-specimen-row ${r.hot ? 'hot' : ''}`}>
-                <span className="glyph" aria-hidden="true">{r.glyph}</span>
-                <span>{r.label}</span>
-                <span className="tag">{r.tag}</span>
-              </div>
-            ))}
-          </aside>
+          <div className="lp-hero-visual lp-reveal lp-d2"><AppMockup /></div>
         </section>
       </div>
 
@@ -111,32 +232,46 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="lp-section" id="bridge" aria-label="One bridge">
-          <div className="lp-bridge">
+        <section className="lp-section" id="bridge" aria-label="Build your way">
+          <div className="lp-section-head">
             <div>
-              <div className="lp-kicker">Architecture</div>
-              <h2>One bridge, four front doors.</h2>
-              <p>
-                The website, the packaged desktop app, the terminal CLI and the SDK preview all
-                speak to the same <code>api/bridge.js</code>. A fix that lands in one lands in all —
-                your keys resolve from the desktop keychain, your account, or the environment,
-                and never from source.
-              </p>
-              <div className="lp-clients">
-                <span>Web · PWA</span><span>Desktop · Electron</span><span>CLI · npx anticodex</span><span>SDK · preview</span>
-              </div>
+              <div className="lp-kicker">One bridge, four front doors</div>
+              <h2>Build your way.</h2>
             </div>
-            <div className="lp-term" aria-label="Terminal example">
-              <div className="lp-term-head"><i /><i /><i /> terminal</div>
-              <pre>
-                <i># the same workspace, in your shell</i>{'\n'}
-                <b>$</b> npx anticodex <u>"explain this repo"</u>{'\n'}
-                <b>$</b> anticodex exec <u>"add a test"</u> --json{'\n'}
-                <b>$</b> anticodex resume{'\n'}
-                <b>$</b> anticodex doctor{'\n'}
-                <i>Bridge reachable: ANTICODEX</i>
-              </pre>
+            <p className="note">Web, desktop, CLI and SDK all speak to the same api/bridge.js — a fix that lands in one lands in all.</p>
+          </div>
+          <div className="lp-ways" role="tablist" aria-label="Ways to run ANTICODEX">
+            {WAYS.map((w) => (
+              <button key={w.id} role="tab" id={`lp-tab-${w.id}`} aria-selected={way === w.id} aria-controls={`lp-panel-${w.id}`} className={`lp-way ${way === w.id ? 'active' : ''}`} onClick={() => setWay(w.id)}>{w.label}</button>
+            ))}
+          </div>
+          <div className="lp-way-panel" role="tabpanel" id={`lp-panel-${active.id}`} aria-labelledby={`lp-tab-${active.id}`}>
+            <div className="lp-way-copy">
+              <div className="lp-kicker">{active.kicker}</div>
+              <h3>{active.title}</h3>
+              <p>{active.body}</p>
+              {active.cta.to
+                ? <Link className="lp-btn ghost" to={active.cta.to}>{active.cta.text}</Link>
+                : <a className="lp-btn ghost" href={active.cta.href} rel="noreferrer">{active.cta.text}</a>}
             </div>
+            <WayVisual id={active.id} />
+          </div>
+        </section>
+
+        <section className="lp-section" id="faq" aria-label="Frequently asked questions">
+          <div className="lp-section-head">
+            <div>
+              <div className="lp-kicker">Questions</div>
+              <h2>Asked often, answered honestly.</h2>
+            </div>
+          </div>
+          <div className="lp-faq">
+            {FAQ.map((f) => (
+              <details key={f.q}>
+                <summary>{f.q}</summary>
+                <p>{f.a}</p>
+              </details>
+            ))}
           </div>
         </section>
 
