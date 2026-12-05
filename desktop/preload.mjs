@@ -20,6 +20,7 @@ contextBridge.exposeInMainWorld('anticodexDesktop', {
   state: (patch) => ipcRenderer.invoke('acx:state', patch),
   pair: (code) => ipcRenderer.invoke('acx:pair', code),
   websiteAccount: (intent) => ipcRenderer.invoke('acx:websiteAccount', intent),
+  account: (action, payload) => ipcRenderer.invoke('acx:account', action, payload),
   githubLogin: () => ipcRenderer.invoke('acx:githubLogin'),
   pairWait: (code) => ipcRenderer.invoke('acx:pairWait', code),
   saveKeys: (keys) => ipcRenderer.invoke('acx:saveKeys', keys),

@@ -12,6 +12,7 @@ import { createComputerUse } from './computer-use.mjs';
 import { createUpdater } from './updater.mjs';
 import { createKeychain } from './keychain.mjs';
 import { createAccountWindow } from './website-account.mjs';
+import { createAccountBridge } from './account-bridge.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // One source of truth for the version: the packager stamps this same string into
@@ -491,6 +492,22 @@ ipcMain.handle('acx:state', (_e, patch) => {
 // code and the desktop picks up the linked account automatically.
 const SITE = process.env.ANTICODEX_SITE || 'https://anticodex.vercel.app';
 ipcMain.handle('acx:websiteAccount',createAccountWindow({BrowserWindow,owner:()=>win,localOrigin:()=>apiBase,site:SITE}));
+
+// Email accounts: one authority per attempt. Online (the website ledger) is the
+// default; device-only is an explicit renderer choice. A successful online
+// session is adopted by the local bridge so /me and /threads work offline-ish,
+// and remembered for the next launch. Keys never cross this handler.
+ipcMain.handle('acx:account', createAccountBridge({
+  site: SITE,
+  localBase: () => apiBase || 'http://127.0.0.1:8787',
+  onSession: ({ token, user, mode }) => {
+    saveState({ desktopToken: token, user, pairedAt: new Date().toISOString() });
+    if (mode === 'online') {
+      localBridge({ action: 'pair', op: 'adopt', token, user }).catch(() => { /* adoption is best-effort; the website session still works */ });
+    }
+  },
+  onLogout: () => saveState({ desktopToken: null, user: null })
+}));
 
 async function siteBridge(body) {
   const res = await fetch(`${SITE}/api/bridge`, {
