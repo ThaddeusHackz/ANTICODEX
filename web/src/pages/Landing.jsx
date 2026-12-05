@@ -56,6 +56,28 @@ const FAQ = [
   { q: 'Which platforms are supported?', a: 'The web app and PWA run anywhere modern; desktop builds ship for Windows and macOS; the CLI and SDK run on Node 20.3+. See the Install page for the current artifacts.' }
 ];
 
+const STATS = [
+  { value: '28', label: 'provider endpoints' },
+  { value: '45,762', label: 'skills indexed' },
+  { value: '2,335', label: 'free public APIs' },
+  { value: '1,500+', label: 'connector apps' }
+];
+
+const USE_CASES = [
+  { glyph: '⌘', title: 'Ship a feature', body: 'Point Codex at a real folder, describe the change, review the plan and the diff, approve each write. Resume the session from the CLI later.', to: '/codex', cta: 'Open Codex' },
+  { glyph: '✳', title: 'Research with agents', body: 'Agent Studio plans, remembers and logs every tool call. Web search and 2,335 free APIs are grounded into the turn, with sources you can check.', to: '/studio', cta: 'Open Agent Studio' },
+  { glyph: '▦', title: 'Make images and video', body: 'Flux text-to-image and Hailuo text-to-video beside the conversation that prompted them. Your keys, your endpoints.', to: '/images', cta: 'Open Images' },
+  { glyph: '⟲', title: 'Reverse engineer anything', body: 'Clone a repo and let REA tear it down with evidence: file citations, honest limits, no invented findings.', to: '/rea', cta: 'Open REA' }
+];
+
+const CONTROLS = [
+  'Provider keys live in the OS keychain on desktop, your account, or the environment. Never in source.',
+  'The agent asks before it writes, deletes or runs. Approvals are per action, not a blanket switch.',
+  'Workspaces, chats and connectors are scoped per account. Switching accounts never leaks files.',
+  'Local-first JSON storage; optional Supabase sync. Your bridge can run entirely on your machine.',
+  'Apache-2.0 source. Every claim on this page is checkable in the repo.'
+];
+
 function Window({ title, img, alt, className }) {
   return (
     <figure className={`lp-window ${className || ''}`}>
@@ -116,6 +138,7 @@ export default function LandingPage() {
             <a href="#features">Features</a>
             <a href="#bridge">Build your way</a>
             <a href="#download">Download</a>
+            <a href="#pricing">Pricing</a>
             <a href="#faq">FAQ</a>
             <a href="https://github.com/ThaddeusHackz/ANTICODEX" rel="noreferrer">GitHub</a>
           </nav>
@@ -171,6 +194,15 @@ export default function LandingPage() {
       </div>
 
       <div className="lp-wrap">
+        <section className="lp-stats" aria-label="ANTICODEX in numbers">
+          {STATS.map((s) => (
+            <div className="lp-stat" key={s.label}>
+              <b>{s.value}</b>
+              <span>{s.label}</span>
+            </div>
+          ))}
+        </section>
+
         <section className="lp-section" id="features" aria-label="Features">
           <div className="lp-section-head">
             <div>
@@ -186,6 +218,26 @@ export default function LandingPage() {
                 <span className="glyph" aria-hidden="true">{f.glyph}</span>
                 <h3>{f.title}</h3>
                 <p>{f.body}</p>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        <section className="lp-section" id="cases" aria-label="Use cases">
+          <div className="lp-section-head">
+            <div>
+              <div className="lp-kicker">What you can do with it</div>
+              <h2>Put it to work.</h2>
+            </div>
+            <p className="note">Four workflows the app ships today, not roadmap promises.</p>
+          </div>
+          <div className="lp-cases">
+            {USE_CASES.map((c) => (
+              <div className="lp-case" key={c.title}>
+                <span className="lp-case-glyph" aria-hidden="true">{c.glyph}</span>
+                <h3>{c.title}</h3>
+                <p>{c.body}</p>
+                <Link className="lp-case-link" to={c.to}>{c.cta} <span aria-hidden="true">→</span></Link>
               </div>
             ))}
           </div>
@@ -214,6 +266,20 @@ export default function LandingPage() {
                 : <a className="lp-btn ghost" href={active.cta.href} rel="noreferrer">{active.cta.text}</a>}
             </div>
             <WayVisual id={active.visual} />
+          </div>
+        </section>
+
+        <section className="lp-control" id="control" aria-label="Security and control">
+          <div className="lp-control-grid">
+            <div>
+              <div className="lp-kicker">Security and control</div>
+              <h2>Control stays with you.</h2>
+              <p>No hosted key broker, no silent writes, no shared accounts. The workspace is built so you can verify every claim in the source.</p>
+              <a className="lp-btn ghost" href="https://github.com/ThaddeusHackz/ANTICODEX" rel="noreferrer">Read the source</a>
+            </div>
+            <ul className="lp-control-list">
+              {CONTROLS.map((c) => <li key={c}><span aria-hidden="true">✓</span>{c}</li>)}
+            </ul>
           </div>
         </section>
 
@@ -252,6 +318,13 @@ export default function LandingPage() {
             </div>
           </div>
           <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.1" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.1</a></p>
+        </section>
+
+        <section className="lp-pricing" id="pricing" aria-label="Pricing">
+          <div className="lp-kicker">Pricing</div>
+          <h2>Free. Open source. You pay your providers directly.</h2>
+          <p>No subscription, no markup on tokens, no bundled credits. Bring your own keys and the workspace is yours. Apache-2.0.</p>
+          <Link className="lp-btn" to="/signup">Create free account</Link>
         </section>
 
         <section className="lp-section" id="faq" aria-label="Frequently asked questions">

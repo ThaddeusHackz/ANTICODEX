@@ -696,6 +696,9 @@ globalThis.__mount = (route) => {
   await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('@anticodex/sdk'));
   ok('the SDK tab shows the client specimen', (win.document.getElementById('root')?.textContent || '').includes('createClient'));
   ok('landing has an honest FAQ', win.document.querySelectorAll('#root .lp-faq details').length >= 5 && /How do I get started/.test(landingText));
+  // Gap-closure sections vs qoder.com: proof metrics, use cases, control, pricing.
+  ok('landing shows verifiable numbers', /45,762/.test(landingText) && /2,335/.test(landingText) && /28/.test(landingText), landingText.slice(0, 200));
+  ok('landing has use cases, control and pricing sections', /Put it to work/.test(landingText) && /Control stays with you/.test(landingText) && /You pay your providers directly/.test(landingText));
   const welcomeText = await mountAt('/welcome');
   ok('/welcome renders the same public landing', /Everything in one place/.test(welcomeText), welcomeText.slice(0, 120));
   ok('landing mounts without uncaught errors', errors.length === 0, errors.join(' | ').slice(0, 200));
