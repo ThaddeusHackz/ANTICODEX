@@ -675,6 +675,18 @@ globalThis.__mount = (route) => {
   ok('login screen renders', loginText.includes('Sign in') || loginText.includes('Welcome'), loginText.slice(0, 120));
   ok('no provider internals leak into the UI', !/Bearer token|PostgREST|supabase_co|service_role/i.test(loginText), loginText.slice(0, 160));
 
+  // The public landing: signed-out `/` must sell the workspace, not bounce to a
+  // bare form, and `/welcome` is the same page at a shareable URL.
+  await mountAt('/');
+  await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('One workspace'));
+  const landingText = win.document.getElementById('root').textContent.replace(/\s+/g, ' ');
+  ok('signed-out / renders the landing page', /Every model/.test(landingText) && /One workspace/.test(landingText), landingText.slice(0, 120));
+  ok('landing offers signup and sign-in links', Boolean(win.document.querySelector('#root a[href="/signup"]')) && Boolean(win.document.querySelector('#root a[href="/login"]')));
+  ok('landing names the real surfaces', /Codex workspace/.test(landingText) && /Connectors/.test(landingText) && /28 provider endpoints/.test(landingText), landingText.slice(0, 200));
+  const welcomeText = await mountAt('/welcome');
+  ok('/welcome renders the same public landing', /Eight surfaces/.test(welcomeText), welcomeText.slice(0, 120));
+  ok('landing mounts without uncaught errors', errors.length === 0, errors.join(' | ').slice(0, 200));
+
   console.log('\n— workspace data is per account —');
   win.eval('localStorage.clear()');
   const r2 = await (await fetch(`${BASE}/api/bridge`, {

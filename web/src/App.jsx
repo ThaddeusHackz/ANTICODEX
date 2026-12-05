@@ -33,6 +33,7 @@ const ApisPage = lazy(() => import('./pages/Apis.jsx'));
 const ParityPage = lazy(() => import('./pages/Parity.jsx'));
 const EvidencePage = lazy(() => import('./pages/Evidence.jsx'));
 const InstallPage = lazy(() => import('./pages/Install.jsx'));
+const LandingPage = lazy(() => import('./pages/Landing.jsx'));
 import { LoginPage, SignupPage, ForgotPage, ResetPage, VerifyPage, CallbackPage, EmailLinkHandler, DesktopLinkHandler, DesktopDeepLinkHandler } from './pages/Auth.jsx';
 
 // ---------------------------------------------------------------------------
@@ -391,6 +392,15 @@ function Guarded({ children }) {
   return children;
 }
 
+// Signed-out visitors get the public landing page at `/` instead of a bare
+// redirect to the login form; signed-in behavior is unchanged (Shell + Chat).
+// `/welcome` is the same page as an explicit, shareable URL.
+function HomeRoute() {
+  const { user } = useApp();
+  if (!user) return <LandingPage />;
+  return <Shell><ChatPage /></Shell>;
+}
+
 export default function App() {
   const { toast } = useApp();
   return (
@@ -406,7 +416,8 @@ export default function App() {
         <Route path="/reset" element={<ResetPage />} />
         <Route path="/verify" element={<VerifyPage />} />
         <Route path="/auth/callback" element={<CallbackPage />} />
-        <Route path="/" element={<Shell><Guarded><ChatPage /></Guarded></Shell>} />
+        <Route path="/" element={<HomeRoute />} />
+        <Route path="/welcome" element={<LandingPage />} />
         <Route path="/codex" element={<Shell><Guarded><CodexPage /></Guarded></Shell>} />
         <Route path="/studio" element={<Shell><Guarded><ClaudePage /></Guarded></Shell>} />
         <Route path="/claude" element={<Navigate to="/studio" replace />} />
