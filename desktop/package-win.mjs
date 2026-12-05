@@ -80,9 +80,14 @@ const appDir = path.join(out, 'ANTICODEX-win32-x64');
 console.log(`\n✓ Windows app: ${appDir}`);
 console.log(`  Run with:    ${path.join(appDir, 'ANTICODEX.exe')}`);
 
-// Zip it as the portable release asset (tar: available and long-path-safe on win/mac/linux).
+// Zip it as the portable release asset. Info-ZIP first (Linux/macOS); Windows
+// runners fall back to bsdtar, whose -a understands .zip. GNU tar does NOT
+// write zip, so `tar -a` alone on Linux silently produces a tar named .zip.
 const zipPath = path.join(out, `ANTICODEX-${appVersion}-win32-x64.zip`);
 if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-const zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+let zip = spawnSync('zip', ['-qry', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit' });
+if (zip.status !== 0) {
+  zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+}
 if (zip.status === 0) console.log(`✓ Portable zip: ${zipPath}`);
 else console.log('(zip step skipped — the unzipped folder is ready to use)');

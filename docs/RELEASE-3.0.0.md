@@ -36,6 +36,6 @@ What shipped on top of the draft scope, with evidence:
 
 Release gates still open (owner tasks, not verified here):
 
-1. Build and sign desktop installers (Windows, macOS, Linux) on the target platforms and run the playbook-01 account lifecycle on clean profiles. This sandbox is Linux-only and cannot produce or verify signed .exe/.dmg artifacts.
+1. Desktop artifacts for v3.0.0 were cross-built on Linux with electron-packager and are attached to the release: win32-x64, darwin-arm64, darwin-x64, linux-x64, linux-arm64 (portable zips, unsigned). Seen: zip structure checks (PE32+ exe, ELF binaries, .app symlinks preserved). Unknown: first-launch behavior, account lifecycle and auto-update on real machines; the owner verifies. macOS signing/notarization and a DMG still require a macOS host with a Developer ID.
 2. Apply the Supabase migration if Supabase is configured (still not executed).
 3. npm registry publication of CLI/SDK, if desired, under the owner's npm account.
