@@ -1,0 +1,89 @@
+#!/usr/bin/env node
+// Packages ANTICODEX IDE for every supported target and zips each build.
+// Mirrors desktop/package-win.mjs: electron-packager downloads the official
+// Electron payloads; no cross-toolchain beyond wine for the Windows version
+// stamp (skipped honestly when wine is absent, e.g. a plain CI runner).
+//
+// Usage:
+//   node ide/package-ide.mjs                  # all five targets
+//   node ide/package-ide.mjs --targets=linux-x64,darwin-arm64
+//   node ide/package-ide.mjs --skip-build     # reuse a current web/dist
+
+import { spawnSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const root = path.resolve(__dirname, '..');
+const out = path.join(root, 'release');
+const argv = process.argv.slice(2);
+const arg = (f, d) => { const i = argv.indexOf(f); return i >= 0 && argv[i + 1] ? argv[i + 1] : d; };
+
+const ALL = ['win32-x64', 'darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'];
+const targets = arg('--targets', ALL.join(',')).split(',').map((s) => s.trim()).filter(Boolean);
+for (const t of targets) if (!ALL.includes(t)) { console.error(`unknown target ${t}`); process.exit(1); }
+
+fs.mkdirSync(out, { recursive: true });
+
+if (!argv.includes('--skip-build')) {
+  console.log('→ building web bundle…');
+  const r = spawnSync('npm', ['run', 'build'], { cwd: path.join(root, 'web'), stdio: 'inherit', shell: process.platform === 'win32' });
+  if (r.status !== 0) process.exit(r.status);
+} else if (!fs.existsSync(path.join(root, 'web', 'dist', 'index.html'))) {
+  console.error('✗ --skip-build but web/dist is missing.');
+  process.exit(1);
+}
+
+if (!fs.existsSync(path.join(__dirname, 'node_modules', 'electron-packager'))) {
+  console.log('→ installing IDE packaging deps…');
+  const r = spawnSync('npm', ['install', '--no-audit', '--no-fund'], { cwd: __dirname, stdio: 'inherit', shell: process.platform === 'win32' });
+  if (r.status !== 0) process.exit(r.status);
+}
+
+const version = JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version;
+const wineOk = process.platform === 'win32' || spawnSync('wine', ['--version'], { stdio: 'ignore' }).status === 0;
+if (!wineOk) console.log('! wine absent: Windows builds will not carry the version stamp (still runnable).');
+
+for (const target of targets) {
+  const [platform, arch] = target.split('-');
+  const name = `ANTICODEX-IDE-${target}`;
+  console.log(`→ packaging ${name}…`);
+  const args = [
+    path.join(__dirname, 'node_modules', 'electron-packager', 'bin', 'electron-packager.js'),
+    __dirname,
+    'ANTICODEX-IDE',
+    `--platform=${platform}`,
+    `--arch=${arch}`,
+    `--out=${out}`,
+    '--overwrite',
+    '--asar',
+    '--ignore=node_modules/electron($|/)',
+    '--ignore=node_modules/electron-packager($|/)',
+    '--extra-resource=' + path.join(root, 'web', 'dist'),
+    '--extra-resource=' + path.join(root, 'api'),
+    '--extra-resource=' + path.join(root, 'lib')
+  ];
+  if (platform !== 'win32' || wineOk) args.push(`--app-version=${version}`);
+  if (platform === 'darwin') {
+    args.push(`--app-bundle-id=app.anticodex.ide`, '--app-category-type=public.app-category.developer-tools');
+    const icon = path.join(root, 'desktop', 'icons', 'icon.icns');
+    if (fs.existsSync(icon)) args.push(`--icon=${icon}`);
+  }
+  if (platform === 'win32' && wineOk) {
+    const icon = path.join(root, 'desktop', 'icons', 'icon.ico');
+    if (fs.existsSync(icon)) args.push(`--icon=${icon}`);
+  }
+  const res = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: __dirname });
+  if (res.status !== 0) { console.error(`packaging ${target} failed`); process.exit(res.status || 1); }
+
+  // electron-packager names the folder <productName>-<platform>-<arch>.
+  const dirName = `ANTICODEX-IDE-${platform}-${arch}`;
+  const zipPath = path.join(out, `ANTICODEX-IDE-${version}-${target}.zip`);
+  if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
+  let zip = spawnSync('zip', ['-qry', zipPath, dirName], { cwd: out, stdio: 'inherit' });
+  if (zip.status !== 0) zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, dirName], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+  if (zip.status === 0) console.log(`✓ ${zipPath}`);
+  else console.log(`(zip skipped for ${target}; folder is ready)`);
+}
+console.log('Done.');
