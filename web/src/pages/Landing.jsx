@@ -307,7 +307,7 @@ export default function LandingPage() {
               <h3>Desktop app</h3>
               <p>Portable builds for Windows x64, macOS arm64/x64 and Linux x64/arm64, plus the installable PWA. Unsigned: your OS may ask you to confirm the first launch.</p>
               <code>Windows · macOS · Linux · PWA</code>
-              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.0.0">Download desktop</a>
+              <a className="lp-btn small" href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.0">Download desktop</a>
             </div>
           </div>
           <p className="lp-dl-note">All release artifacts: <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.0" rel="noreferrer">github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.1.0</a></p>
