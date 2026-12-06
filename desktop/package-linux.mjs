@@ -75,6 +75,11 @@ for (const arch of ARCHS) {
   const zipPath = path.join(out, `ANTICODEX-${appVersion}-linux-${arch}.zip`);
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
   const zip = spawnSync('zip', ['-qry', zipPath, name], { cwd: out, stdio: 'inherit' });
-  if (zip.status === 0) console.log(`✓ Portable zip: ${zipPath}`);
-  else console.log('(zip step skipped — the unzipped folder is ready to use)');
+  // A failed zip fails the build: a release without its zip is a release the
+  // updater cannot install (v3.1.2 shipped with missing assets this way).
+  if (zip.status !== 0 || !fs.existsSync(zipPath)) {
+    console.error(`✗ zip creation failed for ${zipPath} — install Info-ZIP ('zip') and re-run.`);
+    process.exit(1);
+  }
+  console.log(`✓ Portable zip: ${zipPath}`);
 }

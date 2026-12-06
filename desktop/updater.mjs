@@ -6,7 +6,8 @@
 //                      the persisted update state, so a version the user already
 //                      dismissed is not nagged about again.
 //   download()       — only reached after the user ACCEPTS. Downloads the release
-//                      asset for THIS platform (never another OS's zip), EXTRACTS
+//                      asset for THIS product and platform (never another
+//                      product's or OS's zip — see lib/release-assets.js), EXTRACTS
 //                      it into userData/pending-update with a real extractor, and
 //                      records that a staged update is ready.
 //                      (The old code stopped at the download and its comment lied
@@ -30,6 +31,30 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { spawn as nodeSpawn } from 'node:child_process';
+import { pathToFileURL } from 'node:url';
+
+// The shared asset matcher (lib/release-assets.js) is the one rule for which
+// zip belongs to which product. In the repo it sits one level up; in the
+// packaged app, lib/ ships as an extra-resource under process.resourcesPath —
+// the same two-place lookup desktop/main.mjs uses for the bridge.
+const MATCHER_CANDIDATES = [
+  new URL('../lib/release-assets.js', import.meta.url).href,
+  ...(process.resourcesPath
+    ? [pathToFileURL(path.join(process.resourcesPath, 'lib', 'release-assets.js')).href]
+    : [])
+];
+let matcherPromise = null;
+function loadMatcher() {
+  if (!matcherPromise) {
+    matcherPromise = (async () => {
+      for (const href of MATCHER_CANDIDATES) {
+        try { return await import(href); } catch { /* try the next location */ }
+      }
+      return null;
+    })();
+  }
+  return matcherPromise;
+}
 
 const REPO = 'ThaddeusHackz/ANTICODEX';
 
@@ -92,29 +117,6 @@ function helperScript() {
   ].join('\n');
 }
 
-// Releases name assets after their target (ANTICODEX-<v>-win32-x64.zip,
-// ANTICODEX-darwin-<arch>.zip). Picking "the first zip" handed a Mac the Windows
-// build whenever both shipped, so rank: this platform+arch, then this platform,
-// then a generic zip that names no OS at all. Another platform's build is never
-// a fallback — applying it would overwrite the install with the wrong binaries.
-function pickAsset(assets, platform, arch) {
-  const token = { win32: 'win32', darwin: 'darwin', linux: 'linux' }[platform] || platform;
-  const forPlatform = (n) => new RegExp(`(^|[^a-z0-9])${token}([^a-z0-9]|$)`, 'i').test(n);
-  const namesAnOS = /(win32|darwin|linux|macos|windows)/i;
-  const zips = assets.filter((a) => /\.zip$/i.test(a.name));
-  const zip = zips.find((a) => forPlatform(a.name) && a.name.toLowerCase().includes(arch))
-    || zips.find((a) => forPlatform(a.name))
-    || zips.find((a) => !namesAnOS.test(a.name))
-    || null;
-  const exe = platform === 'win32'
-    ? (assets.find((a) => /\.exe$/i.test(a.name) && forPlatform(a.name))
-      || assets.find((a) => /\.exe$/i.test(a.name) && !namesAnOS.test(a.name))
-      || null)
-    : null;
-  const asset = zip || exe;
-  return { asset, format: zip ? 'zip' : (exe ? 'exe' : 'none') };
-}
-
 export function createUpdater(currentVersion, opts = {}) {
   const fsx = opts.fs || fs;
   const spawn = opts.spawn || nodeSpawn;
@@ -122,6 +124,9 @@ export function createUpdater(currentVersion, opts = {}) {
   const doFetch = opts.fetch || ((...a) => globalThis.fetch(...a));
   const platform = opts.platform || process.platform;
   const arch = opts.arch || process.arch;
+  // Which product this install is. A release feed carries Desktop, IDE and
+  // GROK BOT zips for the same OS/arch; only this product's zip may be applied.
+  const product = opts.product || 'desktop';
   const execPath = opts.execPath || process.execPath;
   const appPid = opts.appPid || (() => process.pid);
   const envFor = opts.env || (() => process.env);
@@ -152,7 +157,9 @@ export function createUpdater(currentVersion, opts = {}) {
     const rel = await res.json();
     const version = (rel.tag_name || '').replace(/^v/, '');
     const assets = (rel.assets || []).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }));
-    const { asset, format } = pickAsset(assets, platform, arch);
+    const matcher = await loadMatcher();
+    if (!matcher) return { ok: false, error: 'release asset matcher missing from this install', fix: 'Reinstall ANTICODEX — lib/release-assets.js did not ship with the app.' };
+    const { asset, format } = matcher.pickAsset(assets, platform, arch, product);
 
     const state = readState();
     writeState({ last_checked_at: new Date().toISOString() });
@@ -231,20 +238,14 @@ export function createUpdater(currentVersion, opts = {}) {
     catch (e) { return { ok: false, error: `download body failed: ${e && e.message || e}`, fix: 'Retry the download.' }; }
     fsx.writeFileSync(zipPath, buf);
 
-    // The portable zip is applied by extracting; an .exe would be launched
-    // silently (kept for parity, though releases ship a zip).
-    if (/\.zip$/i.test(zipName)) {
-      const spec = extractSpec(zipPath, pending);
-      const ex = await runExtractor(spec.cmd, spec.args);
-      if (!ex.ok) return { ok: false, error: `extract failed (${spec.label}): ${ex.error || 'unknown'}`, fix: `Ensure ${spec.label} is available on this machine, then retry.` };
-      const stagedDir = findStagedRoot(fsx, pending);
-      if (!stagedDir) return { ok: false, error: 'extracted archive has no app folder', fix: 'The release zip layout is unexpected; report the asset name.' };
-      writeState({ staged_version: info.version, staged_at: new Date().toISOString(), staged_dir: stagedDir });
-      return { ok: true, stage: 'ready', version: info.version, stagedDir, zipPath, extractor: spec.label, message: `Update v${info.version} downloaded and staged — accept to apply on restart.` };
-    }
-
-    writeState({ staged_version: info.version, staged_at: new Date().toISOString(), staged_dir: zipPath });
-    return { ok: true, stage: 'ready', version: info.version, installer: zipPath, message: `Installer for v${info.version} downloaded.` };
+    // Releases ship a portable zip; applying it means extracting it.
+    const spec = extractSpec(zipPath, pending);
+    const ex = await runExtractor(spec.cmd, spec.args);
+    if (!ex.ok) return { ok: false, error: `extract failed (${spec.label}): ${ex.error || 'unknown'}`, fix: `Ensure ${spec.label} is available on this machine, then retry.` };
+    const stagedDir = findStagedRoot(fsx, pending);
+    if (!stagedDir) return { ok: false, error: 'extracted archive has no app folder', fix: 'The release zip layout is unexpected; report the asset name.' };
+    writeState({ staged_version: info.version, staged_at: new Date().toISOString(), staged_dir: stagedDir });
+    return { ok: true, stage: 'ready', version: info.version, stagedDir, zipPath, extractor: spec.label, message: `Update v${info.version} downloaded and staged — accept to apply on restart.` };
   }
 
   // Stage the update onto disk with a detached helper, then quit — the helper does

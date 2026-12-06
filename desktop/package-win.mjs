@@ -95,5 +95,11 @@ let zip = spawnSync('zip', ['-qry', zipPath, 'ANTICODEX-win32-x64'], { cwd: out,
 if (zip.status !== 0) {
   zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
 }
-if (zip.status === 0) console.log(`✓ Portable zip: ${zipPath}`);
-else console.log('(zip step skipped — the unzipped folder is ready to use)');
+// A release without its zip is a release the updater cannot install. Logging a
+// soft notice and exiting 0 is how v3.1.2 shipped with missing assets, so a
+// failed zip fails the build — the folder alone is only useful for local runs.
+if (zip.status !== 0 || !fs.existsSync(zipPath)) {
+  console.error(`✗ zip creation failed for ${zipPath} — install Info-ZIP ('zip') or bsdtar and re-run.`);
+  process.exit(1);
+}
+console.log(`✓ Portable zip: ${zipPath}`);

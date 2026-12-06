@@ -1231,6 +1231,7 @@ h3 { font-size: 16px; }
 .tbl td { padding: 8px 9px; border-bottom: 1px solid var(--border); vertical-align: top; }
 .tbl tr:hover td { background: var(--hover); }
 .tbl .num { text-align: right; font-variant-numeric: tabular-nums; }
+.tbl .row-recommended td { background: color-mix(in srgb, var(--accent) 6%, transparent); }
 
 /* ---------- misc primitives ---------- */
 .kbd { font-family: var(--mono); background: #ffffff14; border: 1px solid var(--border); border-radius: 5px; padding: 0 5px; font-size: 11.5px; }
