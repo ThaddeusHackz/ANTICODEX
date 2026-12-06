@@ -160,7 +160,7 @@ function WayVisual({ id }) {
           <b>const</b> acx = createClient({'{'} baseUrl {'}'}){'\n'}
           <b>await</b> acx.health(){'\n'}
           <b>const</b> {'{'} text {'}'} = <b>await</b> acx.chat({'{'}{'\n'}
-          {'  '}messages: [{'{'} role: <u>'user'</u>, content: <u>'Hello'</u> {'}'}]{''
+          {'  '}messages: [{'{'} role: <u>'user'</u>, content: <u>'Hello'</u> {'}'}]{"\n"}
           {'}'})
         </pre>
       </div>
