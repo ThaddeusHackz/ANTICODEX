@@ -74,14 +74,22 @@ const NAV_WORKSPACE = [
   { to: '/setup', icon: '⇪', label: 'Bring your setup', title: 'Import Codex/Claude config' }
 ];
 
-// Beyond the specified rail: the pages that back up what the app claims. Kept in
-// their own group so the named list above stays exactly the named list.
+// Beyond the specified rail: the everyday surfaces that are not daily workspace
+// tools. Internal diagnostics (Codex parity, Evidence, Model health) are NOT
+// rail clutter — they live behind Settings → Diagnostics and stay reachable from
+// the command palette (⌘K). The routes themselves are unchanged.
 const NAV_INTEL = [
   { to: '/agent', icon: '⚙', label: 'Agent', title: 'OpenCode-style agent: read, write, edit, bash on Daytona' },
   { to: '/apis', icon: '⛁', label: 'Public APIs', title: '2,335 free endpoints the agent can call' },
+  { to: '/install', icon: '⤓', label: 'Install', title: 'macOS app, iPhone app, PWA' }
+];
+
+// Diagnostic surfaces, demoted from the rail to Settings → Diagnostics. Kept as
+// data so the Settings panel, the footer shortcut and the breadcrumb agree.
+const NAV_DIAGNOSTICS = [
   { to: '/parity', icon: '◎', label: 'Codex parity', title: 'Every crate, and where we implement it' },
   { to: '/evidence', icon: '⌸', label: 'Evidence', title: 'The reverse-engineering record' },
-  { to: '/install', icon: '⤓', label: 'Install', title: 'macOS app, iPhone app, PWA' }
+  { to: '/model-health', icon: '♥', label: 'Model health', title: 'Which model ids actually answer' }
 ];
 
 function groupThreads(list) {
@@ -247,8 +255,8 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
             <button className="m-item" onClick={() => { setMenuOpen(false); nav('/settings'); }}>
               <span>⚙ Settings</span><span className="desc">Providers, keys, personalization, data</span>
             </button>
-            <button className="m-item" onClick={() => { setMenuOpen(false); nav('/parity'); }}>
-              <span>◎ Codex parity</span><span className="desc">What we implement, and what is missing</span>
+            <button className="m-item" onClick={() => { setMenuOpen(false); nav('/settings?tab=diagnostics'); }}>
+              <span>◎ Diagnostics</span><span className="desc">Parity, evidence, model health</span>
             </button>
             {user?.role === 'admin' && (
               <button className="m-item" onClick={() => { setMenuOpen(false); nav('/admin'); }}>
@@ -307,8 +315,8 @@ function Topbar({ onOpenPalette }) {
   const loc = useLocation();
   const nav = useNavigate();
   const title = useMemo(() => {
-    const all = [...NAV_TOP, ...NAV_WORKSPACE, ...NAV_INTEL,
-      { to: '/settings', label: 'Settings' }, { to: '/model-health', label: 'Model health' }, { to: '/admin', label: 'Admin' }];
+    const all = [...NAV_TOP, ...NAV_WORKSPACE, ...NAV_INTEL, ...NAV_DIAGNOSTICS,
+      { to: '/settings', label: 'Settings' }, { to: '/admin', label: 'Admin' }];
     const hit = all.find((n) => (n.end ? loc.pathname === n.to : loc.pathname === n.to || loc.pathname.startsWith(n.to + '/')));
     return hit?.label || 'ANTICODEX';
   }, [loc.pathname]);

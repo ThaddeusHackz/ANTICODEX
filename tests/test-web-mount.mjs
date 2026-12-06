@@ -907,6 +907,27 @@ globalThis.__mount = (route) => {
   }
 
 
+  console.log('\n— diagnostics are demoted to Settings, not deleted —');
+  {
+    await mountAt('/', { token: reg.token, user: reg.user });
+    const railLabels = [...win.document.querySelectorAll('#root .sidebar .nav-item')]
+      .map((b) => (b.querySelector('.label')?.textContent || '').trim());
+    ok('Codex parity is no longer rail clutter', !railLabels.some((l) => /Codex parity/.test(l)), railLabels.join(','));
+    ok('Evidence is no longer rail clutter', !railLabels.some((l) => l === 'Evidence'), railLabels.join(','));
+    await mountAt('/settings', { token: reg.token, user: reg.user });
+    const diagTab = [...win.document.querySelectorAll('#root .tab')].find((b) => b.textContent.trim() === 'Diagnostics');
+    ok('Settings offers a Diagnostics tab', Boolean(diagTab));
+    click(diagTab);
+    await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('Internal verification surfaces'));
+    const diagText = win.document.getElementById('root').textContent.replace(/\s+/g, ' ');
+    ok('…linking parity, evidence, model health and the Qoder guide',
+      /Codex parity/.test(diagText) && /Evidence/.test(diagText) && /Model health/.test(diagText) && /Qoder field guide/.test(diagText), diagText.slice(0, 300));
+    const parityText = await mountAt('/parity', { token: reg.token, user: reg.user });
+    ok('the parity route still renders', /Codex parity/.test(parityText), parityText.slice(0, 120));
+    const evidenceText = await mountAt('/evidence', { token: reg.token, user: reg.user });
+    ok('the evidence route still renders', /Evidence/.test(evidenceText), evidenceText.slice(0, 120));
+  }
+
   console.log('\n— the agent and the catalogue render —');
   {
     const agentText = await mountAt('/agent', { token: reg.token, user: reg.user });
