@@ -167,23 +167,23 @@ CI runs the matrix on Node 20 and 22 (Electron 31 embeds the 20 line; Vercel run
 
 ## Release history
 
-| Version | What shipped | Notes |
-|---|---|---|
-| **3.2.0** | GROK BOT app, new logo, account-free IDE, honest release pipeline | [RELEASE-3.2.0](docs/RELEASE-3.2.0.md) |
-| **3.1.2** | No sign-in wall in the desktop app and IDE | [RELEASE-3.1.2](docs/RELEASE-3.1.2.md) |
-| **3.1.1** | Desktop email accounts fixed (online / device-only authority) | [RELEASE-3.1.1](docs/RELEASE-3.1.1.md) |
-| **3.1.0** | IDE app, Grok bot, full downloads | [RELEASE-3.1.0](docs/RELEASE-3.1.0.md) |
-| **3.0.0** | Agent Teams, Sites, shared UI, MCP ownership isolation | [RELEASE-3.0.0](docs/RELEASE-3.0.0.md) |
-| 2.9.x | Qoder ladder rungs, Codex parity tier 1, editorial chat | [2.9](docs/RELEASE-2.9.0.md) · [2.8](docs/RELEASE-2.8.0.md) · [2.7](docs/RELEASE-2.7.0.md) |
-| 2.6 | Composio Connect, CLI, UICore, skills ecosystem | [RELEASE-2.6.0](docs/RELEASE-2.6.0.md) |
-| 2.5 | Account-scoped search, Explore subagents, atomic storage | [RELEASE-2.5.0](docs/RELEASE-2.5.0.md) |
-| 2.0 | The workspace baseline | [RELEASE-2.0.0](docs/RELEASE-2.0.0.md) |
+The full, curated history lives in **[CHANGELOG.md](CHANGELOG.md)** — newest first,
+each entry linking to the complete release note. Recent highlights:
+
+| Version | What shipped |
+|---|---|
+| **3.2.0** | GROK BOT app, new logo, account-free IDE, honest release pipeline |
+| **3.1.x** | Standalone IDE app, Grok CLI companion, no sign-in wall, desktop email accounts fixed |
+| **3.0.0** | Agent Teams, Sites, shared UI, Monaco editor, MCP ownership isolation |
+| **2.x** | Qoder ladder, Codex parity, 45,762-skill atlas, Composio Connect, CLI, account-scoped search |
 
 Every release note marks what was **seen**, what is **inferred**, and what is still **unknown**. Unsigned desktop builds are verified by the owner on real machines; live provider and mail-delivery checks are listed as open gates, never claimed.
 
 ## Docs
 
-[Engineering notes](docs/ENGINEERING-NOTES.md) · [Agent](docs/AGENT.md) · [Daytona](docs/DAYTONA.md) · [Desktop sign-in](docs/DESKTOP-SIGNIN.md) · [MCP catalogue](docs/MCP-CATALOGUE.md) · [Public APIs](docs/PUBLIC-APIS.md) · [Qoder ladder](docs/QODER-LADDER.md) · [REA evidence](docs/REA-EVIDENCE.md) · [Forensic report](docs/FORENSIC-REPORT.md)
+[Changelog](CHANGELOG.md) · [Engineering notes](docs/ENGINEERING-NOTES.md) · [Agent](docs/AGENT.md) · [Daytona](docs/DAYTONA.md) · [Desktop sign-in](docs/DESKTOP-SIGNIN.md) · [MCP catalogue](docs/MCP-CATALOGUE.md) · [Public APIs](docs/PUBLIC-APIS.md) · [Qoder ladder](docs/QODER-LADDER.md) · [Docs index](docs/README.md)
+
+Historical audit trails (forensic sweep, REA evidence, UI verification) are preserved in [`docs/archive/`](docs/archive/).
 
 ## License
 

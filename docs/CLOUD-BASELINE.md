@@ -17,7 +17,7 @@
 
 ## 2. Codex-parity gap list
 
-Forensic baseline: `docs/FORENSIC-REPORT.md:34–95, 199–223` — Codex desktop ships a goals engine, memories/thread/queue SQLite stores, a SYSTEM sandbox service + proxy pools, Chrome native-messaging browser host, screen capture, `.skill` association, Explorer "OpenProjectInCodex", `codex://`, login startup, account COM bridge, app-server daemon, code-mode host, command runner, dismissible self-update.
+Forensic baseline: `docs/archive/FORENSIC-REPORT.md:34–95, 199–223` — Codex desktop ships a goals engine, memories/thread/queue SQLite stores, a SYSTEM sandbox service + proxy pools, Chrome native-messaging browser host, screen capture, `.skill` association, Explorer "OpenProjectInCodex", `codex://`, login startup, account COM bridge, app-server daemon, code-mode host, command runner, dismissible self-update.
 
 ### Web Codex workspace (`web/src/pages/Codex.jsx`)
 

@@ -154,9 +154,9 @@ export default function EvidencePage() {
           <thead><tr><th scope="col" style={{ width: '32%' }}>Document</th><th scope="col">What it records</th></tr></thead>
           <tbody>
             {[
-              ['docs/FORENSIC-REPORT.md', 'The original sweep: both desktop packages, runtime directories, the OSS workspace.'],
+              ['docs/archive/FORENSIC-REPORT.md', 'The original sweep: both desktop packages, runtime directories, the OSS workspace.'],
               ['docs/QODER.md', 'What was taken from each of the 49 Qoder repositories, and what was not.'],
-              ['docs/QODER-REA-EVIDENCE.md', 'The command-by-command evidence trail.'],
+              ['docs/archive/QODER-REA-EVIDENCE.md', 'The command-by-command evidence trail.'],
               ['docs/REA-ENGINES.md', 'Which analysis engines REA needs, and which are present.'],
               ['docs/SPEED-AND-SANDBOX.md', 'How effort presets and the sandbox actually behave.'],
               ['docs/CLOUD-BASELINE.md', 'What the hosted deployment can and cannot do.']

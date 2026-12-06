@@ -2,7 +2,7 @@
 //
 // The fixtures are the *shape* recovered from two shipped desktop apps:
 // a Codex `~/.codex/config.toml` and a Claude `.claude/settings.json` +
-// `policy-limits.json`. See docs/REA-EVIDENCE.md for where each key came from.
+// `policy-limits.json`. See docs/archive/REA-EVIDENCE.md for where each key came from.
 //
 // Run: node tests/test-import-config.mjs
 

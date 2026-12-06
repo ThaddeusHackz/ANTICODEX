@@ -1421,7 +1421,7 @@ caption.sr-only { caption-side: top; }
 .ui-axis{fill:currentColor;font-size:8px;opacity:.7}
 @media (prefers-reduced-motion:reduce){.ui-chip{transition:none}}
 
-/* v2.7 design layer - a calmer, editorial chat surface. Evidence: docs/UI-2.7.md.
+/* v2.7 design layer - a calmer, editorial chat surface. Evidence: docs/archive/UI-2.7.md.
    Tokens only; no gradient text, no glow, no undefined vars. */
 html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
 body { letter-spacing: 0.005em; }

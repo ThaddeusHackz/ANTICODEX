@@ -283,7 +283,7 @@ if (brokenImports.length) console.log('      ' + brokenImports.join(', '));
 
 console.log('\n— repo integrity —');
 for (const f of ['api/bridge.js', 'server.mjs', 'supabase/schema.sql', 'skills/leanrea/SKILL.md',
-  'skills/reverse-engineer-anything/SKILL.md', 'docs/FORENSIC-REPORT.md', 'desktop/main.mjs', 'desktop/package.json']) {
+  'skills/reverse-engineer-anything/SKILL.md', 'docs/archive/FORENSIC-REPORT.md', 'desktop/main.mjs', 'desktop/package.json']) {
   ok(`${f} exists`, fs.existsSync(path.join(root, f)));
 }
 

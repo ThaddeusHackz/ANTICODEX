@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Run REA over the QoderAI repositories and write docs/QODER-REA-EVIDENCE.md.
+// Run REA over the QoderAI repositories and write docs/archive/QODER-REA-EVIDENCE.md.
 //
 // REA analyses *artifacts*, not markdown: a repository with eight release-note
 // stubs has nothing for it to inventory. So this clones each repository, asks
@@ -12,7 +12,7 @@
 //   node scripts/rea-qoder-scan.mjs                     # every repository
 //   node scripts/rea-qoder-scan.mjs better-harness ...  # just these
 //
-// Output: docs/QODER-REA-EVIDENCE.md (and the raw JSON under .rea-scan/).
+// Output: docs/archive/QODER-REA-EVIDENCE.md (and the raw JSON under .rea-scan/).
 
 import fs from 'node:fs';
 import os from 'node:os';
@@ -26,7 +26,7 @@ const run = promisify(execFile);
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const BASE = process.env.ANTICODEX_BRIDGE || 'http://127.0.0.1:8787/api/bridge';
 const OUT_DIR = path.join(root, '.rea-scan');
-const DOC = path.join(root, 'docs', 'QODER-REA-EVIDENCE.md');
+const DOC = path.join(root, 'docs', 'archive', 'QODER-REA-EVIDENCE.md');
 const CLONES = path.join(os.tmpdir(), 'anticodex-qoder-clones');
 
 // Repositories with code worth analysing. Everything else is markdown-only or
@@ -134,5 +134,6 @@ produces no analysable artifact, which is why \`lib/qoder-repos.js\` labels them
 \`qodercli-bench-qwen3.8\` (868 MB of benchmark assets) is linked but not cloned.
 `;
 
+fs.mkdirSync(path.dirname(DOC), { recursive: true });
 fs.writeFileSync(DOC, doc);
 console.log(`\nwrote ${path.relative(root, DOC)} (${rows.length} repositories)`);

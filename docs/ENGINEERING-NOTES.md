@@ -235,8 +235,8 @@ to the GitHub Release).
 ## REA / leanrea
 
 The REA skill pack (morluto/rea) and leanrea (aicodeking/leanrea) are installed under [`skills/`](skills/)
-and were used to drive the forensic sweeps documented in [`docs/FORENSIC-REPORT.md`](docs/FORENSIC-REPORT.md)
-and [`docs/REA-EVIDENCE.md`](docs/REA-EVIDENCE.md).
+and were used to drive the forensic sweeps documented in [`archive/FORENSIC-REPORT.md`](archive/FORENSIC-REPORT.md)
+and [`archive/REA-EVIDENCE.md`](archive/REA-EVIDENCE.md).
 
 ### Analysis engines (what REA cannot decompile without)
 
@@ -304,7 +304,7 @@ plan before anything is written; `node tests/test-import-config.mjs` pins it (53
 `lib/policy.js` is the same idea for gates: every capability is a named flag with an explicit default,
 and `Settings → Policy` writes it per account (`public.policy`).
 
-See [`docs/REA-EVIDENCE.md`](docs/REA-EVIDENCE.md) for the evidence behind each of those, marked
+See [`archive/REA-EVIDENCE.md`](archive/REA-EVIDENCE.md) for the evidence behind each of those, marked
 **seen** / **inferred** / **unknown**, and for the two things this sandbox could not do (live
 `chatgpt.com` / `claude.ai`, and the 582 MB ASAR that exceeds the transfer cap).
 
