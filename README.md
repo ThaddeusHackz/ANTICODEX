@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="web/public/anticodex-logo.png" alt="ANTICODEX logo" width="110" />
+<img src="web/public/brand/anticodex-lockup-ink.svg" alt="ANTICODEX: terminal caret A mark and monoline wordmark" width="340" />
 
 # ANTICODEX
 
@@ -9,7 +9,7 @@
 Chat · Codex code agents · Agent Studio · Teams · Sites · Flux images · Hailuo video · MCP connectors · Computer use · Skills · REA
 
 [![Release](https://img.shields.io/github/v/release/ThaddeusHackz/ANTICODEX?sort=semver&label=release&color=0285ff)](https://github.com/ThaddeusHackz/ANTICODEX/releases/latest)
-[![CI](https://github.com/ThaddeusHackz/ANTICODEX/actions/workflows/release.yml/badge.svg)](https://github.com/ThaddeusHackz/ANTICODEX/actions/workflows/release.yml)
+[![CI](https://img.shields.io/github/actions/workflow/status/ThaddeusHackz/ANTICODEX/release.yml?branch=main&label=CI)](https://github.com/ThaddeusHackz/ANTICODEX/actions/workflows/release.yml)
 [![License](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![Node](https://img.shields.io/badge/node-%3E%3D20.3-339933?logo=node.js&logoColor=white)](https://nodejs.org)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](https://github.com/ThaddeusHackz/ANTICODEX/pulls)
@@ -30,10 +30,10 @@ One workspace for every way you work with AI, running on **your** model keys acr
 
 **New in v3.2.0**
 
-- **ANTICODEX GROK BOT**: a standalone messenger app where every chat is a real AI bot on your key — its own personality, persistent memory and an animated mascot ("Grokkit"). Local-first, no account, Windows/macOS/Linux. Design language after the open-source [openmausbot](https://github.com/milind-soni/openmausbot) project (Apache-2.0); the mascot and name are original ANTICODEX work.
-- **A new mark**: the ANTICODEX logo is now a terminal caret "A" with a cursor-block crossbar, applied across the web app, PWA icons, desktop and IDE — including a real Windows `.ico` (the apps no longer ship the default Electron icon).
+- **ANTICODEX GROK BOT**: a standalone messenger app where every chat is a real AI bot on your key: its own personality, persistent memory and an animated mascot ("Grokkit"). Local-first, no account, Windows/macOS/Linux. Design language after the open-source [openmausbot](https://github.com/milind-soni/openmausbot) project (Apache-2.0); the mascot and name are original ANTICODEX work.
+- **A new mark**: the ANTICODEX logo is now a terminal caret "A" with a cursor-block crossbar, applied across the web app, PWA icons, desktop and IDE, including a real Windows `.ico` (the apps no longer ship the default Electron icon).
 - **Account-free IDE**: sign-in is removed from the IDE entirely (not just optional). The shell remembers its window size/position and zoom, opens folders natively, and locks to a single instance.
-- **Honest release pipeline**: CI now builds the IDE and GROK BOT apps for all five targets and packs the CLI/SDK tarballs — the assets the README promises are produced by the workflow, not uploaded by hand.
+- **Honest release pipeline**: CI now builds the IDE and GROK BOT apps for all five targets and packs the CLI/SDK tarballs: the assets the README promises are produced by the workflow, not uploaded by hand.
 
 **New in v3.1.x**
 
@@ -167,7 +167,7 @@ CI runs the matrix on Node 20 and 22 (Electron 31 embeds the 20 line; Vercel run
 
 ## Release history
 
-The full, curated history lives in **[CHANGELOG.md](CHANGELOG.md)** — newest first,
+The full, curated history lives in **[CHANGELOG.md](CHANGELOG.md)**, newest first,
 each entry linking to the complete release note. Recent highlights:
 
 | Version | What shipped |
@@ -187,6 +187,6 @@ Historical audit trails (forensic sweep, REA evidence, UI verification) are pres
 
 ## License
 
-Apache-2.0 (see [`LICENSE`](LICENSE)). Architecture study credits `openai/codex` (Apache-2.0); the GROK BOT app's design language credits `milind-soni/openmausbot` (Apache-2.0) — see [`NOTICE`](NOTICE). All ANTICODEX branding, UI, code and the Grokkit mascot are original; no proprietary OpenAI/Anthropic assets are redistributed, and no Supamaus trademarks are used.
+Apache-2.0 (see [`LICENSE`](LICENSE)). Architecture study credits `openai/codex` (Apache-2.0); the GROK BOT app's design language credits `milind-soni/openmausbot` (Apache-2.0); see [`NOTICE`](NOTICE). All ANTICODEX branding, UI, code and the Grokkit mascot are original; no proprietary OpenAI/Anthropic assets are redistributed, and no Supamaus trademarks are used.
 
 <!-- Made by ThaddeusTechz in collaboration with TTECHNOLOGIES. -->
