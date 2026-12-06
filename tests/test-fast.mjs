@@ -18,6 +18,7 @@ process.env.ANTICODEX_DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-fast-dat
 
 const { chatStream, chat, effortParams, effortProfile, EFFORTS, DEFAULT_EFFORT, PROVIDER_DEFS_KEY } = await import('../lib/providers.js');
 const cache = await import('../lib/tool-cache.js');
+const { withNetworkPolicy } = await import('../lib/net-guard.js');
 
 let passed = 0;
 let failed = 0;
@@ -174,7 +175,11 @@ section('MCP tool lists are cached, and never block an answer');
   await new Promise((r) => hang.listen(0, '127.0.0.1', r));
   const hangConn = { id: 'slow', status: 'connected', enabled: true, updated_at: 'slow-1', url: `http://127.0.0.1:${hang.address().port}/mcp`, type: 'http' };
   const started = Date.now();
-  const first = await cache.toolsFor([hangConn], { waitMs: 120 });
+  // A loopback MCP server is a local-machine scenario: in production the bridge
+  // runs this under withNetworkPolicy({allowPrivate: isLoopback(req)}) = true.
+  // Establish that same context here so the guard lets the local hang through to
+  // the cache's warming path (the behaviour under test) instead of refusing it.
+  const first = await withNetworkPolicy({ allowPrivate: true }, () => cache.toolsFor([hangConn], { waitMs: 120 }));
   const took = Date.now() - started;
   ok('a cold cache answers inside its budget', took < 1500, `${took}ms`);
   ok('…saying it is warming rather than pretending there are no tools', first.warming === true && first.from === 'warming', JSON.stringify(first));

@@ -787,6 +787,35 @@ console.log('\n— the updater downloads the build for THIS machine, not the fir
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
+console.log('\n— a multi-product release never hands Desktop another app’s zip —');
+{
+  // The real v3.2.0 feed shape: 15 Electron zips across three products, GROK BOT
+  // listed FIRST. The old OS/arch-only matcher picked GROKBOT/IDE zips for
+  // Desktop, whose extract then had no ANTICODEX.exe to apply.
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-multi-'));
+  const names = [
+    'ANTICODEX-GROKBOT-9.9.9-win32-x64.zip', 'ANTICODEX-IDE-9.9.9-win32-x64.zip',
+    'ANTICODEX-GROKBOT-9.9.9-darwin-arm64.zip', 'ANTICODEX-IDE-9.9.9-darwin-arm64.zip',
+    'ANTICODEX-GROKBOT-9.9.9-linux-x64.zip', 'ANTICODEX-IDE-9.9.9-linux-x64.zip',
+    'ANTICODEX-9.9.9-win32-x64.zip', 'ANTICODEX-9.9.9-darwin-arm64.zip', 'ANTICODEX-9.9.9-linux-x64.zip',
+    'anticodex-9.9.9.tgz', 'anticodex-sdk-9.9.9.tgz'
+  ];
+  const feed = async () => ({ ok: true, json: async () => ({ tag_name: 'v9.9.9', body: '', assets: names.map((name) => ({ name, size: 1, browser_download_url: `https://example.invalid/${name}` })) }) });
+  const pick = (platform, arch, product) => createUpdater('1.0.0', { fs, fetch: feed, platform, arch, product, userData: () => tmp }).check();
+  const win = await pick('win32', 'x64');
+  ok('Desktop on Windows gets ANTICODEX-9.9.9-win32-x64.zip, not GROKBOT/IDE', win.asset === 'ANTICODEX-9.9.9-win32-x64.zip', JSON.stringify(win.asset));
+  const mac = await pick('darwin', 'arm64');
+  ok('Desktop on macOS gets the desktop darwin zip', mac.asset === 'ANTICODEX-9.9.9-darwin-arm64.zip', JSON.stringify(mac.asset));
+  const ide = await pick('win32', 'x64', 'ide');
+  ok('an IDE install matches only IDE assets', ide.asset === 'ANTICODEX-IDE-9.9.9-win32-x64.zip', JSON.stringify(ide.asset));
+  const grok = await pick('linux', 'x64', 'grokbot');
+  ok('a GROK BOT install matches only GROK BOT assets', grok.asset === 'ANTICODEX-GROKBOT-9.9.9-linux-x64.zip', JSON.stringify(grok.asset));
+  const onlyOthers = names.filter((n) => !/^ANTICODEX-\d/.test(n));
+  const none = await createUpdater('1.0.0', { fs, fetch: async () => ({ ok: true, json: async () => ({ tag_name: 'v9.9.9', body: '', assets: onlyOthers.map((name) => ({ name, size: 1, browser_download_url: `https://example.invalid/${name}` })) }) }), platform: 'win32', arch: 'x64', userData: () => tmp }).check();
+  ok('a feed with no Desktop zip offers no asset rather than a wrong product', none.asset === null && none.format === 'none', JSON.stringify({ asset: none.asset, format: none.format }));
+  fs.rmSync(tmp, { recursive: true, force: true });
+}
+
 console.log('\n— a helper that fails to spawn never takes the app down with it —');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-fail-'));

@@ -1,4 +1,5 @@
 import { withMcpOwner, publicMcp } from '../lib/mcp-scope.js';
+import { withNetworkPolicy } from '../lib/net-guard.js';
 import { handleV3 } from '../lib/v3-bridge.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -117,7 +118,9 @@ export default async function handler(req, res) {
       return end(chunk, ...args);
     };
   }
-  return withMcpOwner(mcpAccount, async () => {
+  // Outbound MCP HTTP inherits the request's network trust: the local machine
+  // (loopback) may reach LAN/loopback servers; a hosted request may not.
+  return withNetworkPolicy({ allowPrivate: isLoopback(req) }, () => withMcpOwner(mcpAccount, async () => {
   try {
     switch (action) {
       case 'health': return json(res, 200, { ok: true, version: VERSION, name: 'ANTICODEX', time: new Date().toISOString() });
@@ -341,7 +344,7 @@ export default async function handler(req, res) {
       : `Something went wrong on our side — ${detail.slice(0, 160)}`;
     return json(res, 500, { error: authx.humanize(detail, msg) });
   }
-  });
+  }));
 }
 
 // --- auth plumbing ----------------------------------------------------------

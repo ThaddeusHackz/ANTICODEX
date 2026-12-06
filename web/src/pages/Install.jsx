@@ -1,49 +1,97 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import * as api from '../lib/api.js';
 import { CopyField, Facts, StatusPill } from '../ui.jsx';
 import { onInstallState, promptInstall, dismissInstall, clearDismiss } from '../lib/pwa.js';
+import { downloadsForRelease } from '../../../lib/release-assets.js';
 
-// Install — one page that answers "how do I actually get this on my Mac / iPhone"
-// without pretending a web server can compile or sign anything.
-//
-// Three facts drive every row:
-//   * the website is already an installable PWA (manifest + service worker), so iOS
-//     works today with two taps and no Apple account;
-//   * a macOS .app is a build artifact — unsigned here, signed when built on macOS
-//     with a Developer ID — and the GitHub release is where the artifact lives;
-//   * an .ipa needs a Mac, Xcode and your team id. Nothing on this page can conjure
-//     a certificate, and it says so instead of offering a dead button.
+// Install — every real download, driven live from the GitHub Releases feed
+// through the one bridge (`update_check`). Nothing here is hardcoded to a
+// version: the feed names the assets, lib/release-assets.js decides which
+// product/platform/arch each one is, and a combination that is not in the
+// release is shown as absent — never as a dead link or another product's zip.
+
+const OS_LABEL = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' };
+const ARCH_LABEL = { x64: 'x64', arm64: 'ARM64' };
+const TARGETS = [
+  ['win32', 'x64'], ['darwin', 'arm64'], ['darwin', 'x64'], ['linux', 'x64'], ['linux', 'arm64']
+];
+const PRODUCTS = [
+  { id: 'desktop', name: 'ANTICODEX Desktop', blurb: 'The full workspace as a native app — local sandbox, OS keychain, auto-update.' },
+  { id: 'ide', name: 'ANTICODEX IDE', blurb: 'The code workspace as its own app. No account needed to open it.' },
+  { id: 'grokbot', name: 'GROK BOT', blurb: 'The standalone messenger over the same bridge. Bring your own keys.' }
+];
+
+function detectOS() {
+  const ua = navigator.userAgent || '';
+  const ios = /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  if (ios) return { os: null, ios: true, mac: false, touch: true };
+  if (/Windows/i.test(ua)) return { os: 'win32', ios: false, mac: false, touch: navigator.maxTouchPoints > 0 };
+  if (/Macintosh|Mac OS X/.test(ua)) return { os: 'darwin', ios: false, mac: true, touch: false };
+  if (/Linux|X11/.test(ua) && !/Android/i.test(ua)) return { os: 'linux', ios: false, mac: false, touch: false };
+  return { os: null, ios: false, mac: false, touch: navigator.maxTouchPoints > 0 };
+}
+
+const mb = (size) => `${(Number(size || 0) / 1024 / 1024).toFixed(1)} MB`;
+
+function ProductDownloads({ product, matrix, recommendedOS }) {
+  const rows = TARGETS.map(([platform, arch]) => ({ platform, arch, asset: matrix[platform]?.[arch] }));
+  const any = rows.some((r) => r.asset);
+  return (
+    <div className="card">
+      <div className="card-head">
+        <h3>{product.name}</h3>
+        <div className="right">{any ? <StatusPill status="live" /> : <StatusPill status="partial" />}</div>
+      </div>
+      <p className="tiny" style={{ marginTop: 0 }}>{product.blurb}</p>
+      {any ? (
+        <table className="tbl">
+          <caption className="sr-only">{product.name} downloads in this release</caption>
+          <thead><tr><th scope="col">Platform</th><th scope="col">File</th><th scope="col">Size</th><th scope="col">Download</th></tr></thead>
+          <tbody>
+            {rows.map(({ platform, arch, asset }) => (
+              <tr key={`${platform}-${arch}`} className={platform === recommendedOS ? 'row-recommended' : undefined}>
+                <td>{OS_LABEL[platform]} · {platform === 'darwin' ? (arch === 'arm64' ? 'Apple silicon' : 'Intel') : ARCH_LABEL[arch]}</td>
+                <td className="mono tiny">{asset ? asset.name : <span className="tiny">not in this release</span>}</td>
+                <td className="num">{asset ? mb(asset.size) : '—'}</td>
+                <td>{asset ? <a className="btn small" href={asset.url}>Download</a> : <span className="tiny">—</span>}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      ) : (
+        <div className="tiny">This release carries no {product.name} builds. The release page lists what shipped.</div>
+      )}
+    </div>
+  );
+}
 
 export default function InstallPage() {
   const [release, setRelease] = useState(null);
   const [releaseErr, setReleaseErr] = useState(null);
-  const [pwa, setPwa] = useState(null);
-  const [detect, setDetect] = useState({ ios: false, mac: false, standalone: false, touch: false });
-  // Live install state from lib/pwa.js: whether *this* browser can show a prompt,
-  // whether we are already installed, and whether the offer was dismissed.
+  const [detect] = useState(detectOS);
   const [installState, setInstallState] = useState(null);
   const [promptMsg, setPromptMsg] = useState(null);
+  const [pwa] = useState(() => ({
+    manifest: Boolean(document.querySelector('link[rel=manifest]')),
+    serviceWorker: 'serviceWorker' in navigator
+  }));
 
   useEffect(() => {
     api.raw('update_check', {}).then(setRelease).catch((e) => setReleaseErr(e.message));
-    // What this device already has, so the page can lead with the right answer.
-    const ua = navigator.userAgent || '';
-    const standalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
-    setDetect({
-      ios: /iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1),
-      mac: /Macintosh|Mac OS X/.test(ua) && !/iPhone|iPad/.test(ua),
-      standalone: Boolean(standalone),
-      touch: navigator.maxTouchPoints > 0
-    });
-    const un = onInstallState(setInstallState);
-    setPwa({
-      manifest: Boolean(document.querySelector('link[rel=manifest]')),
-      serviceWorker: 'serviceWorker' in navigator,
-      appleIcon: Boolean(document.querySelector('link[rel=apple-touch-icon]')),
-      registered: false
-    });
-    return un;
+    return onInstallState(setInstallState);
   }, []);
+
+  const matrix = useMemo(() => downloadsForRelease(release?.assets || []), [release]);
+  const standalone = window.matchMedia?.('(display-mode: standalone)')?.matches || navigator.standalone === true;
+
+  // The one download this machine most likely wants: Desktop for the detected
+  // OS. macOS cannot be split into arm64/x64 from the UA alone, so both rows are
+  // offered and labelled — never guessed.
+  const recommended = detect.os
+    ? (detect.os === 'darwin'
+      ? (matrix.desktop.darwin.arm64 || matrix.desktop.darwin.x64)
+      : matrix.desktop[detect.os]?.x64)
+    : null;
 
   async function doInstall() {
     const r = await promptInstall();
@@ -54,194 +102,174 @@ export default function InstallPage() {
         : (r.reason || 'This browser did not offer an install prompt.'));
   }
 
-  const assets = release?.assets || [];
-  const macArm = assets.find((a) => /arm64|aarch64/i.test(a.name));
-  const macX64 = assets.find((a) => /(x64|amd64|intel)/i.test(a.name));
-
   return (
     <div className="page">
       <div className="page-head">
         <div>
           <h1>Install</h1>
           <p className="sub">
-            ANTICODEX runs in the browser, as a desktop app, and on your phone. This page is the honest status of each: the PWA works
-            right now, the macOS app is a build you can produce in one command (signed only if you sign it), and the iPhone app ships
-            as a home-screen web app or a native shell you build in Xcode.
+            Five products, one release feed. Every link below is read live from the latest GitHub release —
+            the desktop apps, the IDE, GROK BOT, the CLI and the SDK. The website itself installs as a PWA on any phone.
           </p>
         </div>
       </div>
 
       <Facts items={[
-        { k: 'This device', v: detect.mac ? 'Mac' : detect.ios ? 'iPhone / iPad' : detect.touch ? 'Touch device' : 'Desktop', d: detect.standalone ? 'running installed' : 'in a browser' },
-        { k: 'PWA manifest', v: pwa?.manifest ? 'linked' : 'missing', d: 'Add to Home Screen' },
-        { k: 'Service worker', v: pwa?.serviceWorker ? 'supported' : 'unavailable', d: 'offline shell' },
-        { k: 'Latest release', v: release?.ok ? release.version : '—', d: release?.ok ? new Date(release.published_at).toLocaleDateString() : (releaseErr || 'GitHub releases') }
+        { k: 'This device', v: detect.mac ? 'Mac' : detect.ios ? 'iPhone / iPad' : detect.os ? OS_LABEL[detect.os] : detect.touch ? 'Touch device' : 'Desktop', d: standalone ? 'running installed' : 'in a browser' },
+        { k: 'Latest release', v: release?.ok ? `v${release.version}` : '—', d: release?.ok && release.published_at ? new Date(release.published_at).toLocaleDateString() : (releaseErr || 'reading the feed…') },
+        { k: 'PWA manifest', v: pwa.manifest ? 'linked' : 'missing', d: 'Add to Home Screen' },
+        { k: 'Service worker', v: pwa.serviceWorker ? 'supported' : 'unavailable', d: 'offline shell' }
       ]} />
 
-      {/* One card that says what THIS browser can do, rather than a button that
-          silently fails. Chromium gets a real prompt; Safari on iOS gets the two
-          taps; a browser that cannot install says so and stays quiet. */}
-      {installState && (
-        <div className="card" style={{ marginBottom: 12 }}>
-          <div className="card-head">
-            <h3>Install on this browser</h3>
-            <div className="right">
-              <StatusPill status={installState.can === 'installed' ? 'live' : installState.can === 'unsupported' ? 'missing' : 'partial'} />
-              <span className="pill">{installState.can}</span>
+      {/* The lead answer for THIS machine. */}
+      <div className="card" style={{ marginBottom: 12 }}>
+        <div className="card-head">
+          <h3>{detect.os ? `Download for ${OS_LABEL[detect.os]}` : 'Downloads'}</h3>
+          <div className="right">{release?.ok ? <StatusPill status="live" /> : <StatusPill status="partial" />}</div>
+        </div>
+        {release?.ok ? (
+          <>
+            <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+              {recommended && <a className="btn primary" href={recommended.url}>ANTICODEX Desktop v{release.version}{detect.os === 'darwin' && recommended.name.includes('arm64') ? ' (Apple silicon)' : ''}</a>}
+              {detect.os === 'darwin' && matrix.desktop.darwin.x64 && recommended?.name !== matrix.desktop.darwin.x64.name && (
+                <a className="btn" href={matrix.desktop.darwin.x64.url}>Intel build</a>
+              )}
+              <a className="btn ghost" href={`https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v${release.version}`} target="_blank" rel="noreferrer">Release notes</a>
+              <a className="btn ghost" href="https://github.com/ThaddeusHackz/ANTICODEX/releases" target="_blank" rel="noreferrer">All releases</a>
             </div>
+            {!recommended && detect.os && (
+              <div className="tiny" style={{ marginTop: 8 }}>This release has no Desktop build for {OS_LABEL[detect.os]} — the full matrix below shows what shipped.</div>
+            )}
+            {!detect.os && (
+              <div className="tiny" style={{ marginTop: 8 }}>
+                {detect.ios ? 'On iPhone/iPad the website installs as a home-screen app — see below.' : 'Pick your platform from the tables below.'}
+              </div>
+            )}
+          </>
+        ) : (
+          <div className="tiny">
+            The release feed could not be read ({releaseErr || 'not checked yet'}). Downloads live on{' '}
+            <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>{' '}
+            — this page never invents a link it cannot verify.
           </div>
-          {installState.can === 'installed' && (
-            <div className="tiny">
-              Already installed — you are reading this in the installed app, not a tab. Nothing to do.
+        )}
+      </div>
+
+      {/* All three Electron products, strict product/platform/arch matching. */}
+      <div className="section">
+        <h2>Desktop apps</h2>
+        <div className="grid">
+          {PRODUCTS.map((p) => (
+            <ProductDownloads key={p.id} product={p} matrix={matrix[p.id]} recommendedOS={detect.os} />
+          ))}
+        </div>
+      </div>
+
+      {/* CLI + SDK tarballs from the same release. */}
+      <div className="section">
+        <h2>CLI &amp; SDK</h2>
+        <div className="grid two">
+          <div className="card">
+            <div className="card-head">
+              <h3>ANTICODEX CLI</h3>
+              <div className="right">{matrix.cli ? <StatusPill status="live" /> : <StatusPill status="partial" />}</div>
             </div>
-          )}
-          {installState.can === 'prompt' && (
-            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <button className="btn small primary" onClick={doInstall}>Install ANTICODEX</button>
-              <span className="tiny">Chrome/Edge will show its own install sheet. Nothing is downloaded until you accept.</span>
+            {matrix.cli ? (
+              <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+                <a className="btn small" href={matrix.cli.url}>{matrix.cli.name}</a>
+                <span className="tiny">{mb(matrix.cli.size)}</span>
+              </div>
+            ) : <div className="tiny">No CLI tarball in this release.</div>}
+            <CopyField label="Install from the tarball" value={matrix.cli ? `npm install -g ./${matrix.cli.name}` : 'npm install -g ./anticodex-<version>.tgz'} />
+            <div className="tiny">The CLI runs the same bridge locally — chat, agents and MCP from your terminal.</div>
+          </div>
+          <div className="card">
+            <div className="card-head">
+              <h3>ANTICODEX SDK</h3>
+              <div className="right">{matrix.sdk ? <StatusPill status="live" /> : <StatusPill status="partial" />}</div>
             </div>
-          )}
-          {installState.can === 'awaiting-prompt' && (
-            <div className="tiny">
-              This browser supports installation but has not offered its prompt yet — it usually appears after the page has been
-              visited once, or use the install icon in the address bar. If the app is already installed, this stays quiet on purpose.
+            {matrix.sdk ? (
+              <div className="row wrap" style={{ gap: 8, alignItems: 'center' }}>
+                <a className="btn small" href={matrix.sdk.url}>{matrix.sdk.name}</a>
+                <span className="tiny">{mb(matrix.sdk.size)}</span>
+              </div>
+            ) : <div className="tiny">No SDK tarball in this release.</div>}
+            <CopyField label="Add to a Node project" value={matrix.sdk ? `npm install ./${matrix.sdk.name}` : 'npm install ./anticodex-sdk-<version>.tgz'} />
+            <div className="tiny">Typed client for the bridge actions — the same contract the apps use.</div>
+          </div>
+        </div>
+      </div>
+
+      {/* Phones install the website itself — no App Store, no certificate. */}
+      <div className="section">
+        <h2>iPhone, iPad &amp; Android</h2>
+        <div className="card">
+          <div className="card-head">
+            <h3>Home-screen app</h3>
+            <div className="right"><StatusPill status="live" /><span className="pill">no App Store</span></div>
+          </div>
+          <p className="tiny" style={{ marginTop: 0 }}>
+            The website is an installable PWA, so a phone gets a full-screen app with no Apple or Google account.
+            On iPhone/iPad only Safari can install it: tap <b>Share</b> → <b>Add to Home Screen</b> → <b>Add</b>.
+            On Android, Chrome offers <b>Install app</b> from its menu.
+          </p>
+          <div className="tiny">
+            A native <code className="code-inline">.ipa</code> shell is also possible with a Mac + Xcode
+            (<code className="code-inline">node scripts/build-ios.mjs --team YOURTEAMID</code>) — signing is done by Xcode with your team, never invented here.
+          </div>
+        </div>
+      </div>
+
+      {/* PWA — what THIS browser can do, honestly. */}
+      {installState && (
+        <div className="section">
+          <h2>Install on this browser</h2>
+          <div className="card">
+            <div className="card-head">
+              <h3>Progressive web app</h3>
+              <div className="right">
+                <StatusPill status={installState.can === 'installed' ? 'live' : installState.can === 'unsupported' ? 'missing' : 'partial'} />
+                <span className="pill">{installState.can}</span>
+              </div>
             </div>
-          )}
-          {installState.can === 'ios-steps' && (
-            <ol style={{ paddingLeft: 20, fontSize: 13.5, lineHeight: 1.8, margin: '4px 0 6px' }}>
-              <li>Tap the <b>Share</b> button (the square with an arrow) in Safari's toolbar.</li>
-              <li>Scroll and tap <b>Add to Home Screen</b>.</li>
-              <li>Tap <b>Add</b> — the app opens full-screen from the home screen, with no Safari chrome.</li>
-            </ol>
-          )}
-          {installState.can === 'ios-other-browser' && (
-            <div className="tiny">
-              On iOS only Safari can add an app to the home screen. Open this page in Safari to install it — Chrome and Firefox on
-              iPhone are Safari underneath but do not expose the Share → Add to Home Screen flow.
-            </div>
-          )}
-          {installState.can === 'unsupported' && (
-            <div className="tiny">
-              This browser cannot install a web app (Firefox desktop is the common case). The macOS app and the PWA on a phone are
-              the two paths that work; this page has both below.
-            </div>
-          )}
-          {promptMsg && <div className="tiny" style={{ marginTop: 6 }}>{promptMsg}</div>}
-          {installState.dismissed && (
-            <div className="tiny" style={{ marginTop: 6 }}>
-              You dismissed the offer, so the app will not ask for 14 days.{' '}
-              <button className="btn tiny ghost" onClick={clearDismiss}>Ask me again</button>
-            </div>
-          )}
-          {!installState.dismissed && installState.can !== 'installed' && installState.can !== 'unsupported' && (
-            <button className="btn tiny ghost" style={{ marginTop: 6 }} onClick={dismissInstall}>Not now</button>
-          )}
+            {installState.can === 'installed' && <div className="tiny">Already installed — you are reading this in the installed app, not a tab.</div>}
+            {installState.can === 'prompt' && (
+              <div className="row" style={{ gap: 8, alignItems: 'center' }}>
+                <button className="btn small primary" onClick={doInstall}>Install ANTICODEX</button>
+                <span className="tiny">Chrome/Edge shows its own install sheet. Nothing is downloaded until you accept.</span>
+              </div>
+            )}
+            {installState.can === 'awaiting-prompt' && (
+              <div className="tiny">This browser supports installation but has not offered its prompt yet — use the install icon in the address bar, or visit once more.</div>
+            )}
+            {installState.can === 'ios-steps' && (
+              <ol style={{ paddingLeft: 20, fontSize: 13.5, lineHeight: 1.8, margin: '4px 0 6px' }}>
+                <li>Tap the <b>Share</b> button in Safari's toolbar.</li>
+                <li>Tap <b>Add to Home Screen</b>.</li>
+                <li>Tap <b>Add</b> — the app opens full-screen from the home screen.</li>
+              </ol>
+            )}
+            {installState.can === 'ios-other-browser' && (
+              <div className="tiny">On iOS only Safari can add an app to the home screen. Open this page in Safari to install it.</div>
+            )}
+            {installState.can === 'unsupported' && (
+              <div className="tiny">This browser cannot install a web app. The desktop apps above and the PWA on a phone are the two paths that work.</div>
+            )}
+            {promptMsg && <div className="tiny" style={{ marginTop: 6 }}>{promptMsg}</div>}
+            {installState.dismissed && (
+              <div className="tiny" style={{ marginTop: 6 }}>
+                You dismissed the offer, so the app will not ask for 14 days.{' '}
+                <button className="btn tiny ghost" onClick={clearDismiss}>Ask me again</button>
+              </div>
+            )}
+            {!installState.dismissed && installState.can !== 'installed' && installState.can !== 'unsupported' && (
+              <button className="btn tiny ghost" style={{ marginTop: 6 }} onClick={dismissInstall}>Not now</button>
+            )}
+          </div>
         </div>
       )}
 
-      {/* ---------------- iOS ---------------- */}
-      <div className="section">
-        <h2>iPhone &amp; iPad</h2>
-        <div className="grid two">
-          <div className="card">
-            <div className="card-head">
-              <h3>Home-screen app</h3>
-              <div className="right"><StatusPill status="live" /><span className="pill">no App Store</span></div>
-            </div>
-            <ol style={{ paddingLeft: 20, fontSize: 13.5, lineHeight: 1.8, margin: '4px 0 10px' }}>
-              <li>Open this site in <b>Safari</b> (Apple only allows Safari to install web apps).</li>
-              <li>Tap <b>Share</b> <span className="kbd">□↑</span>.</li>
-              <li>Tap <b>Add to Home Screen</b>, name it <b>ANTICODEX</b>, tap <b>Add</b>.</li>
-            </ol>
-            <div className="row wrap" style={{ gap: 6 }}>
-              <a className="btn small primary" href="/install">Open the one-page guide</a>
-              <a className="btn small" href="/manifest.webmanifest" target="_blank" rel="noreferrer">Inspect the manifest</a>
-            </div>
-            <div className="tiny" style={{ marginTop: 8 }}>
-              Installed this way it opens full-screen, keeps your session, and survives a dropped connection for everything already on the device.
-              {detect.ios ? ' You are on iOS — this is the fastest path.' : ''}
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-head">
-              <h3>Native <code className="code-inline">.ipa</code></h3>
-              <div className="right"><StatusPill status="needs-cli" /></div>
-            </div>
-            <p className="tiny" style={{ marginTop: 0 }}>
-              A Capacitor shell that loads the deployed origin in a <code className="code-inline">WKWebView</code>. It adds an app icon,
-              a launch screen and safe-area handling — not a second implementation of the UI, because a second UI is a second product to
-              keep in sync.
-            </p>
-            <CopyField label="1 · scaffold the project (any OS)" value="node scripts/build-ios.mjs --team YOURTEAMID" />
-            <CopyField label="2 · on a Mac, open it in Xcode" value="cd web/ios && npm install && npx cap add ios && npx cap open ios" />
-            <CopyField label="3 · archive a signed build (Mac + Apple Developer)" value="node scripts/build-ios.mjs --team YOURTEAMID --archive" />
-            <div className="tiny" style={{ marginTop: 8 }}>
-              Signing is done by Xcode with your team, in the Signing &amp; Capabilities pane. No script can invent a certificate — that is
-              why step 3 says “Mac + Apple Developer” rather than pretending otherwise.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ---------------- macOS ---------------- */}
-      <div className="section">
-        <h2>macOS</h2>
-        <div className="grid two">
-          <div className="card">
-            <div className="card-head">
-              <h3>Build the app</h3>
-              <div className="right"><StatusPill status="live" /><span className="pill">Electron</span></div>
-            </div>
-            <CopyField label="Apple silicon or Intel — pick the arch" value="node desktop/package-mac.mjs --arch arm64 --release" />
-            <CopyField label="Signed + notarised (run on macOS)" value={'CODESIGN_IDENTITY="Developer ID Application: Your Name (TEAMID)" \\\n  APPLE_ID=you@example.com APPLE_TEAM_ID=TEAMID APPLE_APP_PASSWORD=xxxx \\\n  node desktop/package-mac.mjs --arch arm64 --release --sign'} />
-            <div className="tiny" style={{ marginTop: 8 }}>
-              Produces <code className="code-inline">desktop/release/ANTICODEX-darwin-arm64/ANTICODEX.app</code>, a
-              <code className="code-inline"> .zip</code> and (on macOS) a <code className="code-inline">.dmg</code>. Without a Developer ID
-              the bundle is unsigned — Gatekeeper will ask once, and right-click → Open works. The script prints exactly which of the two
-              it produced, so a build never claims to be signed when it is not.
-            </div>
-          </div>
-
-          <div className="card">
-            <div className="card-head">
-              <h3>Download a build</h3>
-              <div className="right">
-                {release?.ok ? <StatusPill status="live" /> : <StatusPill status="partial" />}
-              </div>
-            </div>
-            {release?.ok ? (
-              <>
-                <div className="tiny" style={{ marginBottom: 8 }}>Release {release.version} · {new Date(release.published_at).toLocaleString()}</div>
-                <table className="tbl">
-                  <caption className="sr-only">macOS downloads in this release</caption>
-                  <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Download</th></tr></thead>
-                  <tbody>
-                    {macArm && <tr><td className="mono tiny">{macArm.name}</td><td className="num">{(macArm.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={macArm.url}>Download</a></td></tr>}
-                    {macX64 && <tr><td className="mono tiny">{macX64.name}</td><td className="num">{(macX64.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={macX64.url}>Download</a></td></tr>}
-                    {!macArm && !macX64 && <tr><td colSpan={3} className="tiny">This release has no macOS asset yet — build it with the command on the left, or open the release page.</td></tr>}
-                  </tbody>
-                </table>
-                <div className="row" style={{ gap: 6, marginTop: 10 }}>
-                  <a className="btn small" href={`https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v${release.version}`} target="_blank" rel="noreferrer">Release page</a>
-                  <a className="btn small ghost" href="https://github.com/ThaddeusHackz/ANTICODEX/releases" target="_blank" rel="noreferrer">All releases</a>
-                </div>
-              </>
-            ) : (
-              <div className="tiny">
-                No published release could be read ({releaseErr || 'not checked yet'}). The app still builds locally with one command, and the
-                release workflow publishes macOS, Windows and Linux artifacts when a tag is pushed.
-              </div>
-            )}
-            <div className="tiny" style={{ marginTop: 10 }}>
-              The Windows build is <code className="code-inline">npm run package:win</code>; Linux uses electron-packager with
-              <code className="code-inline"> --platform=linux</code>.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      {/* ---------------- what installation buys ---------------- */}
+      {/* What installation buys — unchanged truth, compact. */}
       <div className="section">
         <h2>What the install adds</h2>
         <table className="tbl">
@@ -251,18 +279,16 @@ export default function InstallPage() {
               ['Chat, skills, library, connectors', 'yes', 'yes', 'yes'],
               ['Offline shell (app paints without network)', 'yes (service worker)', 'yes', 'yes'],
               ['Local sandbox execution', 'only via a local server', 'no — runs on your server', 'yes'],
-              ['Daytona SSH execution', 'no — the browser cannot open port 22', 'no', 'yes'],
-              ['Computer Use (screen + input)', 'no', 'no', 'yes'],
               ['Provider keys in the OS keychain', 'no', 'no', 'yes (safeStorage)'],
-              ['Reading ~/.qoder/skills', 'no', 'no', 'yes']
+              ['Auto-update from the release feed', 'instant (it is the site)', 'instant', 'yes (product-matched zip)']
             ].map(([cap, b, i, d]) => (
               <tr key={cap}><td>{cap}</td><td className="tiny">{b}</td><td className="tiny">{i}</td><td className="tiny">{d}</td></tr>
             ))}
           </tbody>
         </table>
         <div className="tiny" style={{ marginTop: 8 }}>
-          The browser cannot open an SSH socket or read your filesystem — that is the platform, not a missing feature. The desktop app is
-          where those live; the phone is a remote control for work happening on your machine or your server.
+          The browser cannot open an SSH socket or read your filesystem — that is the platform, not a missing feature.
+          Unsigned builds: macOS asks once (right-click → Open); Windows SmartScreen offers "Run anyway".
         </div>
       </div>
     </div>
