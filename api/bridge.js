@@ -1,5 +1,6 @@
 import { withMcpOwner, publicMcp } from '../lib/mcp-scope.js';
 import { withNetworkPolicy } from '../lib/net-guard.js';
+import { loginKey, checkLogin, noteFailure, noteSuccess } from '../lib/login-guard.js';
 import { handleV3 } from '../lib/v3-bridge.js';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
@@ -283,7 +284,18 @@ export default async function handler(req, res) {
       case 'register': return json(res, 200, await safeAuth(() => authx.register({ ...body, localDevelopment: isLoopback(req) })));
       case 'verify_code': return json(res, 200, await safeAuth(() => authx.verifyCode(body)));
       case 'resend_code': return json(res, 200, await safeAuth(() => authx.resendCode({ ...body, localDevelopment: isLoopback(req) })));
-      case 'login': return json(res, 200, await safeAuth(() => authx.login(body)));
+      case 'login': {
+        // Brute-force lockout keyed by email + caller IP (lib/login-guard.js).
+        const key = loginKey(body.email, clientIp(req));
+        const gate = checkLogin(key);
+        if (!gate.allowed) {
+          return json(res, 429, { ok: false, error: 'Too many sign-in attempts from this network. Try again later.', retry_after_ms: gate.retryAfterMs });
+        }
+        const out = await safeAuth(() => authx.login(body));
+        if (out?.ok) noteSuccess(key);
+        else if (out && out.ok === false && /wrong email or password/i.test(out.error || '')) noteFailure(key);
+        return json(res, 200, out);
+      }
       case 'logout': return await handleLogout(req, body, res);
       case 'me': return await handleMe(req, body, res);
       case 'forgot': return json(res, 200, await safeAuth(() => authx.forgot({ ...body, localDevelopment: isLoopback(req) })));
@@ -2445,10 +2457,16 @@ async function handleAdmin(body, res, req) {
     if (!expectedUser || !expectedPass || !secret) {
       return json(res, 503, { ok: false, error: 'Admin login is not configured.', fix: 'Configure ADMIN_USERNAME, ADMIN_PASSWORD and ADMIN_SESSION_SECRET.' });
     }
+    const adminKey = loginKey(`admin:${body.username || ''}`, clientIp(req));
+    const adminGate = checkLogin(adminKey);
+    if (!adminGate.allowed) {
+      return json(res, 429, { ok: false, error: 'Too many admin sign-in attempts from this network. Try again later.', retry_after_ms: adminGate.retryAfterMs });
+    }
     const ok = Boolean(expectedUser && expectedPass) && timingSafeEqual(body.username || '', expectedUser) && timingSafeEqual(body.password || '', expectedPass);
-    if (!ok) return json(res, 401, { error: 'Invalid admin credentials' });
+    if (!ok) { noteFailure(adminKey); return json(res, 401, { error: 'Invalid admin credentials' }); }
+    noteSuccess(adminKey);
     const token = issueAdminToken(secret);
-    await audit({ type: 'admin_login', ip: 'admin' });
+    await audit({ type: 'admin_login', ip: clientIp(req) });
     return json(res, 200, { ok: true, token, expires_in: ADMIN_SESSION_TTL_MS / 1000 });
   }
 
