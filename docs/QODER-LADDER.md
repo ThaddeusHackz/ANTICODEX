@@ -80,4 +80,4 @@ the rungs it can prove and lists the rest above rather than implying parity.
 
 ## v3 draft scope (not released)
 
-Teams now has bounded read-only Architect/Reviewer workers plus a lead synthesis. Sites generates escaped structured static pages, isolated previews and HTML export. Both remain **partial** relative to Qoder: no autonomous write-enabled teams, hosted sites deployment or Sites canvas editor is claimed. See `docs/RELEASE-3.0.0.md`.
+Teams now has bounded read-only Architect/Reviewer workers plus a lead synthesis. Sites generates escaped structured static pages, isolated previews and HTML export. Both remain **partial** relative to Qoder: no autonomous write-enabled teams, hosted sites deployment or Sites canvas editor is claimed. See `docs/archive/releases/RELEASE-3.0.0.md`.

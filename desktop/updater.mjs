@@ -172,7 +172,7 @@ export function createUpdater(currentVersion, opts = {}) {
       available,
       // A notification the user already dismissed for THIS exact version is
       // suppressed; any newer release notifies again. This is the gate
-      // docs/FORENSIC-REPORT.md:221 claimed existed but did not.
+      // docs/archive/FORENSIC-REPORT.md:221 claimed existed but did not.
       dismissed: available && state.dismissed_version === version,
       notes: rel.body || '',
       url: rel.html_url || (asset ? asset.url : ''),

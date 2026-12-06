@@ -9,7 +9,7 @@ import { Field, Switch, Pill, CopyBtn } from '../ui.jsx';
  *
  *   1. Bring your setup — reads a Codex `config.toml` and a Claude
  *      `.claude/settings.json` + `policy-limits.json` (the schemas recovered
- *      from the two desktop apps; see docs/REA-EVIDENCE.md) and shows exactly
+ *      from the two desktop apps; see docs/archive/REA-EVIDENCE.md) and shows exactly
  *      what it would connect and change BEFORE anything is written.
  *   2. Policy — the same shape of feature gate those apps ship, with every
  *      capability named and an explicit on/off.

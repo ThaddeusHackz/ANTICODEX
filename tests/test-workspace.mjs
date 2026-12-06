@@ -3,7 +3,7 @@
 // Expected behaviour is taken from `openai/codex` (Apache-2.0) as cloned on
 // 2026-10-24: `codex-rs/protocol/src/protocol.rs` for the two enums and
 // `codex-rs/core/src/compact_tests.rs` + `tui/src/status/helpers.rs` for the
-// AGENTS.md wrapper and search order. See docs/REA-EVIDENCE.md §9.
+// AGENTS.md wrapper and search order. See docs/archive/REA-EVIDENCE.md §9.
 //
 // Run: node tests/test-workspace.mjs
 
