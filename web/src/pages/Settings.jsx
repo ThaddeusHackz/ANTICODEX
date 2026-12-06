@@ -140,6 +140,38 @@ const USER_KEY_OPTIONS = [
   'MINIMAX_API_KEY', 'ELEVENLABS_API_KEY', 'UNSPLASH_ACCESS_KEY', 'COHERE_API_KEY', 'MOONSHOT_API_KEY'
 ];
 
+// Internal verification surfaces, demoted from the rail so the everyday nav stays
+// focused. Routes are unchanged; the command palette (⌘K) still lists each one.
+function DiagnosticsPanel() {
+  const nav = useNavigate();
+  const items = [
+    { to: '/parity', icon: '◎', label: 'Codex parity', desc: 'Every Codex crate, where this app implements the same job, and what is still missing.' },
+    { to: '/evidence', icon: '⌸', label: 'Evidence', desc: 'The reverse-engineering record: what was read, from which commit, and what it proved.' },
+    { to: '/model-health', icon: '♥', label: 'Model health', desc: 'Which model ids actually answer, latency, and rejected ids.' },
+    { to: '/qoder', icon: '◈', label: 'Qoder field guide', desc: 'Cloud agents, ACP, the CLI, and the evidence for each claim.' }
+  ];
+  return (
+    <div className="card col" style={{ gap: 10 }}>
+      <div className="card-head"><h3>Diagnostics</h3></div>
+      <p className="tiny" style={{ marginTop: 0 }}>
+        Internal verification surfaces, kept out of the everyday rail. Every one is also reachable from the command palette (⌘K).
+      </p>
+      <table className="tbl">
+        <thead><tr><th scope="col">Surface</th><th scope="col">What it records</th><th scope="col"><span className="sr-only">Open</span></th></tr></thead>
+        <tbody>
+          {items.map((it) => (
+            <tr key={it.to}>
+              <td><span className="mono">{it.icon}</span> <b>{it.label}</b></td>
+              <td className="tiny">{it.desc}</td>
+              <td><button className="btn small" onClick={() => nav(it.to)}>Open</button></td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
 function MyKeysPanel() {
   const { notify } = useApp();
   const [owned, setOwned] = useState({});
@@ -221,7 +253,7 @@ export default function SettingsPage() {
   // hides a model), so the tab has to come from the URL, not always 'providers'.
   const [tab, setTab] = useState(() => {
     const wanted = new URLSearchParams(window.location.search).get('tab');
-    return ['mykeys', 'providers', 'models', 'search', 'media', 'account', 'desktop'].includes(wanted) ? wanted : 'providers';
+    return ['mykeys', 'providers', 'models', 'search', 'media', 'account', 'desktop', 'diagnostics'].includes(wanted) ? wanted : 'providers';
   });
   const [directory, setDirectory] = useState([]);
   const [providers, setProviders] = useState([]);
@@ -368,7 +400,7 @@ export default function SettingsPage() {
           </p>
         </div>
         <div className="tabs">
-          {['mykeys', 'providers', 'models', 'search', 'media', 'account', 'desktop'].map((t) => (
+          {['mykeys', 'providers', 'models', 'search', 'media', 'account', 'desktop', 'diagnostics'].map((t) => (
             <button key={t} className={`tab ${tab === t ? 'active' : ''}`} onClick={() => setTab(t)}>
               {t === 'models' ? 'Model health' : t[0].toUpperCase() + t.slice(1)}
             </button>
@@ -379,6 +411,8 @@ export default function SettingsPage() {
       {tab === 'mykeys' && <MyKeysPanel />}
 
       {tab === 'models' && <ModelHealthPanel notify={notify} />}
+
+      {tab === 'diagnostics' && <DiagnosticsPanel />}
 
       {tab === 'providers' && (
         <>
