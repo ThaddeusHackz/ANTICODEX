@@ -96,4 +96,4 @@ if (zip.status !== 0) {
   zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
 }
 if (zip.status === 0) console.log(`✓ Portable zip: ${zipPath}`);
-else console.log('(zip step skipped — the unzipped folder is ready to use)');
+else { console.error('✗ zip step failed — refusing to silently skip release archive'); process.exit(1); }

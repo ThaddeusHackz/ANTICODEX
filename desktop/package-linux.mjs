@@ -18,7 +18,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
 const out = path.join(root, 'release');
 const argv = process.argv.slice(2);
-const archArg = (() => { const i = argv.indexOf('--arch'); return i >= 0 && argv[i + 1] ? argv[i + 1] : ''; })();
+const archArg = (() => { const i = argv.indexOf('--arch'); if (i >= 0 && argv[i + 1]) return argv[i + 1]; const eq = argv.find((a) => a.startsWith('--arch=')); return eq ? eq.slice('--arch='.length) : ''; })();
 const ARCHS = (archArg ? archArg.split(',') : ['x64', 'arm64']).map((s) => s.trim()).filter(Boolean);
 for (const a of ARCHS) {
   if (!['x64', 'arm64'].includes(a)) { console.error(`unknown arch "${a}"`); process.exit(1); }
@@ -76,5 +76,5 @@ for (const arch of ARCHS) {
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
   const zip = spawnSync('zip', ['-qry', zipPath, name], { cwd: out, stdio: 'inherit' });
   if (zip.status === 0) console.log(`✓ Portable zip: ${zipPath}`);
-  else console.log('(zip step skipped — the unzipped folder is ready to use)');
+  else { console.error(`✗ zip step failed for linux-${arch}`); process.exit(1); }
 }

@@ -34,7 +34,7 @@ const ICON = [
 
 // Matches the app's current background token (styles.css --bg), so the window
 // never flashes a foreign color before the bundle paints.
-const BG = '#0e0f12';
+const BG = '#0d0e12';
 
 const MIME = {
   '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8',

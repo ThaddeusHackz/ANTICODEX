@@ -97,18 +97,27 @@ function helperScript() {
 // build whenever both shipped, so rank: this platform+arch, then this platform,
 // then a generic zip that names no OS at all. Another platform's build is never
 // a fallback — applying it would overwrite the install with the wrong binaries.
-function pickAsset(assets, platform, arch) {
+export function pickAsset(assets, platform, arch, product = 'desktop') {
   const token = { win32: 'win32', darwin: 'darwin', linux: 'linux' }[platform] || platform;
   const forPlatform = (n) => new RegExp(`(^|[^a-z0-9])${token}([^a-z0-9]|$)`, 'i').test(n);
+  const forArch = (n) => new RegExp(`(^|[^a-z0-9])${arch}([^a-z0-9]|$)`, 'i').test(n);
   const namesAnOS = /(win32|darwin|linux|macos|windows)/i;
-  const zips = assets.filter((a) => /\.zip$/i.test(a.name));
-  const zip = zips.find((a) => forPlatform(a.name) && a.name.toLowerCase().includes(arch))
+  const isIde = (n) => /(^|[^a-z0-9])ide([^a-z0-9]|$)/i.test(n);
+  const isGrokbot = (n) => /(^|[^a-z0-9])grokbot([^a-z0-9]|$)/i.test(n);
+  const forProduct = (n) => {
+    if (product === 'ide') return isIde(n);
+    if (product === 'grokbot') return isGrokbot(n);
+    return !isIde(n) && !isGrokbot(n);
+  };
+  const scoped = assets.filter((a) => forProduct(a.name));
+  const zips = scoped.filter((a) => /\.zip$/i.test(a.name));
+  const zip = zips.find((a) => forPlatform(a.name) && forArch(a.name))
     || zips.find((a) => forPlatform(a.name))
-    || zips.find((a) => !namesAnOS.test(a.name))
+    || (product === 'desktop' ? zips.find((a) => !namesAnOS.test(a.name)) : null)
     || null;
   const exe = platform === 'win32'
-    ? (assets.find((a) => /\.exe$/i.test(a.name) && forPlatform(a.name))
-      || assets.find((a) => /\.exe$/i.test(a.name) && !namesAnOS.test(a.name))
+    ? (scoped.find((a) => /\.exe$/i.test(a.name) && forPlatform(a.name))
+      || (product === 'desktop' ? scoped.find((a) => /\.exe$/i.test(a.name) && !namesAnOS.test(a.name)) : null)
       || null)
     : null;
   const asset = zip || exe;
@@ -152,7 +161,8 @@ export function createUpdater(currentVersion, opts = {}) {
     const rel = await res.json();
     const version = (rel.tag_name || '').replace(/^v/, '');
     const assets = (rel.assets || []).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }));
-    const { asset, format } = pickAsset(assets, platform, arch);
+    const product = opts.product || 'desktop';
+    const { asset, format } = pickAsset(assets, platform, arch, product);
 
     const state = readState();
     writeState({ last_checked_at: new Date().toISOString() });

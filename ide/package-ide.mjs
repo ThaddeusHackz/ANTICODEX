@@ -94,6 +94,6 @@ for (const target of targets) {
   let zip = spawnSync('zip', ['-qry', zipPath, dirName], { cwd: out, stdio: 'inherit' });
   if (zip.status !== 0) zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, dirName], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
   if (zip.status === 0) console.log(`✓ ${zipPath}`);
-  else console.log(`(zip skipped for ${target}; folder is ready)`);
+  else { console.error(`✗ zip step failed for ${target}`); process.exit(1); }
 }
 console.log('Done.');

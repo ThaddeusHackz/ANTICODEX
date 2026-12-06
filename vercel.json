@@ -1,5 +1,5 @@
 {
-  "buildCommand": "cd web && npm install && npm run build",
+  "buildCommand": "npm ci --prefix web && npm run build --prefix web",
   "outputDirectory": "web/dist",
   "framework": null,
   "rewrites": [
@@ -23,13 +23,16 @@
         {
           "key": "Access-Control-Allow-Methods",
           "value": "GET, POST, PUT, DELETE, OPTIONS"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "strict-origin-when-cross-origin"
         }
       ]
     }
-  ],
-  "functions": {
-    "api/bridge.js": {
-      "includeFiles": "web/public/skills-atlas/**"
-    }
-  }
+  ]
 }
