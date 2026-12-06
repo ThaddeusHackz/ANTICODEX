@@ -247,6 +247,17 @@ console.log('\n— every test suite actually runs in CI —');
   const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8'));
   const notLocal = arms.filter((a) => !pkg.scripts.test.includes(`tests/${a.file}`));
   ok('every CI suite also runs in npm test', notLocal.length === 0, notLocal.map((a) => a.file).join(' '));
+
+  // The && chain is replaced by a real runner (grouping, timing, one summary),
+  // but the suite list stays explicit in scripts.test so the parity check above
+  // still holds. Pin the runner's existence and its non-negotiable rules.
+  const runnerPath = path.join(root, 'scripts', 'run-tests.mjs');
+  ok('npm test runs the test runner, not a && chain', pkg.scripts.test.startsWith('node scripts/run-tests.mjs ') && !pkg.scripts.test.includes('&&'));
+  ok('the runner exists', fs.existsSync(runnerPath));
+  const runner = fs.existsSync(runnerPath) ? fs.readFileSync(runnerPath, 'utf8') : '';
+  ok('the runner treats a self-skip as a failure', /Skipping/.test(runner) && /skipped/.test(runner) && /not a pass/.test(runner));
+  ok('the runner exits non-zero when any suite fails', /process\.exit\(1\)/.test(runner));
+  ok('the runner still runs every suite after a failure', /for \(const file of ordered\)/.test(runner) && !/break;/.test(runner));
 }
 
 console.log(`\n${passed} passed, ${failed} failed\n`);
