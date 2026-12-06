@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 380 64" role="img" aria-label="ANTICODEX">
+  <!-- ANTICODEX lockup: the terminal caret "A" mark plus a hand-drawn
+       monoline wordmark (round caps, 32px cap height, optical spacing).
+       For light surfaces. -->
+  <defs>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1c2030"/>
+      <stop offset="100%" stop-color="#0b0d14"/>
+    </linearGradient>
+    <linearGradient id="mark" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="55%" stop-color="#6c8cff"/>
+      <stop offset="100%" stop-color="#a78bfa"/>
+    </linearGradient>
+  </defs>
+  <rect x="4" y="4" width="56" height="56" rx="16" fill="url(#tile)"/>
+  <rect x="4.75" y="4.75" width="54.5" height="54.5" rx="15.25" fill="none" stroke="#6c8cff" stroke-opacity="0.5" stroke-width="1.5"/>
+  <path d="M15 46 L32 16 L49 46" fill="none" stroke="url(#mark)" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="24" y="36" width="16" height="7.5" rx="2.5" fill="#22d3ee"/>
+  <g fill="none" stroke="#0B0D12" stroke-width="5.5" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M88 48 L100 16 L112 48"/>
+    <path d="M91.4 39 L108.6 39"/>
+    <path d="M124 48 L124 16 L145 48 L145 16"/>
+    <path d="M157 16 L177 16 M167 16 L167 48"/>
+    <path d="M191.5 16 L191.5 48"/>
+    <path d="M225 22 A11 16 0 1 0 225 42"/>
+    <path d="M240 32 A12 16 0 1 0 264 32 A12 16 0 1 0 240 32"/>
+    <path d="M276 16 L276 48 M276 16 L281 16 C291 16 298 21 298 32 C298 43 291 48 281 48 L276 48"/>
+    <path d="M310 16 L310 48 M310 16 L329 16 M310 32 L324 32 M310 48 L329 48"/>
+    <path d="M341 16 L362 48 M362 16 L341 48"/>
+  </g>
+</svg>
