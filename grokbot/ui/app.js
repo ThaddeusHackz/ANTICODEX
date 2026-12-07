@@ -256,15 +256,23 @@
       return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
     });
   }
-  // Markdown-lite: escape first, then fenced code, inline code, bold. No raw HTML.
+  // Markdown-lite: escape first, then fenced code (linear split, no regex
+  // backtracking), inline code, bold. No raw HTML.
   function md(s) {
-    var text = esc(s);
-    text = text.replace(/```([a-zA-Z0-9_-]*\n)?([\s\S]*?)```/g, function (_, _lang, code) {
-      return '<pre><button type="button" class="code-copy" data-copy="1">Copy</button><code>' + code.replace(/^\n/, '') + '</code></pre>';
-    });
-    text = text.replace(/`([^`\n]+)`/g, '<code>$1</code>');
-    text = text.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
-    return text;
+    var parts = esc(s).split('```');
+    for (var i = 0; i < parts.length; i++) {
+      if (i % 2 === 1 && i < parts.length - 1) {
+        var block = parts[i];
+        var nl = block.indexOf('\n');
+        var code = nl >= 0 ? block.slice(nl + 1) : block;
+        parts[i] = '<pre><button type="button" class="code-copy" data-copy="1">Copy</button><code>' + code + '</code></pre>';
+      } else {
+        parts[i] = parts[i]
+          .replace(/`([^`\n]+)`/g, '<code>$1</code>')
+          .replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
+      }
+    }
+    return parts.join('');
   }
   function fmtTime(iso) {
     if (!iso) return '';
