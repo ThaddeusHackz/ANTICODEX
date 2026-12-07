@@ -1,0 +1,83 @@
+/* ANTICODEX v3.3 craft layer — unified obsidian surfaces, sharp 1px hairlines,
+   ChatGPT-grade composer & code chrome, and focused IDE workbench polish. */
+
+:root {
+  --bg: #0d0e12;
+  --bg-sidebar: #090a0d;
+  --bg-elev: #151820;
+  --bg-composer: #171a22;
+  --bg-input: #111319;
+  --hover: #1c202a;
+  --border: rgba(255, 255, 255, 0.085);
+  --text: #f0f2f6;
+  --text-2: #a3abb9;
+  --muted: #6e7687;
+  --accent: #3b82f6;
+  --shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+}
+
+[data-theme="light"] {
+  --bg: #fafaf9;
+  --bg-sidebar: #f4f4f2;
+  --bg-elev: #ffffff;
+  --bg-composer: #ffffff;
+  --bg-input: #f5f5f4;
+  --hover: #ecece9;
+  --border: rgba(15, 23, 42, 0.09);
+  --text: #0f172a;
+  --text-2: #475569;
+  --muted: #64748b;
+  --accent: #2563eb;
+  --shadow: 0 10px 28px rgba(15, 23, 42, 0.08);
+}
+
+/* App shell & sidebar rail */
+.sidebar { border-right: 1px solid var(--border); }
+.nav-item { font-weight: 480; transition: background 120ms ease, color 120ms ease; }
+.nav-item.active {
+  background: var(--bg-elev);
+  box-shadow: inset 0 0 0 1px var(--border);
+  font-weight: 560;
+}
+
+/* Chat workspace polish */
+.composer-inner, .composer-box {
+  border-radius: 18px;
+  border: 1px solid var(--border);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+.composer-inner:focus-within, .composer-box:focus-within {
+  border-color: var(--accent);
+}
+.msg-user-pill {
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.msg-text pre {
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+
+/* Buttons & interactive controls */
+.btn.primary {
+  background: var(--text);
+  color: var(--bg);
+  border-color: var(--text);
+  font-weight: 600;
+}
+.btn.primary:hover { opacity: 0.92; }
+
+/* Codex IDE & Agent Studio chrome */
+.codex-shell, .ide-shell { background: var(--bg); }
+.card {
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+}
+.tbl th {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--muted);
+}

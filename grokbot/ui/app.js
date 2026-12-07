@@ -259,8 +259,8 @@
   // Markdown-lite: escape first, then fenced code, inline code, bold. No raw HTML.
   function md(s) {
     var text = esc(s);
-    text = text.replace(/```([\s\S]*?)```/g, function (_, code) {
-      return '<pre><code>' + code.replace(/^\n/, '') + '</code></pre>';
+    text = text.replace(/```([a-zA-Z0-9_-]*\n)?([\s\S]*?)```/g, function (_, _lang, code) {
+      return '<pre><button type="button" class="code-copy" data-copy="1">Copy</button><code>' + code.replace(/^\n/, '') + '</code></pre>';
     });
     text = text.replace(/`([^`\n]+)`/g, '<code>$1</code>');
     text = text.replace(/\*\*([^*\n]+)\*\*/g, '<b>$1</b>');
@@ -322,6 +322,23 @@
 
     // File → New Bot from the Electron menu
     if (window.anticodexGrokBot && window.anticodexGrokBot.onNewBot) window.anticodexGrokBot.onNewBot(newBot);
+
+    document.addEventListener('click', function (e) {
+      var btn = e.target && e.target.closest && e.target.closest('.code-copy');
+      if (!btn) return;
+      var code = btn.parentElement && btn.parentElement.querySelector('code');
+      if (!code || !navigator.clipboard) return;
+      navigator.clipboard.writeText(code.textContent || '').then(function () {
+        btn.textContent = 'Copied';
+        setTimeout(function () { btn.textContent = 'Copy'; }, 1400);
+      });
+    });
+
+    document.addEventListener('keydown', function (e) {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); newBot(); }
+      else if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); $('app').classList.toggle('panel-closed'); }
+      else if (e.key === 'Escape' && window.innerWidth <= 1080) { $('app').classList.add('panel-closed'); }
+    });
 
     // start collapsed-panel on small screens
     if (window.innerWidth <= 1080) $('app').classList.add('panel-closed');
