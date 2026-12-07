@@ -7,10 +7,5 @@
       "source": "/((?!api/).*)",
       "destination": "/index.html"
     }
-  ],
-  "functions": {
-    "api/bridge.js": {
-      "includeFiles": "web/public/skills-atlas/**"
-    }
-  }
+  ]
 }
