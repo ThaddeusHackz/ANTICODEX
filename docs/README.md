@@ -10,6 +10,7 @@ Crisp, human-grade guides. The rulebook for humans and agents is
 - [UI](UI.md) · [UI navigation](ui-navigation.md) — the workspace surfaces and their routes.
 
 ## Setup & platforms
+- [Hosting](HOSTING.md) — the Vercel deployment state and how to restore it.
 - [Desktop sign-in](DESKTOP-SIGNIN.md) — pairing and account authority in the packaged app.
 - [Daytona](DAYTONA.md) — remote SSH execution.
 - [iOS](IOS.md) — the home-screen PWA and the native shell.

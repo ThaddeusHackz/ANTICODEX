@@ -24,6 +24,15 @@ invented values, keys never committed, registry-only local spawning, and
 - **Hosted routes.** `/api/health` is a real Vercel route; wildcard CORS blanket
   removed; manifest served with the correct MIME; `scripts/smoke-routes.mjs`
   probes every key route. (#42)
+- **Hosted deploy weight.** The 60 MB skills-atlas corpus no longer bundles into
+  the bridge Lambda (`vercel.json` includeFiles removed, pinned by
+  `tests/test-smoke.mjs`): deploys stay far under the function-size budget and
+  cold starts stop parsing a 45 MB JSON index. The corpus keeps shipping as a
+  static route (`/skills-atlas/…`) and inside the desktop / IDE / GROK BOT
+  packages; hosted `skillkit` ops degrade to `available:false` instead of
+  pretending. The Vercel project itself currently answers
+  `404 DEPLOYMENT_NOT_FOUND` — the restore runbook is
+  [docs/HOSTING.md](docs/HOSTING.md).
 
 ### Security
 - **DNS-aware SSRF boundary** for outbound MCP HTTP (`lib/net-guard.js`): private

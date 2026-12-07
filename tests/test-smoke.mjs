@@ -23,6 +23,12 @@ console.log('— the hosted config serves the app, not a 404 —');
   ok('output directory is the built bundle', vercel.outputDirectory === 'web/dist');
   ok('SPA routes rewrite to index.html, API paths excluded', JSON.stringify(vercel.rewrites) === JSON.stringify([{ source: '/((?!api/).*)', destination: '/index.html' }]));
   ok('a real /api/health function exists (the probe route)', fs.existsSync(path.join(ROOT, 'api/health.js')) && /bridge\.js/.test(read('api/health.js')));
+  // The 60 MB skills-atlas corpus is a build artifact served from web/public as
+  // static files. An includeFiles glob that pulls it into the bridge Lambda
+  // bloats every deploy (and the desktop packagers already embed it where it is
+  // actually needed), so this regression pins the function config free of it.
+  ok('the bridge lambda bundles no skills-atlas (60 MB stays a static route, not function weight)',
+    !vercel.functions || Object.values(vercel.functions).every((f) => !/skills-atlas/i.test(String(f.includeFiles || ''))));
   const headers = JSON.stringify(vercel.headers || []);
   ok('no wildcard CORS blanket over the API', !headers.includes('"*"') && !/Access-Control-Allow-Origin/.test(headers), headers);
   ok('the manifest is served with a manifest MIME type locally', /application\/manifest\+json/.test(read('server.mjs')) && /application\/manifest\+json/.test(read('desktop/main.mjs')));
