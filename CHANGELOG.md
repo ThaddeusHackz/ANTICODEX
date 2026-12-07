@@ -11,6 +11,22 @@ invented values, keys never committed, registry-only local spawning, and
 
 ## Unreleased
 
+### Added
+- **v4 brand & motion kit.** The terminal-caret mark (`^_`, v3.2) is replaced by
+  the interlocking split-spine **a·c** monogram — two symmetric R=14/r=7 rings
+  with uniform negative-space channels on a midnight-indigo squircle. Shipped
+  everywhere, with motion: adaptive dark/light README header (`<picture>`);
+  React `Logo`/`Brand` with hover-unlock, reveal and thinking states
+  (`web/src/logo-motion.css`, honors `prefers-reduced-motion`); a boot splash in
+  the web app (`#boot` in `index.html`, dismissed on `acx:ready` or after 4 s);
+  animated launch splashes in the desktop app, IDE and GROK BOT (frameless
+  window, closed on `ready-to-show` / `did-fail-load` / 10 s failsafe); the v4
+  mark as the GROK BOT sidebar brand; and a braille rendering of the real icon
+  as the CLI opening banner (TTY + bare `anticodex` / `anticodex grok` REPL
+  only). New assets: 17 brand SVGs, favicon/PWA icons, 1024px master PNG, and
+  `desktop/icons/icon.ico` (16→256) / `.icns`; `animations/` carries the 60 fps
+  reveal and seamless icon loop as MP4 + GIF, dark and light.
+
 ### Fixed
 - **Product-matched releases.** The auto-updater and Install page now match the
   product prefix (Desktop / IDE / GROK BOT) before platform/arch, so a Desktop

@@ -308,8 +308,9 @@
 
   // --- init ----------------------------------------------------------------
   function init() {
-    // brand mark = the ANTICODEX caret chip
-    $('brandMark').innerHTML = window.Mascot.svg({ color: '#6c8cff', state: 'happy', id: 'brand' });
+    // brand mark = the v4 ANTICODEX "a·c" squircle mark (the Grokkit mascot
+    // stays where the personality belongs: the chat header and empty states)
+    $('brandMark').innerHTML = '<img src="/acx-mark.svg" alt="ANTICODEX" draggable="false" />';
 
     $('newBot').onclick = newBot;
     $('send').onclick = send;

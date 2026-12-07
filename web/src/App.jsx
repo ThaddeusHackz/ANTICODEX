@@ -450,6 +450,10 @@ function HomeRoute() {
 
 export default function App() {
   const { toast } = useApp();
+  // The boot splash in index.html fades on this event once the React shell is
+  // mounted; the splash also self-dismisses after 4 s, so a failed bundle can
+  // never leave a permanent cover over the app.
+  useEffect(() => { window.dispatchEvent(new Event('acx:ready')); }, []);
   return (
     <>
       <EmailLinkHandler />
