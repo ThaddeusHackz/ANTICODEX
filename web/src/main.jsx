@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AppProvider } from './lib/state.jsx';
 import { watchInstallability } from './lib/pwa.js';
 import './styles.css';
+import './craft.css';
 
 // Capture `beforeinstallprompt` before the first paint: the event fires once, and
 // a component that starts listening after it has fired can never install the app.
