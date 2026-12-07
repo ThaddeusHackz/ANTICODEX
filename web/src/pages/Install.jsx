@@ -55,8 +55,17 @@ export default function InstallPage() {
   }
 
   const assets = release?.assets || [];
-  const macArm = assets.find((a) => /arm64|aarch64/i.test(a.name));
-  const macX64 = assets.find((a) => /(x64|amd64|intel)/i.test(a.name));
+  const isIde = (n) => /(^|[^a-z0-9])ide([^a-z0-9]|$)/i.test(n);
+  const isGrok = (n) => /(^|[^a-z0-9])grokbot([^a-z0-9]|$)/i.test(n);
+  const isDesktopZip = (a) => /\.zip$/i.test(a.name) && !isIde(a.name) && !isGrok(a.name);
+  const desktopAssets = assets.filter(isDesktopZip);
+  const ideAssets = assets.filter((a) => /\.zip$/i.test(a.name) && isIde(a.name));
+  const grokbotAssets = assets.filter((a) => /\.zip$/i.test(a.name) && isGrok(a.name));
+  const pkgAssets = assets.filter((a) => /\.tgz$/i.test(a.name));
+  const macArm = desktopAssets.find((a) => /darwin/i.test(a.name) && /arm64|aarch64/i.test(a.name));
+  const macX64 = desktopAssets.find((a) => /darwin/i.test(a.name) && /(x64|amd64|intel)/i.test(a.name));
+  const winX64 = desktopAssets.find((a) => /win32/i.test(a.name));
+  const linuxAssets = desktopAssets.filter((a) => /linux/i.test(a.name));
 
   return (
     <div className="page">
@@ -219,7 +228,9 @@ export default function InstallPage() {
                   <tbody>
                     {macArm && <tr><td className="mono tiny">{macArm.name}</td><td className="num">{(macArm.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={macArm.url}>Download</a></td></tr>}
                     {macX64 && <tr><td className="mono tiny">{macX64.name}</td><td className="num">{(macX64.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={macX64.url}>Download</a></td></tr>}
-                    {!macArm && !macX64 && <tr><td colSpan={3} className="tiny">This release has no macOS asset yet — build it with the command on the left, or open the release page.</td></tr>}
+                    {winX64 && <tr><td className="mono tiny">{winX64.name}</td><td className="num">{(winX64.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={winX64.url}>Download</a></td></tr>}
+                    {linuxAssets.map((a) => <tr key={a.name}><td className="mono tiny">{a.name}</td><td className="num">{(a.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={a.url}>Download</a></td></tr>)}
+                    {!macArm && !macX64 && !winX64 && !linuxAssets.length && <tr><td colSpan={3} className="tiny">This release has no desktop asset yet — build it with the command on the left, or open the release page.</td></tr>}
                   </tbody>
                 </table>
                 <div className="row" style={{ gap: 6, marginTop: 10 }}>
@@ -240,6 +251,64 @@ export default function InstallPage() {
           </div>
         </div>
       </div>
+
+
+      {/* ---------------- IDE, GROK BOT & CLI/SDK ---------------- */}
+      {release?.ok && (ideAssets.length > 0 || grokbotAssets.length > 0 || pkgAssets.length > 0) && (
+        <div className="section">
+          <h2>IDE, GROK BOT &amp; CLI / SDK</h2>
+          <div className="grid two">
+            {ideAssets.length > 0 && (
+              <div className="card">
+                <div className="card-head">
+                  <h3>ANTICODEX IDE</h3>
+                  <div className="right"><StatusPill status="live" /><span className="pill">v{release.version}</span></div>
+                </div>
+                <table className="tbl">
+                  <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Download</th></tr></thead>
+                  <tbody>
+                    {ideAssets.map((a) => (
+                      <tr key={a.name}><td className="mono tiny">{a.name}</td><td className="num">{(a.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={a.url}>Download</a></td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+            {grokbotAssets.length > 0 && (
+              <div className="card">
+                <div className="card-head">
+                  <h3>ANTICODEX GROK BOT</h3>
+                  <div className="right"><StatusPill status="live" /><span className="pill">v{release.version}</span></div>
+                </div>
+                <table className="tbl">
+                  <thead><tr><th scope="col">File</th><th scope="col">Size</th><th scope="col">Download</th></tr></thead>
+                  <tbody>
+                    {grokbotAssets.map((a) => (
+                      <tr key={a.name}><td className="mono tiny">{a.name}</td><td className="num">{(a.size / 1024 / 1024).toFixed(1)} MB</td><td><a className="btn small" href={a.url}>Download</a></td></tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </div>
+          {pkgAssets.length > 0 && (
+            <div className="card" style={{ marginTop: 12 }}>
+              <div className="card-head">
+                <h3>CLI &amp; SDK tarballs</h3>
+                <div className="right"><span className="pill">Node 20+</span></div>
+              </div>
+              <table className="tbl">
+                <thead><tr><th scope="col">Package</th><th scope="col">Size</th><th scope="col">Download</th></tr></thead>
+                <tbody>
+                  {pkgAssets.map((a) => (
+                    <tr key={a.name}><td className="mono tiny">{a.name}</td><td className="num">{(a.size / 1024).toFixed(0)} KB</td><td><a className="btn small" href={a.url}>Download</a></td></tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </div>
+      )}
 
       {/* ---------------- what installation buys ---------------- */}
       <div className="section">

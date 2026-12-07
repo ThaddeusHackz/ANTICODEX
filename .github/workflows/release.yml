@@ -52,13 +52,6 @@ jobs:
           }
         env:
           TAG: ${{ github.ref_name }}
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: release/ANTICODEX-*-win32-x64.zip
-          generate_release_notes: true
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -109,13 +102,6 @@ jobs:
           done
         env:
           TAG: ${{ github.ref_name }}
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: release/ANTICODEX-*-darwin-*.zip
-          generate_release_notes: true
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -158,13 +144,6 @@ jobs:
           done
         env:
           TAG: ${{ github.ref_name }}
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: release/ANTICODEX-*-linux-*.zip
-          generate_release_notes: true
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -221,13 +200,6 @@ jobs:
           done
         env:
           TAG: ${{ github.ref_name }}
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: release/ANTICODEX-IDE-*.zip
-          generate_release_notes: true
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -277,13 +249,6 @@ jobs:
           done
         env:
           TAG: ${{ github.ref_name }}
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: release/ANTICODEX-GROKBOT-*.zip
-          generate_release_notes: true
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -331,15 +296,6 @@ jobs:
           fi
         env:
           TAG: ${{ github.ref_name }}
-      - name: Attach to GitHub Release
-        if: startsWith(github.ref, 'refs/tags/')
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ github.ref_name }}
-          files: |
-            release/anticodex-*.tgz
-            release/anticodex-sdk-*.tgz
-          generate_release_notes: true
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -352,7 +308,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        suite: [api, auth, web-static, web-mount, desktop, agent, a11y, cli, grok, grokbot, desktop-accounts, uicore, qoder-catalog, ui27, qoder-atlas, codex-parity, qoder-ladder, owner-bootstrap, v3, v3-ui]
+        suite: [api, auth, web-static, web-mount, desktop, agent, a11y, cli, grok, grokbot, desktop-accounts, uicore, qoder-catalog, ui27, qoder-atlas, codex-parity, qoder-ladder, owner-bootstrap, v3, v3-ui, updater-products]
         # Two Node versions on purpose. Vercel runs 22; the packaged .exe embeds
         # Electron 31's Node, which is the 20 line — so `api/` + `lib/` have to work
         # on both, and a runner pinned to one silently stops testing the other.
@@ -409,6 +365,7 @@ jobs:
             owner-bootstrap) f=tests/test-owner-bootstrap.mjs ;;
             v3) f=tests/test-v3.mjs ;;
             v3-ui) f=tests/test-v3-ui.mjs ;;
+            updater-products) f=tests/test-updater-products.mjs ;;
             web-mount) f=tests/test-web-mount.mjs ;;
             desktop) f=tests/test-desktop.mjs ;;
             agent) f=tests/test-agent.mjs ;;
@@ -433,3 +390,62 @@ jobs:
             printf '::error::%s skipped itself (missing dependencies?) — a skip is not a pass\n' "$f"
             exit 1
           fi
+
+  # Single atomic release publisher: avoids the 9-job concurrent
+  # softprops/action-gh-release race condition that caused intermittent macOS
+  # attach failures and duplicate/partial assets, and attaches SHA256SUMS.txt.
+  publish-release:
+    if: startsWith(github.ref, 'refs/tags/')
+    needs: [tests, windows, macos, linux, ide, grokbot, cli-sdk]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download all verified build artifacts
+        uses: actions/download-artifact@v4
+        with:
+          path: dist-release
+          merge-multiple: true
+      - name: Verify artifact set & generate SHA256SUMS.txt
+        shell: bash
+        run: |
+          set -euo pipefail
+          cd dist-release
+          TAG="${GITHUB_REF_NAME#v}"
+          expected=(
+            "ANTICODEX-$TAG-win32-x64.zip"
+            "ANTICODEX-$TAG-darwin-arm64.zip"
+            "ANTICODEX-$TAG-darwin-x64.zip"
+            "ANTICODEX-$TAG-linux-x64.zip"
+            "ANTICODEX-$TAG-linux-arm64.zip"
+            "ANTICODEX-IDE-$TAG-win32-x64.zip"
+            "ANTICODEX-IDE-$TAG-darwin-arm64.zip"
+            "ANTICODEX-IDE-$TAG-darwin-x64.zip"
+            "ANTICODEX-IDE-$TAG-linux-x64.zip"
+            "ANTICODEX-IDE-$TAG-linux-arm64.zip"
+            "ANTICODEX-GROKBOT-$TAG-win32-x64.zip"
+            "ANTICODEX-GROKBOT-$TAG-darwin-arm64.zip"
+            "ANTICODEX-GROKBOT-$TAG-darwin-x64.zip"
+            "ANTICODEX-GROKBOT-$TAG-linux-x64.zip"
+            "ANTICODEX-GROKBOT-$TAG-linux-arm64.zip"
+            "anticodex-$TAG.tgz"
+            "anticodex-sdk-$TAG.tgz"
+          )
+          for f in "${expected[@]}"; do
+            if [ ! -s "$f" ]; then
+              echo "::error::Missing or empty release asset: $f"
+              ls -lh
+              exit 1
+            fi
+          done
+          sha256sum "${expected[@]}" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+      - name: Publish GitHub Release atomically
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ github.ref_name }}
+          files: |
+            dist-release/*.zip
+            dist-release/*.tgz
+            dist-release/SHA256SUMS.txt
+          generate_release_notes: true
