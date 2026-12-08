@@ -1,5 +1,5 @@
 {
- "started_at": "2026-10-24T19:28:13.546Z",
+ "started_at": "2026-12-08T03:20:49.710Z",
  "relay_version": 4,
  "features": [
   "streaming-download",
@@ -9,7 +9,7 @@
   "rea-filtered"
  ],
  "runner": {
-  "node": "v22.23.3",
+  "node": "v22.23.5",
   "platform": "linux",
   "arch": "x64"
  },
@@ -20746,7 +20746,7 @@
     ]
    },
    "asar_rea": {
-    "error": "Command failed: npx -y rea-agents@latest analyze-javascript-application relay/work/chatgpt-win-asar --format json --max-semantic-nodes 40000 --filter-output evidence_id,subject,limitations,normalized_result.summary,normalized_result.statistics\nnpm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.\n{\"rea_progress\":{\"phase\":\"analyze_javascript_application\",\"completed\":0,\"total\":1,\"message\":\"Inventorying and parsing application artifacts\",\"sequence\":1}}\n{\"rea_progress\":{\"phase\":\"read_javascript_artifact"
+    "error": "spawnSync npx ETIMEDOUT"
    },
    "pe": [
     {
@@ -30405,5 +30405,5 @@
    ]
   }
  },
- "ended_at": "2026-10-24T19:45:36.337Z"
+ "ended_at": "2026-12-08T04:13:17.611Z"
 }

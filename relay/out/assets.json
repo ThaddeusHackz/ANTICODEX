@@ -20731,7 +20731,7 @@
    ]
   },
   "asar_rea": {
-   "error": "Command failed: npx -y rea-agents@latest analyze-javascript-application relay/work/chatgpt-win-asar --format json --max-semantic-nodes 40000 --filter-output evidence_id,subject,limitations,normalized_result.summary,normalized_result.statistics\nnpm warn deprecated prebuild-install@7.1.3: No longer maintained. Please contact the author of the relevant native addon; alternatives are available.\n{\"rea_progress\":{\"phase\":\"analyze_javascript_application\",\"completed\":0,\"total\":1,\"message\":\"Inventorying and parsing application artifacts\",\"sequence\":1}}\n{\"rea_progress\":{\"phase\":\"read_javascript_artifact"
+   "error": "spawnSync npx ETIMEDOUT"
   },
   "pe": [
    {
