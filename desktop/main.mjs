@@ -34,13 +34,22 @@ const BRIDGE_CANDIDATES = [
   path.join(__dirname, '..', 'api', 'bridge.js'),
   path.join(RES_ROOT, 'api', 'bridge.js')
 ];
+// lib/ ships as an extra resource (resources/lib). In a packaged run
+// __dirname/../lib points INSIDE app.asar, and ESM import() cannot read the
+// archive - that import throws and the feature dies. Resolve from RES_ROOT
+// first (packaged) and fall back to the repo layout (dev). The resources/
+// package.json that packagers now write (type: module) is what makes Node
+// treat resources/api/bridge.js as ESM at all.
+const LIB_DIR = [path.join(RES_ROOT, 'lib'), path.join(__dirname, '..', 'lib')]
+  .find((p) => fs.existsSync(path.join(p, 'release-assets.js'))) || path.join(__dirname, '..', 'lib');
+const libURL = (name) => pathToFileURL(path.join(LIB_DIR, name)).href;
 const STATE_FILE = path.join(app.getPath('userData'), 'anticodex-state.json');
 
 // A `.skill` is a ZIP holding `<name>/SKILL.md` - the packaged form both shipped
 // desktop assistants exchange. The installer is the registry's own, so the app
 // and the bridge cannot disagree about what a valid archive is.
 async function installSkillArchive({ dest: destArg, target = 'codex' } = {}) {
-  const { extractSkillArchive, readSkillArchive } = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'skills.js')).href);
+  const { extractSkillArchive, readSkillArchive } = await import(libURL('skills.js'));
   const parent = win && !win.isDestroyed() ? win : null;
   const dialogOpts = {
     title: 'Install a skill',
@@ -240,7 +249,7 @@ function createWindow() {
   win = new BrowserWindow({
     width: 1360, height: 900, minWidth: 960, minHeight: 640,
     backgroundColor: '#0b0d14',
-    title: 'ANTICODEX',
+    title: 'ANTICODEX Harness',
     icon: fs.existsSync(path.join(__dirname, 'icons', 'icon.png')) ? path.join(__dirname, 'icons', 'icon.png') : undefined,
     autoHideMenuBar: true,
     show: false,
@@ -349,7 +358,7 @@ ipcMain.handle('acx:skillInstall', async (_e, opts = {}) => {
     if (opts.slug) {
       // From the atlas: the body ships with the app, so this works offline and the
       // file written is byte-identical to what would be installed from the web UI.
-      const { exportSkill } = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'skillkit.js')).href);
+      const { exportSkill } = await import(libURL('skillkit.js'));
       const out = exportSkill(String(opts.slug), SKILL_TARGETS[target](), { overwrite: opts.overwrite === true });
       return { ...out, target, root: SKILL_TARGETS[target]() };
     }
@@ -769,9 +778,37 @@ function flushDeepLinks() {
 // Must be registered before `whenReady` for macOS to route the link here.
 app.on('open-url', (e, url) => { e.preventDefault(); deliverDeepLink(url); });
 
+// --- packaged-binary boot smoke test -----------------------------------------
+// CI extracts the shipped zip, launches the real binary with --smoke-test and
+// requires the in-process bridge to answer /api/health with ok:true at the
+// packaged version. A binary that cannot do that never reaches a release.
+// No window, no updater, no protocol registration - boot, probe, exit.
+async function runSmokeTest() {
+  const say = (s) => process.stdout.write(`${s}\n`);
+  try {
+    const base = await startLocalServer();
+    const res = await fetch(`${base}/api/health`);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.ok !== true || !body.version) {
+      say(`SMOKE FAIL health status=${res.status} body=${JSON.stringify(body).slice(0, 200)}`);
+      return app.exit(1);
+    }
+    if (body.version !== VERSION) {
+      say(`SMOKE FAIL version mismatch: bridge=${body.version} app=${VERSION}`);
+      return app.exit(1);
+    }
+    say(`SMOKE OK version=${body.version} api=${base}`);
+    return app.exit(0);
+  } catch (e) {
+    say(`SMOKE FAIL ${String((e && e.stack) || e)}`);
+    return app.exit(1);
+  }
+}
+
 const gotLock = app.requestSingleInstanceLock();
 if (!gotLock) app.quit();
 else {
+  if (process.argv.includes('--smoke-test')) runSmokeTest();
   app.on('second-instance', (_e, argv) => {
     const deep = deepArgv(argv);
     if (win) {

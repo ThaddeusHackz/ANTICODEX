@@ -14,6 +14,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeRuntimeManifest, ensureExecBits } from '../scripts/pack-common.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -84,6 +85,10 @@ for (const target of targets) {
   if (res.status !== 0) { console.error(`packaging ${target} failed`); process.exit(res.status || 1); }
 
   const dirName = `ANTICODEX-GROKBOT-${platform}-${arch}`;
+  // ESM runtime manifest + exec bits: without the manifest the packaged bridge
+  // import throws "Cannot use import statement outside a module".
+  writeRuntimeManifest(path.join(out, dirName));
+  ensureExecBits(path.join(out, dirName), 'ANTICODEX-GROKBOT');
   const zipPath = path.join(out, `ANTICODEX-GROKBOT-${version}-${target}.zip`);
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
   let zip = spawnSync('zip', ['-qry', zipPath, dirName], { cwd: out, stdio: 'inherit' });

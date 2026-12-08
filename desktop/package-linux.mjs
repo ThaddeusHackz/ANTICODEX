@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeRuntimeManifest, ensureExecBits } from '../scripts/pack-common.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -48,11 +49,11 @@ const appVersion = (() => {
 })();
 
 for (const arch of ARCHS) {
-  console.log(`→ packaging ANTICODEX linux-${arch}…`);
+  console.log(`→ packaging ANTICODEX Harness linux-${arch}…`);
   const args = [
     path.join(__dirname, 'node_modules', 'electron-packager', 'bin', 'electron-packager.js'),
     __dirname,
-    'ANTICODEX',
+    'ANTICODEX-HARNESS',
     '--platform=linux',
     `--arch=${arch}`,
     `--out=${out}`,
@@ -68,11 +69,15 @@ for (const arch of ARCHS) {
   const res = spawnSync(process.execPath, args, { stdio: 'inherit', cwd: __dirname });
   if (res.status !== 0) { console.error('packaging failed'); process.exit(res.status || 1); }
 
-  const name = `ANTICODEX-linux-${arch}`;
+  const name = `ANTICODEX-HARNESS-linux-${arch}`;
   const appDir = path.join(out, name);
-  console.log(`✓ Linux app: ${appDir} (run ./${name}/ANTICODEX)`);
+  // ESM runtime manifest: resources/package.json {"type":"module"} is what lets
+  // Node import the packaged ESM bridge at all.
+  writeRuntimeManifest(appDir);
+  ensureExecBits(appDir, 'ANTICODEX-HARNESS');
+  console.log(`✓ Linux app: ${appDir} (run ./${name}/ANTICODEX-HARNESS)`);
 
-  const zipPath = path.join(out, `ANTICODEX-${appVersion}-linux-${arch}.zip`);
+  const zipPath = path.join(out, `ANTICODEX-HARNESS-${appVersion}-linux-${arch}.zip`);
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
   const zip = spawnSync('zip', ['-qry', zipPath, name], { cwd: out, stdio: 'inherit' });
   // A failed zip fails the build: a release without its zip is a release the
@@ -81,5 +86,9 @@ for (const arch of ARCHS) {
     console.error(`✗ zip creation failed for ${zipPath} - install Info-ZIP ('zip') and re-run.`);
     process.exit(1);
   }
+  // Legacy-name alias for updaters shipped before v3.2.1 (byte-identical copy).
+  const legacyZip = path.join(out, `ANTICODEX-${appVersion}-linux-${arch}.zip`);
+  fs.copyFileSync(zipPath, legacyZip);
   console.log(`✓ Portable zip: ${zipPath}`);
+  console.log(`  Legacy alias: ${legacyZip}`);
 }

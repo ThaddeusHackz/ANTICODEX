@@ -46,18 +46,36 @@ jobs:
             Write-Error "tag $env:TAG does not match desktop/package.json version $v — installed apps would never see this release. Bump the version, tag it, then publish."
             exit 1
           }
+          if (-not (Test-Path "release/ANTICODEX-HARNESS-$v-win32-x64.zip")) {
+            Write-Error "release/ANTICODEX-HARNESS-$v-win32-x64.zip was not produced by package:win"
+            exit 1
+          }
           if (-not (Test-Path "release/ANTICODEX-$v-win32-x64.zip")) {
-            Write-Error "release/ANTICODEX-$v-win32-x64.zip was not produced by package:win"
+            Write-Error "release/ANTICODEX-$v-win32-x64.zip (legacy updater alias) was not produced by package:win"
             exit 1
           }
         env:
           TAG: ${{ github.ref_name }}
+      # The gate that keeps a dead binary off the release page: extract the real
+      # zip a user would download, launch the packaged exe with --smoke-test and
+      # require the packaged bridge to answer /api/health with ok:true. If this
+      # step fails, the asset is broken for end users and must not ship.
+      - name: Boot-smoke the packaged Windows exe
+        shell: pwsh
+        run: |
+          Expand-Archive -Path release/ANTICODEX-HARNESS-*-win32-x64.zip -DestinationPath smoke
+          $exe = (Resolve-Path "smoke/ANTICODEX-HARNESS-win32-x64/ANTICODEX-HARNESS.exe").Path
+          Write-Host "smoke-testing $exe"
+          & $exe --smoke-test --disable-gpu
+          if ($LASTEXITCODE -ne 0) { Write-Error "packaged exe failed the boot smoke test"; exit 1 }
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ANTICODEX-win32-x64
-          path: release/ANTICODEX-*-win32-x64.zip
+          name: ANTICODEX-HARNESS-win32-x64
+          path: |
+            release/ANTICODEX-HARNESS-*-win32-x64.zip
+            release/ANTICODEX-*-win32-x64.zip
 
   # macOS builds must happen on macOS: Electron's darwin payload and the .app
   # bundle layout cannot be produced honestly on Linux. The output is the same
@@ -95,19 +113,37 @@ jobs:
             exit 1
           fi
           for arch in arm64 x64; do
+            if [ ! -f "release/ANTICODEX-HARNESS-$v-darwin-$arch.zip" ]; then
+              echo "::error::release/ANTICODEX-HARNESS-$v-darwin-$arch.zip was not produced by package:mac"
+              exit 1
+            fi
             if [ ! -f "release/ANTICODEX-$v-darwin-$arch.zip" ]; then
-              echo "::error::release/ANTICODEX-$v-darwin-$arch.zip was not produced by package:mac"
+              echo "::error::release/ANTICODEX-$v-darwin-$arch.zip (legacy updater alias) was not produced by package:mac"
               exit 1
             fi
           done
         env:
           TAG: ${{ github.ref_name }}
+      # Boot-smoke both darwin bundles: extract the shipped zip, launch the real
+      # binary inside the .app with --smoke-test, require /api/health ok:true.
+      - name: Boot-smoke the packaged macOS app
+        run: |
+          set -e
+          for arch in arm64 x64; do
+            rm -rf smoke
+            unzip -q "release/ANTICODEX-HARNESS-$v-darwin-$arch.zip" -d smoke
+            bin="smoke/ANTICODEX-HARNESS-darwin-$arch/ANTICODEX-HARNESS.app/Contents/MacOS/ANTICODEX-HARNESS"
+            echo "smoke-testing $bin"
+            "$bin" --smoke-test
+          done
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ANTICODEX-darwin
-          path: release/ANTICODEX-*-darwin-*.zip
+          name: ANTICODEX-HARNESS-darwin
+          path: |
+            release/ANTICODEX-HARNESS-*-darwin-*.zip
+            release/ANTICODEX-*-darwin-*.zip
 
   # Linux portable builds mirror the Windows job: electron-packager downloads
   # the official Electron linux payload, zips the folder, and the release gets
@@ -137,19 +173,40 @@ jobs:
             exit 1
           fi
           for arch in x64 arm64; do
+            if [ ! -f "release/ANTICODEX-HARNESS-$v-linux-$arch.zip" ]; then
+              echo "::error::release/ANTICODEX-HARNESS-$v-linux-$arch.zip was not produced by package:linux"
+              exit 1
+            fi
             if [ ! -f "release/ANTICODEX-$v-linux-$arch.zip" ]; then
-              echo "::error::release/ANTICODEX-$v-linux-$arch.zip was not produced by package:linux"
+              echo "::error::release/ANTICODEX-$v-linux-$arch.zip (legacy updater alias) was not produced by package:linux"
               exit 1
             fi
           done
         env:
           TAG: ${{ github.ref_name }}
+      # Boot-smoke the linux binaries headless. Electron on a runner needs the
+      # usual GTK/NSS stack; xvfb gives it a display so --smoke-test boots the
+      # real bridge without opening a window.
+      - name: Boot-smoke the packaged Linux binary
+        run: |
+          set -e
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb >/dev/null
+          for arch in x64 arm64; do
+            rm -rf smoke
+            unzip -q "release/ANTICODEX-HARNESS-$v-linux-$arch.zip" -d smoke
+            bin="smoke/ANTICODEX-HARNESS-linux-$arch/ANTICODEX-HARNESS"
+            echo "smoke-testing $bin"
+            xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+          done
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ANTICODEX-linux
-          path: release/ANTICODEX-*-linux-*.zip
+          name: ANTICODEX-HARNESS-linux
+          path: |
+            release/ANTICODEX-HARNESS-*-linux-*.zip
+            release/ANTICODEX-*-linux-*.zip
 
   # The IDE app: the same web bundle + bridge in a slim Electron shell. Each
   # target is packaged on its NATIVE OS (Windows metadata stamping needs wine off-
@@ -178,7 +235,7 @@ jobs:
           cd web
           npm ci || npm install
           npm run build
-      - name: Package ANTICODEX IDE
+      - name: Package ANTICODEX V3Code IDE
         env:
           CSC_IDENTITY_AUTO_DISCOVERY: 'false'
         run: node ide/package-ide.mjs --targets ${{ matrix.targets }} --skip-build
@@ -193,19 +250,48 @@ jobs:
           fi
           IFS=',' read -ra TS <<< "${{ matrix.targets }}"
           for t in "${TS[@]}"; do
-            if [ ! -f "release/ANTICODEX-IDE-$v-$t.zip" ]; then
-              echo "::error::release/ANTICODEX-IDE-$v-$t.zip was not produced"
+            if [ ! -f "release/ANTICODEX-V3CODE-$v-$t.zip" ]; then
+              echo "::error::release/ANTICODEX-V3CODE-$v-$t.zip was not produced"
               exit 1
             fi
           done
         env:
           TAG: ${{ github.ref_name }}
+      # Boot-smoke every packaged IDE zip on the OS that built it.
+      - name: Boot-smoke the packaged IDE binary
+        shell: bash
+        run: |
+          set -e
+          if [[ "${{ matrix.os }}" == windows-latest ]]; then
+            for z in release/ANTICODEX-V3CODE-*-win32-*.zip; do
+              rm -rf smoke; unzip -q "$z" -d smoke
+              exe=$(find smoke -name "ANTICODEX-V3CODE.exe" | head -1)
+              echo "smoke-testing $exe"
+              "$exe" --smoke-test --disable-gpu
+            done
+          elif [[ "${{ matrix.os }}" == macos-latest ]]; then
+            for z in release/ANTICODEX-V3CODE-*-darwin-*.zip; do
+              rm -rf smoke; unzip -q "$z" -d smoke
+              bin=$(find smoke -path "*Contents/MacOS/ANTICODEX-V3CODE" | head -1)
+              echo "smoke-testing $bin"
+              "$bin" --smoke-test
+            done
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb >/dev/null
+            for z in release/ANTICODEX-V3CODE-*-linux-*.zip; do
+              rm -rf smoke; unzip -q "$z" -d smoke
+              bin=$(find smoke -name "ANTICODEX-V3CODE" -type f | head -1)
+              echo "smoke-testing $bin"
+              xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+            done
+          fi
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: ANTICODEX-IDE-${{ matrix.os }}
-          path: release/ANTICODEX-IDE-*.zip
+          name: ANTICODEX-V3CODE-${{ matrix.os }}
+          path: release/ANTICODEX-V3CODE-*.zip
 
   # The GROK BOT app: a standalone messenger with its own static UI (no web build
   # step) over the same bridge. Packaged per native OS, like the IDE.
@@ -249,6 +335,35 @@ jobs:
           done
         env:
           TAG: ${{ github.ref_name }}
+      # Boot-smoke every packaged GROK BOT zip on the OS that built it.
+      - name: Boot-smoke the packaged GROK BOT binary
+        shell: bash
+        run: |
+          set -e
+          if [[ "${{ matrix.os }}" == windows-latest ]]; then
+            for z in release/ANTICODEX-GROKBOT-*-win32-*.zip; do
+              rm -rf smoke; unzip -q "$z" -d smoke
+              exe=$(find smoke -name "ANTICODEX-GROKBOT.exe" | head -1)
+              echo "smoke-testing $exe"
+              "$exe" --smoke-test --disable-gpu
+            done
+          elif [[ "${{ matrix.os }}" == macos-latest ]]; then
+            for z in release/ANTICODEX-GROKBOT-*-darwin-*.zip; do
+              rm -rf smoke; unzip -q "$z" -d smoke
+              bin=$(find smoke -path "*Contents/MacOS/ANTICODEX-GROKBOT" | head -1)
+              echo "smoke-testing $bin"
+              "$bin" --smoke-test
+            done
+          else
+            sudo apt-get update -qq
+            sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb >/dev/null
+            for z in release/ANTICODEX-GROKBOT-*-linux-*.zip; do
+              rm -rf smoke; unzip -q "$z" -d smoke
+              bin=$(find smoke -name "ANTICODEX-GROKBOT" -type f | head -1)
+              echo "smoke-testing $bin"
+              xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+            done
+          fi
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4

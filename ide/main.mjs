@@ -1,4 +1,4 @@
-// ANTICODEX IDE: a dedicated Electron shell for the Codex workspace.
+// ANTICODEX V3Code IDE: a dedicated Electron shell for the Codex workspace.
 // It serves the same web bundle and the same api/bridge.js as the website and
 // the desktop app, and opens straight into /codex: Monaco editor, file tree,
 // agent with approvals, terminal runner. Keys resolve from the environment;
@@ -88,7 +88,7 @@ async function startLocalServer() {
     if (!fs.existsSync(file) || fs.statSync(file).isDirectory()) file = path.join(WEB_DIST, 'index.html');
     if (!contains(WEB_DIST, file) || !fs.existsSync(file)) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end(`<!doctype html><html><body style="font-family:system-ui;background:${BG};color:#ececec;display:flex;align-items:center;justify-content:center;height:100vh"><div style="text-align:center"><h1>ANTICODEX IDE</h1><p>Web bundle missing. Reinstall the app.</p></div></body></html>`);
+      return res.end(`<!doctype html><html><body style="font-family:system-ui;background:${BG};color:#ececec;display:flex;align-items:center;justify-content:center;height:100vh"><div style="text-align:center"><h1>ANTICODEX V3Code IDE</h1><p>Web bundle missing. Reinstall the app.</p></div></body></html>`);
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(file).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(file).pipe(res);
@@ -126,7 +126,7 @@ function createWindow(url = `${apiBase}/codex`) {
     x: b.x, y: b.y,
     minWidth: 960, minHeight: 640,
     backgroundColor: BG,
-    title: 'ANTICODEX IDE',
+    title: 'ANTICODEX V3Code IDE',
     icon: ICON,
     autoHideMenuBar: false,
     show: false,
@@ -247,9 +247,37 @@ function buildMenu() {
 
 // One IDE per machine: a second launch focuses the window you already have
 // instead of spawning a rival server on a new port.
+// --- packaged-binary boot smoke test -----------------------------------------
+// CI extracts the shipped zip and launches the real binary with --smoke-test:
+// the in-process bridge must answer /api/health with ok:true. No window, no
+// menu - boot, probe, exit. The exit code is the release gate.
+async function runSmokeTest() {
+  const say = (s) => process.stdout.write(`${s}\n`);
+  const version = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
+  try {
+    await startLocalServer();
+    const res = await fetch(`${apiBase}/api/health`);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.ok !== true || !body.version) {
+      say(`SMOKE FAIL health status=${res.status} body=${JSON.stringify(body).slice(0, 200)}`);
+      return app.exit(1);
+    }
+    if (body.version !== version) {
+      say(`SMOKE FAIL version mismatch: bridge=${body.version} app=${version}`);
+      return app.exit(1);
+    }
+    say(`SMOKE OK version=${body.version} api=${apiBase}`);
+    return app.exit(0);
+  } catch (e) {
+    say(`SMOKE FAIL ${String((e && e.stack) || e)}`);
+    return app.exit(1);
+  }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  if (process.argv.includes('--smoke-test')) runSmokeTest();
   app.on('second-instance', () => {
     if (win) { if (win.isMinimized()) win.restore(); win.focus(); }
     else createWindow();

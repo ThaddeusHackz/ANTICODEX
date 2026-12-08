@@ -33,6 +33,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { writeRuntimeManifest, ensureExecBits } from '../scripts/pack-common.mjs';
 
 const HERE = path.dirname(fileURLToPath(import.meta.url));
 const ROOT = path.dirname(HERE);
@@ -109,8 +110,8 @@ if (DRY_RUN) {
   if (!SKIP_BUILD) log('  1. npm run build');
   log('  2. npm install (desktop) if electron-packager is absent');
   for (const arch of ARCHS) {
-    log(`  3. electron-packager → release/ANTICODEX-darwin-${arch}/ANTICODEX.app`);
-    log(`  4. zip → release/ANTICODEX-${VERSION}-darwin-${arch}.zip`);
+    log(`  3. electron-packager → release/ANTICODEX-HARNESS-darwin-${arch}/ANTICODEX-HARNESS.app`);
+    log(`  4. zip → release/ANTICODEX-HARNESS-${VERSION}-darwin-${arch}.zip (+ legacy alias)`);
   }
   if (SIGN) log('  5. codesign + notarytool (macOS + Apple credentials only)');
   if (RELEASE) log('  6. hdiutil DMG (macOS only)');
@@ -149,12 +150,12 @@ const identity = process.env.CODESIGN_IDENTITY || capture('security', ['find-ide
 // A signed build must be signed *before* it is zipped, so packaging, signing and
 // zipping happen per architecture rather than in one pass at the end.
 for (const arch of ARCHS) {
-  const NAME = `ANTICODEX-darwin-${arch}`;
+  const NAME = `ANTICODEX-HARNESS-darwin-${arch}`;
 
   // --- 3. pack ---------------------------------------------------------------
   log(`\n· packing ${NAME}`);
   const args = [
-    'electron-packager', '.', 'ANTICODEX',
+    'electron-packager', '.', 'ANTICODEX-HARNESS',
     '--platform=darwin',
     `--arch=${arch}`,
     `--electron-version=${ELECTRON}`,
@@ -177,11 +178,16 @@ for (const arch of ARCHS) {
   if (ICON) args.push(`--icon=${ICON}`);
   run('npx', args);
 
-  const appPath = path.join(OUT, NAME, 'ANTICODEX.app');
+  const appPath = path.join(OUT, NAME, 'ANTICODEX-HARNESS.app');
   if (!fs.existsSync(appPath)) {
     console.error(`✗ expected ${appPath} - packager produced something else`);
     process.exit(1);
   }
+  // ESM runtime manifest + exec bits: without resources/package.json
+  // {"type":"module"} the packaged bridge import throws; without the exec bit
+  // the unzipped .app cannot launch at all.
+  writeRuntimeManifest(path.join(OUT, NAME));
+  ensureExecBits(path.join(OUT, NAME), 'ANTICODEX-HARNESS');
   log(`  ✓ ${path.relative(ROOT, appPath)}`);
 
   // --- 4. sign (macOS only, honest about it) --------------------------------
@@ -213,7 +219,7 @@ for (const arch of ARCHS) {
   }
 
   // --- 5. release artifact (named exactly as the workflow checks) ------------
-  const zipPath = path.join(OUT, `ANTICODEX-${VERSION}-darwin-${arch}.zip`);
+  const zipPath = path.join(OUT, `ANTICODEX-HARNESS-${VERSION}-darwin-${arch}.zip`);
   try { fs.rmSync(zipPath, { force: true }); } catch { /* stale zip */ }
   if (onMac) {
     run('ditto', ['-c', '-k', '--keepParent', appPath, zipPath]);
@@ -225,6 +231,10 @@ for (const arch of ARCHS) {
     run('zip', ['-qry', zipPath, NAME], { cwd: OUT });
     log(`  ✓ zip (cross-built, unsigned): ${path.relative(ROOT, zipPath)}`);
   }
+  // Legacy-name alias for updaters shipped before v3.2.1 (byte-identical copy).
+  const legacyZip = path.join(OUT, `ANTICODEX-${VERSION}-darwin-${arch}.zip`);
+  fs.copyFileSync(zipPath, legacyZip);
+  log(`  ✓ legacy alias: ${path.relative(ROOT, legacyZip)}`);
 
   if (RELEASE && onMac && capture('which', ['hdiutil'])) {
     const dmg = path.join(OUT, `ANTICODEX-${VERSION}-darwin-${arch}.dmg`);
@@ -238,4 +248,4 @@ for (const arch of ARCHS) {
 log('\nDone.');
 log(`  version  ${VERSION}`);
 log(`  host     ${process.platform} ${os.arch()}${onMac ? '' : '  (unsigned .app built cross-platform)'}`);
-log('  install  drag ANTICODEX.app to /Applications. First launch: right-click → Open (unsigned).');
+log('  install  drag ANTICODEX-HARNESS.app to /Applications. First launch: right-click → Open (unsigned).');

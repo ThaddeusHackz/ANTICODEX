@@ -24,70 +24,88 @@ function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name} ${extra}`); }
 }
 
-// The REAL v3.2.0 feed order (GROKBOT zips first - exactly the order that broke
-// the old matcher), captured from api.github.com/repos/.../releases/latest.
-const V = '3.2.0';
+// The REAL v3.2.1 feed order (GROKBOT zips first - exactly the order that broke
+// the old matcher), canonical names mixed with the legacy desktop aliases that
+// keep pre-rename updaters alive.
+const V = '3.2.1';
 const FEED_NAMES = [
-  'anticodex-sdk-3.2.0.tgz',
-  'anticodex-3.2.0.tgz',
-  'ANTICODEX-GROKBOT-3.2.0-darwin-arm64.zip',
-  'ANTICODEX-GROKBOT-3.2.0-darwin-x64.zip',
-  'ANTICODEX-GROKBOT-3.2.0-linux-x64.zip',
-  'ANTICODEX-GROKBOT-3.2.0-linux-arm64.zip',
-  'ANTICODEX-IDE-3.2.0-darwin-x64.zip',
-  'ANTICODEX-IDE-3.2.0-darwin-arm64.zip',
-  'ANTICODEX-GROKBOT-3.2.0-win32-x64.zip',
-  'ANTICODEX-3.2.0-darwin-x64.zip',
-  'ANTICODEX-3.2.0-darwin-arm64.zip',
-  'ANTICODEX-IDE-3.2.0-win32-x64.zip',
-  'ANTICODEX-3.2.0-linux-arm64.zip',
-  'ANTICODEX-3.2.0-linux-x64.zip',
-  'ANTICODEX-3.2.0-win32-x64.zip',
-  'ANTICODEX-IDE-3.2.0-linux-arm64.zip',
-  'ANTICODEX-IDE-3.2.0-linux-x64.zip'
+  'anticodex-sdk-3.2.1.tgz',
+  'ANTICODEX-GROKBOT-3.2.1-darwin-arm64.zip',
+  'ANTICODEX-3.2.1-darwin-arm64.zip',
+  'ANTICODEX-GROKBOT-3.2.1-darwin-x64.zip',
+  'ANTICODEX-V3CODE-3.2.1-darwin-x64.zip',
+  'ANTICODEX-3.2.1-linux-x64.zip',
+  'ANTICODEX-GROKBOT-3.2.1-linux-x64.zip',
+  'anticodex-3.2.1.tgz',
+  'ANTICODEX-HARNESS-3.2.1-darwin-x64.zip',
+  'ANTICODEX-3.2.1-darwin-x64.zip',
+  'ANTICODEX-GROKBOT-3.2.1-win32-x64.zip',
+  'ANTICODEX-V3CODE-3.2.1-darwin-arm64.zip',
+  'ANTICODEX-HARNESS-3.2.1-linux-arm64.zip',
+  'ANTICODEX-3.2.1-linux-arm64.zip',
+  'ANTICODEX-3.2.1-win32-x64.zip',
+  'ANTICODEX-HARNESS-3.2.1-win32-x64.zip',
+  'ANTICODEX-V3CODE-3.2.1-win32-x64.zip',
+  'ANTICODEX-V3CODE-3.2.1-linux-arm64.zip',
+  'ANTICODEX-V3CODE-3.2.1-linux-x64.zip',
+  'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip',
+  'ANTICODEX-GROKBOT-3.2.1-linux-arm64.zip',
+  'ANTICODEX-HARNESS-3.2.1-linux-x64.zip'
 ];
 const FEED = FEED_NAMES.map((name) => ({ name, size: 100, url: `https://example.invalid/${name}` }));
 
 console.log('- asset identity is parsed, never guessed -');
 {
-  const d = parseAssetName('ANTICODEX-3.2.0-win32-x64.zip');
-  ok('a desktop zip parses to desktop/win32/x64', d?.product === 'desktop' && d.platform === 'win32' && d.arch === 'x64' && d.version === '3.2.0', JSON.stringify(d));
-  const i = parseAssetName('ANTICODEX-IDE-3.2.0-darwin-arm64.zip');
-  ok('an IDE zip parses to ide, not desktop', i?.product === 'ide' && i.platform === 'darwin' && i.arch === 'arm64', JSON.stringify(i));
-  const g = parseAssetName('ANTICODEX-GROKBOT-3.2.0-linux-x64.zip');
+  const h = parseAssetName('ANTICODEX-HARNESS-3.2.1-win32-x64.zip');
+  ok('a Harness zip parses to desktop/win32/x64', h?.product === 'desktop' && h.platform === 'win32' && h.arch === 'x64' && h.version === '3.2.1' && h.legacy === false, JSON.stringify(h));
+  const d = parseAssetName('ANTICODEX-3.2.1-win32-x64.zip');
+  ok('the legacy desktop alias parses to desktop and is marked legacy', d?.product === 'desktop' && d.version === '3.2.1' && d.legacy === true, JSON.stringify(d));
+  const i = parseAssetName('ANTICODEX-V3CODE-3.2.1-darwin-arm64.zip');
+  ok('a V3Code zip parses to ide, not desktop', i?.product === 'ide' && i.platform === 'darwin' && i.arch === 'arm64' && i.legacy === false, JSON.stringify(i));
+  const oldIde = parseAssetName('ANTICODEX-IDE-3.2.1-darwin-arm64.zip');
+  ok('a pre-rename IDE zip still parses (old feeds stay readable)', oldIde?.product === 'ide' && oldIde.legacy === true, JSON.stringify(oldIde));
+  const g = parseAssetName('ANTICODEX-GROKBOT-3.2.1-linux-x64.zip');
   ok('a GROK BOT zip parses to grokbot', g?.product === 'grokbot' && g.platform === 'linux', JSON.stringify(g));
-  ok('the CLI tarball parses', parseAssetName('anticodex-3.2.0.tgz')?.product === 'cli');
-  ok('the SDK tarball parses', parseAssetName('anticodex-sdk-3.2.0.tgz')?.product === 'sdk');
+  ok('the CLI tarball parses', parseAssetName('anticodex-3.2.1.tgz')?.product === 'cli');
+  ok('the SDK tarball parses', parseAssetName('anticodex-sdk-3.2.1.tgz')?.product === 'sdk');
   ok('a legacy unversioned desktop zip still parses', parseAssetName('ANTICODEX-darwin-arm64.zip')?.product === 'desktop');
-  for (const junk of ['SHA256SUMS.txt', 'notes.md', 'ANTICODEX-IDE-darwin-arm64.zip', 'random.zip', 'ANTICODEX-3.2.0-win32-arm64.zip.map', '']) {
+  for (const junk of ['SHA256SUMS.txt', 'notes.md', 'ANTICODEX-IDE-darwin-arm64.zip', 'random.zip', 'ANTICODEX-3.2.1-win32-arm64.zip.map', '']) {
     ok(`unrecognised name is null: ${junk || '(empty)'}`, parseAssetName(junk) === null, JSON.stringify(parseAssetName(junk)));
   }
-  ok('the expected set is exactly the 17 real assets', JSON.stringify([...expectedReleaseAssets(V)].sort()) === JSON.stringify([...FEED_NAMES].sort()), JSON.stringify(expectedReleaseAssets(V)));
+  ok('the expected set is exactly the 22 real assets', JSON.stringify([...expectedReleaseAssets(V)].sort()) === JSON.stringify([...FEED_NAMES].sort()), JSON.stringify(expectedReleaseAssets(V)));
 }
 
 console.log('- the 17-asset multi-product feed never crosses products -');
 {
   const cases = [
-    ['desktop', 'win32', 'x64', 'ANTICODEX-3.2.0-win32-x64.zip'],
-    ['desktop', 'darwin', 'arm64', 'ANTICODEX-3.2.0-darwin-arm64.zip'],
-    ['desktop', 'darwin', 'x64', 'ANTICODEX-3.2.0-darwin-x64.zip'],
-    ['desktop', 'linux', 'x64', 'ANTICODEX-3.2.0-linux-x64.zip'],
-    ['desktop', 'linux', 'arm64', 'ANTICODEX-3.2.0-linux-arm64.zip'],
-    ['ide', 'win32', 'x64', 'ANTICODEX-IDE-3.2.0-win32-x64.zip'],
-    ['ide', 'darwin', 'arm64', 'ANTICODEX-IDE-3.2.0-darwin-arm64.zip'],
-    ['ide', 'linux', 'arm64', 'ANTICODEX-IDE-3.2.0-linux-arm64.zip'],
-    ['grokbot', 'win32', 'x64', 'ANTICODEX-GROKBOT-3.2.0-win32-x64.zip'],
-    ['grokbot', 'darwin', 'x64', 'ANTICODEX-GROKBOT-3.2.0-darwin-x64.zip'],
-    ['grokbot', 'linux', 'x64', 'ANTICODEX-GROKBOT-3.2.0-linux-x64.zip']
+    ['desktop', 'win32', 'x64', 'ANTICODEX-HARNESS-3.2.1-win32-x64.zip'],
+    ['desktop', 'darwin', 'arm64', 'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip'],
+    ['desktop', 'darwin', 'x64', 'ANTICODEX-HARNESS-3.2.1-darwin-x64.zip'],
+    ['desktop', 'linux', 'x64', 'ANTICODEX-HARNESS-3.2.1-linux-x64.zip'],
+    ['desktop', 'linux', 'arm64', 'ANTICODEX-HARNESS-3.2.1-linux-arm64.zip'],
+    ['ide', 'win32', 'x64', 'ANTICODEX-V3CODE-3.2.1-win32-x64.zip'],
+    ['ide', 'darwin', 'arm64', 'ANTICODEX-V3CODE-3.2.1-darwin-arm64.zip'],
+    ['ide', 'linux', 'arm64', 'ANTICODEX-V3CODE-3.2.1-linux-arm64.zip'],
+    ['grokbot', 'win32', 'x64', 'ANTICODEX-GROKBOT-3.2.1-win32-x64.zip'],
+    ['grokbot', 'darwin', 'x64', 'ANTICODEX-GROKBOT-3.2.1-darwin-x64.zip'],
+    ['grokbot', 'linux', 'x64', 'ANTICODEX-GROKBOT-3.2.1-linux-x64.zip']
   ];
+  {
+    // With ONLY the legacy alias present, a desktop install still gets it.
+    const aliasOnly = pickAsset([{ name: `ANTICODEX-3.2.1-win32-x64.zip` }], 'win32', 'x64', 'desktop');
+    ok('an updater that only knows the legacy alias still finds its asset', aliasOnly.asset?.name === `ANTICODEX-3.2.1-win32-x64.zip`, String(aliasOnly.asset?.name));
+    // With both present, the canonical Harness name wins over the alias.
+    const both = pickAsset([{ name: `ANTICODEX-3.2.1-win32-x64.zip` }, { name: `ANTICODEX-HARNESS-3.2.1-win32-x64.zip` }], 'win32', 'x64', 'desktop');
+    ok('the canonical Harness name wins over the legacy alias', both.asset?.name === `ANTICODEX-HARNESS-3.2.1-win32-x64.zip`, String(both.asset?.name));
+  }
   for (const [product, platform, arch, want] of cases) {
     const { asset } = pickAsset(FEED, platform, arch, product);
     ok(`${product} ${platform}/${arch} → ${want}`, asset?.name === want, String(asset?.name));
   }
   // A feed with ONLY other products must yield nothing for desktop.
-  const onlyOthers = FEED.filter((a) => !/^ANTICODEX-\d/.test(a.name));
+  const onlyOthers = FEED.filter((a) => !/^ANTICODEX-(?:HARNESS-)?\d/.test(a.name));
   const none = pickAsset(onlyOthers, 'win32', 'x64', 'desktop');
-  ok('a feed of only IDE/GROKBOT zips offers desktop nothing', none.asset === null && none.format === 'none', JSON.stringify(none));
+  ok('a feed of only V3Code/GROK BOT zips offers desktop nothing', none.asset === null && none.format === 'none', JSON.stringify(none));
   // A generic hand-built zip is still usable for desktop only.
   const generic = pickAsset([{ name: 'ANTICODEX.zip' }], 'win32', 'x64');
   ok('a generic ANTICODEX.zip remains a desktop fallback', generic.asset?.name === 'ANTICODEX.zip');
@@ -101,9 +119,9 @@ console.log('- the download matrix groups every real artifact -');
   ok('desktop has all 5 platform/arch builds', Object.values(m.desktop).flatMap((p) => Object.keys(p)).length === 5);
   ok('IDE has all 5', Object.values(m.ide).flatMap((p) => Object.keys(p)).length === 5);
   ok('GROK BOT has all 5', Object.values(m.grokbot).flatMap((p) => Object.keys(p)).length === 5);
-  ok('the mac ARM row is the desktop darwin arm64 zip, not a GROKBOT linux zip', m.desktop.darwin.arm64?.name === 'ANTICODEX-3.2.0-darwin-arm64.zip', JSON.stringify(m.desktop.darwin.arm64));
-  ok('CLI and SDK tarballs are found', m.cli?.name === 'anticodex-3.2.0.tgz' && m.sdk?.name === 'anticodex-sdk-3.2.0.tgz');
-  const partial = downloadsForRelease(FEED.filter((a) => a.name !== 'ANTICODEX-3.2.0-darwin-arm64.zip'));
+  ok('the mac ARM row is the Harness darwin arm64 zip, not a GROK BOT linux zip', m.desktop.darwin.arm64?.name === 'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip', JSON.stringify(m.desktop.darwin.arm64));
+  ok('CLI and SDK tarballs are found', m.cli?.name === 'anticodex-3.2.1.tgz' && m.sdk?.name === 'anticodex-sdk-3.2.1.tgz');
+  const partial = downloadsForRelease(FEED.filter((a) => a.name !== 'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip' && a.name !== 'ANTICODEX-3.2.1-darwin-arm64.zip'));
   ok('a missing combination stays absent, never a dead link', partial.desktop.darwin.arm64 === undefined);
 }
 
@@ -112,10 +130,10 @@ console.log('- the updater picks its own product from the real feed -');
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-rel-upd-'));
   const feed = async () => ({ ok: true, json: async () => ({ tag_name: `v${V}`, body: '', published_at: '', assets: FEED.map((a) => ({ name: a.name, size: a.size, browser_download_url: a.url })) }) });
   for (const [product, platform, arch, want] of [
-    ['desktop', 'win32', 'x64', 'ANTICODEX-3.2.0-win32-x64.zip'],
-    ['desktop', 'darwin', 'arm64', 'ANTICODEX-3.2.0-darwin-arm64.zip'],
-    ['ide', 'win32', 'x64', 'ANTICODEX-IDE-3.2.0-win32-x64.zip'],
-    ['grokbot', 'linux', 'x64', 'ANTICODEX-GROKBOT-3.2.0-linux-x64.zip']
+    ['desktop', 'win32', 'x64', 'ANTICODEX-HARNESS-3.2.1-win32-x64.zip'],
+    ['desktop', 'darwin', 'arm64', 'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip'],
+    ['ide', 'win32', 'x64', 'ANTICODEX-V3CODE-3.2.1-win32-x64.zip'],
+    ['grokbot', 'linux', 'x64', 'ANTICODEX-GROKBOT-3.2.1-linux-x64.zip']
   ]) {
     const info = await createUpdater('1.0.0', { fs, fetch: feed, platform, arch, product, userData: () => tmp }).check();
     ok(`createUpdater(${product}) offers ${want}`, info.ok === true && info.asset === want, JSON.stringify({ asset: info.asset, error: info.error }));
@@ -131,7 +149,7 @@ console.log('- the updater picks its own product from the real feed -');
   };
   const up = createUpdater('1.0.0', { fs, fetch: async (u) => (String(u).includes('releases/latest') ? feed() : { ok: true, arrayBuffer: async () => new Uint8Array([1]).buffer }), platform: 'win32', arch: 'x64', userData: () => tmp, spawn });
   const dl = await up.download();
-  ok('desktop download stages the DESKTOP zip from the multi-product feed', dl.ok === true && /ANTICODEX-3\.2\.0-win32-x64\.zip$/.test(dl.zipPath || ''), JSON.stringify(dl));
+  ok('desktop download stages the HARNESS zip from the multi-product feed', dl.ok === true && /ANTICODEX-HARNESS-3\.2\.1-win32-x64\.zip$/.test(dl.zipPath || ''), JSON.stringify(dl));
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
@@ -151,23 +169,24 @@ console.log('- the publish gate refuses a partial or mislabelled release -');
 
   const good = mk();
   const r1 = run(good);
-  ok('a complete 17-asset set passes', r1.code === 0, r1.out);
-  ok('…and SHA256SUMS.txt covers every asset', fs.existsSync(path.join(good, 'SHA256SUMS.txt')) && fs.readFileSync(path.join(good, 'SHA256SUMS.txt'), 'utf8').trim().split('\n').length === 17);
+  ok('a complete 22-asset set passes', r1.code === 0, r1.out);
+  ok('…and SHA256SUMS.txt covers every asset', fs.existsSync(path.join(good, 'SHA256SUMS.txt')) && fs.readFileSync(path.join(good, 'SHA256SUMS.txt'), 'utf8').trim().split('\n').length === 22);
   ok('…with real sha256 hashes', /^[0-9a-f]{64}  ANTICODEX/.test(fs.readFileSync(path.join(good, 'SHA256SUMS.txt'), 'utf8')));
 
   const missing = mk();
-  fs.unlinkSync(path.join(missing, 'ANTICODEX-3.2.0-darwin-arm64.zip'));
-  fs.unlinkSync(path.join(missing, 'ANTICODEX-3.2.0-darwin-x64.zip'));
+  fs.unlinkSync(path.join(missing, 'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip'));
+  fs.unlinkSync(path.join(missing, 'ANTICODEX-3.2.1-darwin-arm64.zip'));
+  fs.unlinkSync(path.join(missing, 'ANTICODEX-HARNESS-3.2.1-darwin-x64.zip'));
   const r2 = run(missing);
-  ok('the v3.1.2 failure (missing macOS zips) is refused', r2.code !== 0 && /missing asset: ANTICODEX-3\.2\.0-darwin/.test(r2.out), r2.out);
+  ok('the v3.1.2 failure (missing macOS zips) is refused', r2.code !== 0 && /missing asset: ANTICODEX-(?:HARNESS-)?3\.2\.1-darwin/.test(r2.out), r2.out);
 
   const wrongVer = mk();
-  fs.renameSync(path.join(wrongVer, 'ANTICODEX-IDE-3.2.0-win32-x64.zip'), path.join(wrongVer, 'ANTICODEX-IDE-3.1.0-win32-x64.zip'));
+  fs.renameSync(path.join(wrongVer, 'ANTICODEX-V3CODE-3.2.1-win32-x64.zip'), path.join(wrongVer, 'ANTICODEX-V3CODE-3.1.0-win32-x64.zip'));
   const r3 = run(wrongVer);
   ok('a zip from another version is refused', r3.code !== 0 && /is version 3\.1\.0/.test(r3.out), r3.out);
 
   const empty = mk();
-  fs.writeFileSync(path.join(empty, 'ANTICODEX-3.2.0-win32-x64.zip'), '');
+  fs.writeFileSync(path.join(empty, 'ANTICODEX-HARNESS-3.2.1-win32-x64.zip'), '');
   const r4 = run(empty);
   ok('an empty asset is refused', r4.code !== 0 && /empty asset/.test(r4.out), r4.out);
 

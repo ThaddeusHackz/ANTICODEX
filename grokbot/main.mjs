@@ -203,9 +203,37 @@ function buildMenu() {
   Menu.setApplicationMenu(Menu.buildFromTemplate(template));
 }
 
+// --- packaged-binary boot smoke test -----------------------------------------
+// CI extracts the shipped zip and launches the real binary with --smoke-test:
+// the in-process bridge must answer /api/health with ok:true. No window, no
+// menu - boot, probe, exit. The exit code is the release gate.
+async function runSmokeTest() {
+  const say = (s) => process.stdout.write(`${s}\n`);
+  const version = (() => { try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; } })();
+  try {
+    await startLocalServer();
+    const res = await fetch(`${apiBase}/api/health`);
+    const body = await res.json().catch(() => ({}));
+    if (!res.ok || body.ok !== true || !body.version) {
+      say(`SMOKE FAIL health status=${res.status} body=${JSON.stringify(body).slice(0, 200)}`);
+      return app.exit(1);
+    }
+    if (body.version !== version) {
+      say(`SMOKE FAIL version mismatch: bridge=${body.version} app=${version}`);
+      return app.exit(1);
+    }
+    say(`SMOKE OK version=${body.version} api=${apiBase}`);
+    return app.exit(0);
+  } catch (e) {
+    say(`SMOKE FAIL ${String((e && e.stack) || e)}`);
+    return app.exit(1);
+  }
+}
+
 if (!app.requestSingleInstanceLock()) {
   app.quit();
 } else {
+  if (process.argv.includes('--smoke-test')) runSmokeTest();
   app.on('second-instance', () => { if (win) { if (win.isMinimized()) win.restore(); win.focus(); } else createWindow(); });
   app.whenReady().then(async () => {
     await startLocalServer();
