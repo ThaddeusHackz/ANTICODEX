@@ -136,6 +136,8 @@ ok('desktop main loads the same bridge the website runs', /api\/bridge\.js|'brid
   ok('so the Installed tab can see what Browse installed', /acx:skillRoots/.test(main) && /skillRoots: \(\) => ipcRenderer\.invoke/.test(preload));
   // Daytona in main: the private key must never be reachable from a page.
   ok('SSH to Daytona runs in the main process', /ipcMain\.handle\('acx:daytona'/.test(main));
+  ok('…importing daytona.js through libURL, never a path inside the ASAR', /await import\(libURL\('daytona\.js'\)\)/.test(main));
+  ok('no main-process import() reaches lib/ via __dirname (unreadable inside the ASAR)', !/import\(\s*pathToFileURL\(path\.join\(__dirname,\s*'\.\.',\s*'lib'/.test(main));
   ok('…exposing no key material, only the ops', (() => {
     const at = main.indexOf("ipcMain.handle('acx:daytona'");
     const block = main.slice(at, at + 1600);
@@ -155,6 +157,18 @@ ok('desktop main loads the same bridge the website runs', /api\/bridge\.js|'brid
   ok('…and the provider catalog / key registry', /--extra-resource=.*'lib'/.test(packager));
   ok('…and a freshly built web bundle', /npm', \['run', 'build'\]/.test(packager) && /'web', 'dist'/.test(packager));
   ok('the version comes from package.json, not a literal in the script', /--app-version=\$\{appVersion\}/.test(packager) && !/0\.1\.\d/.test(packager));
+}
+{
+  // resources/package.json {"type":"module"} is what lets Node import the ESM
+  // bridge at all in a packaged app. One packager skipping it ships an exe that
+  // boots into a dead UI, so all five packagers are pinned to the shared writer.
+  ok('the shared manifest writer pins type: module', /type:\s*'module'/.test(read('scripts/pack-common.mjs')));
+  for (const p of ['desktop/package-win.mjs', 'desktop/package-mac.mjs', 'desktop/package-linux.mjs', 'ide/package-ide.mjs', 'grokbot/package-grokbot.mjs']) {
+    ok(`packager writes the ESM runtime manifest (${p})`, /writeRuntimeManifest\(/.test(read(p)));
+  }
+  const main = read('desktop/main.mjs');
+  ok('a failed local-server bind surfaces natively, never a hang', /showErrorBox\(/.test(main) && /boot: 'failed'/.test(main));
+  ok('the packaged boot smoke imports the lib modules main uses via libURL', /SMOKE FAIL lib import/.test(main) && /await import\(libURL\(mod\)\)/.test(main));
 }
 {
   const main = read('desktop/main.mjs');
@@ -218,7 +232,7 @@ console.log('- desktop static paths are refused before a file is read -');
   fs.symlinkSync(sibling, path.join(dist, 'escape-dir'), 'junction');
   fs.symlinkSync(path.join(dist, 'app.js'), path.join(dist, 'inside.js'));
   const source = read('desktop/main.mjs');
-  const handlerSource = source.slice(source.indexOf('  const MIME ='), source.indexOf('  await new Promise((resolve) => server.listen'));
+  const handlerSource = source.slice(source.indexOf('  const MIME ='), source.indexOf('  await new Promise((resolve, reject) => {'));
   let reads = [];
   const handler = new Function('http', 'fs', 'path', 'WEB_DIST', 'bridge', `${handlerSource}\nreturn server;`)(
     { createServer: (callback) => callback },

@@ -98,12 +98,34 @@ let apiBase = '';
 // loopback peer - see isDesktopLocal() in api/bridge.js.
 process.env.ANTICODEX_LOCAL_TOKEN = crypto.randomBytes(24).toString('hex');
 
+// What the bridge import actually did, recorded by writeStartupLog so a "the app
+// opens to nothing" report carries evidence instead of a guess.
+let bridgeStatus = 'loaded';
+
+// Structured startup log (userData/startup-log.json). Every boot milestone
+// overwrites the same file; diagnostics must never break the boot itself.
+function writeStartupLog(patch) {
+  try {
+    const file = path.join(app.getPath('userData'), 'startup-log.json');
+    let prev = {};
+    try { prev = JSON.parse(fs.readFileSync(file, 'utf8')); } catch { /* first boot */ }
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, JSON.stringify({
+      ...prev, ...patch,
+      version: VERSION, platform: process.platform, electron: process.versions.electron,
+      updated_at: new Date().toISOString()
+    }, null, 2) + '\n');
+  } catch { /* diagnostics must never break the boot */ }
+}
+
 async function startLocalServer() {
   const bridgePath = BRIDGE_CANDIDATES.find((p) => fs.existsSync(p));
   const http = await import('node:http');
   let bridge = null;
-  if (bridgePath) {
+  if (!bridgePath) bridgeStatus = 'bridge file not found: tried BRIDGE_CANDIDATES';
+  else {
     try { bridge = (await import(pathToFileURL(bridgePath))).default; } catch (e) {
+      bridgeStatus = `import failed: ${(e && e.message) || e}`;
       console.error('bridge import failed', e);
     }
   }
@@ -164,7 +186,14 @@ async function startLocalServer() {
     res.writeHead(200, { 'Content-Type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(filePath).pipe(res);
   });
-  await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  // listen(0) on 127.0.0.1 still fails on hardened hosts (loopback blocked by
+  // endpoint security, FD exhaustion). Without an 'error' handler the promise
+  // never settles: whenReady hangs, no splash and no window is ever created -
+  // the "clicked the exe, nothing happened" report. Settle it either way.
+  await new Promise((resolve, reject) => {
+    server.once('error', reject);
+    server.listen(0, '127.0.0.1', () => { server.removeListener('error', reject); resolve(); });
+  });
   const { port } = server.address();
   apiBase = `http://127.0.0.1:${port}`;
   return apiBase;
@@ -377,7 +406,9 @@ ipcMain.handle('acx:skillRoots', () => Object.fromEntries(Object.entries(SKILL_T
 // does not have.
 ipcMain.handle('acx:daytona', async (_e, op, args = {}) => {
   try {
-    const d = await import(pathToFileURL(path.join(__dirname, '..', 'lib', 'daytona.js')).href);
+    // Same RES_ROOT-first resolution as the skill handlers above: a packaged
+    // build keeps lib/ outside the ASAR, and import() cannot read the archive.
+    const d = await import(libURL('daytona.js'));
     switch (op) {
       case 'status': {
         const st = d.daytonaStatus();
@@ -797,6 +828,16 @@ async function runSmokeTest() {
       say(`SMOKE FAIL version mismatch: bridge=${body.version} app=${VERSION}`);
       return app.exit(1);
     }
+    // A packaged build that boots clean but cannot import lib/ from resources/
+    // dies later, the first time a feature is used. Smoke imports every module
+    // the main process resolves through libURL, so that failure lands in CI
+    // instead of on a user machine.
+    for (const mod of ['daytona.js', 'skills.js', 'skillkit.js', 'release-assets.js']) {
+      try { await import(libURL(mod)); } catch (e) {
+        say(`SMOKE FAIL lib import ${mod}: ${String((e && e.message) || e)}`);
+        return app.exit(1);
+      }
+    }
     say(`SMOKE OK version=${body.version} api=${base}`);
     return app.exit(0);
   } catch (e) {
@@ -822,7 +863,29 @@ else {
 
   app.whenReady().then(async () => {
     try { app.setAsDefaultProtocolClient('anticodex'); } catch { /* non-fatal */ }
-    await startLocalServer();
+    writeStartupLog({ boot: 'starting' });
+    try {
+      await startLocalServer();
+    } catch (e) {
+      // Without the in-process server there is nothing to render, so a bind
+      // failure must surface natively - a process with no window and no dialog
+      // is exactly the crash a user cannot describe and nobody can fix.
+      const error = String((e && e.message) || e);
+      const logFile = path.join(app.getPath('userData'), 'startup-log.json');
+      writeStartupLog({ boot: 'failed', stage: 'local-server-bind', error });
+      try {
+        dialog.showErrorBox(
+          'ANTICODEX Harness could not start',
+          `The bundled API bridge could not bind to 127.0.0.1.\n\nError: ${error}\n\n` +
+          `What usually fixes this:\n` +
+          `  1. Quit and relaunch the app (a stale instance can hold the port).\n` +
+          `  2. Check whether security software is blocking loopback connections.\n` +
+          `  3. If it persists, attach this log when reporting:\n     ${logFile}`
+        );
+      } catch { /* headless environment - the non-zero exit is the signal */ }
+      return app.exit(1);
+    }
+    writeStartupLog({ boot: 'ready', server: apiBase, bridge: bridgeStatus });
     createWindow();
     win?.webContents.on('did-finish-load', flushDeepLinks);
     // Cold start from a link: the argv that launched us, or one macOS queued
