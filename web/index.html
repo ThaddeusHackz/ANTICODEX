@@ -14,9 +14,66 @@
     <meta name="mobile-web-app-capable" content="Yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
     <meta name="apple-mobile-web-app-title" content="ANTICODEX" />
+    <script>
+      // Paint the stored theme before first render so the boot splash and the
+      // app shell never flash the wrong background.
+      try {
+        var t = localStorage.getItem('acx_theme');
+        if (t === 'light' || t === 'dark') document.documentElement.setAttribute('data-theme', t);
+      } catch (e) { /* private mode: keep the dark default */ }
+    </script>
+    <style>
+      /* Boot splash: the v4 mark plays its entrance while the bundle loads.
+         It is dismissed by the `acx:ready` event from App.jsx (and self-dismisses
+         after 4 s, so a failed bundle can never leave a permanent cover). */
+      #boot {
+        position: fixed; inset: 0; z-index: 9999;
+        display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
+        background: #0b0d14; color: #f7f7f4;
+        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        transition: opacity 0.45s ease, visibility 0.45s ease;
+      }
+      html[data-theme='light'] #boot { background: #f7f7f4; color: #0b0d12; }
+      #boot .boot-word { font-size: 13px; font-weight: 700; letter-spacing: 0.34em; text-indent: 0.34em; }
+      #boot .boot-word b { font-weight: 700; color: currentColor; }
+      #boot .boot-word i {
+        font-style: normal;
+        background: linear-gradient(90deg, #22d3ee, #6c8cff, #a78bfa);
+        -webkit-background-clip: text; background-clip: text; color: transparent;
+      }
+      #boot .boot-sub { font-size: 11px; letter-spacing: 0.12em; opacity: 0.45; }
+      #boot.boot-out { opacity: 0; visibility: hidden; pointer-events: none; }
+      #boot .boot-mark-anim { width: 76px; height: 76px; }
+      #boot .boot-mark-static { display: none; width: 76px; height: 76px; }
+      @media (prefers-reduced-motion: reduce) {
+        #boot .boot-mark-anim { display: none; }
+        #boot .boot-mark-static { display: block; }
+      }
+    </style>
   </head>
   <body>
+    <div id="boot" aria-hidden="true">
+      <img class="boot-mark-anim" src="/brand/anticodex-mark-animated.svg" alt="" width="76" height="76" />
+      <img class="boot-mark-static" src="/brand/anticodex-mark.svg" alt="" width="76" height="76" />
+      <div class="boot-word"><b>ANTI</b><i>CODEX</i></div>
+      <div class="boot-sub">EVERY MODEL · ONE WORKSPACE · YOUR KEYS</div>
+    </div>
     <div id="root"></div>
+    <script>
+      (function () {
+        var boot = document.getElementById('boot');
+        if (!boot) return;
+        var closed = false;
+        function close() {
+          if (closed) return;
+          closed = true;
+          boot.classList.add('boot-out');
+          setTimeout(function () { boot.remove(); }, 500);
+        }
+        window.addEventListener('acx:ready', close, { once: true });
+        setTimeout(close, 4000);
+      })();
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

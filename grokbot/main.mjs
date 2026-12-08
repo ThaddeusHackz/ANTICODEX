@@ -111,12 +111,76 @@ function createWindow() {
     minWidth: 880, minHeight: 560,
     backgroundColor: BG, title: 'ANTICODEX GROK BOT', icon: ICON,
     autoHideMenuBar: false,
+    show: false,
     webPreferences: { preload: path.join(__dirname, 'preload.cjs'), contextIsolation: true, nodeIntegration: false, sandbox: true }
   });
   if (saved.maximized) win.maximize();
   wireWindow(win);
   win.loadURL(`${apiBase}/`);
   win.on('closed', () => { win = null; });
+
+  // Launch splash: the v4 animated mark plays while the messenger boots, closed
+  // the moment the UI is ready to show (with fail-load and 10 s failsafes).
+  const splash = showSplash();
+  let splashClosed = false;
+  const closeSplash = () => {
+    if (splashClosed) return;
+    splashClosed = true;
+    try { if (!splash.isDestroyed()) splash.destroy(); } catch { /* gone already */ }
+  };
+  win.once('ready-to-show', () => { closeSplash(); win.show(); });
+  win.webContents.on('did-fail-load', () => { closeSplash(); if (win && !win.isDestroyed() && !win.isVisible()) win.show(); });
+  win.once('closed', closeSplash);
+  setTimeout(() => {
+    closeSplash();
+    if (win && !win.isDestroyed() && !win.isVisible()) win.show();
+  }, 10000);
+}
+
+// --- launch splash -----------------------------------------------------------
+// The mark ships with the UI bundle (ui/acx-mark-animated.svg); the CSS tile is
+// the honest fallback when the file is missing.
+function showSplash() {
+  const mark = splashMarkSvg();
+  const html = `<!doctype html><html><head><meta charset="utf-8"><style>
+    html,body{margin:0;height:100%}
+    body{background:${BG};display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px;
+         font-family:ui-sans-serif,system-ui,'Segoe UI',sans-serif;user-select:none}
+    .word{font-size:13px;font-weight:700;letter-spacing:.34em;text-indent:.34em;color:#f7f7f4}
+    .word i{font-style:normal;background:linear-gradient(90deg,#22d3ee,#6c8cff,#a78bfa);
+            -webkit-background-clip:text;background-clip:text;color:transparent}
+    .sub{font-size:10px;letter-spacing:.14em;color:#f7f7f4;opacity:.42}
+    .tile{width:120px;height:120px;border-radius:30px;background:linear-gradient(135deg,#17123a,#0e092b);
+          display:flex;align-items:center;justify-content:center;color:#8c97fb;font-size:44px;font-weight:700;
+          animation:pulse 1.6s ease-in-out infinite}
+    @keyframes pulse{0%,100%{opacity:.7}50%{opacity:1}}
+    @media (prefers-reduced-motion: reduce){ .tile{animation:none} }
+  </style></head><body>
+    ${mark ? `<div class="mark">${mark}</div>` : `<div class="tile">a·c</div>`}
+    <div class="word">GROK<i>BOT</i></div>
+    <div class="sub">EVERY CHAT · A REAL BOT · YOUR KEY</div>
+  </body></html>`;
+  const splash = new BrowserWindow({
+    width: 340, height: 400, useContentSize: true,
+    frame: false, resizable: false, minimizable: false, maximizable: false,
+    fullscreenable: false, skipTaskbar: true, center: true,
+    backgroundColor: BG,
+    show: true,
+    webPreferences: { sandbox: true, contextIsolation: true, nodeIntegration: false }
+  });
+  splash.setAlwaysOnTop(true, 'screen-saver');
+  splash.loadURL(`data:text/html;charset=utf-8,${encodeURIComponent(html)}`);
+  return splash;
+}
+
+function splashMarkSvg() {
+  for (const p of [
+    path.join(UI_ROOT, 'acx-mark-animated.svg'),
+    path.join(__dirname, 'ui', 'acx-mark-animated.svg')
+  ]) {
+    try { if (fs.existsSync(p)) return fs.readFileSync(p, 'utf8').replace('<svg ', '<svg width="120" height="120" '); } catch { /* try next */ }
+  }
+  return null;
 }
 
 function buildMenu() {

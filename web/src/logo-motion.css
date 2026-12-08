@@ -1,0 +1,75 @@
+/* ANTICODEX v4 logo motion — append to web/src/styles.css or import once.
+   All animations honor prefers-reduced-motion: reduce. */
+
+.acx-logo {
+  display: inline-block;
+  flex-shrink: 0;
+  overflow: visible;
+}
+.acx-logo .acx-bowl,
+.acx-logo .acx-right,
+.acx-logo .acx-cres,
+.acx-logo .acx-tile-group {
+  transform-box: fill-box;
+  transition: transform 0.34s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease, filter 0.3s ease;
+}
+.acx-logo .acx-cres { transform-origin: 100% 50%; }
+.acx-logo .acx-sheen {
+  opacity: 0;
+  transform: translateX(-20px) skewX(-24deg);
+  pointer-events: none;
+}
+
+/* Hover: subtle spine unlock + diagonal glass glint */
+.acx-logo--hover:hover .acx-bowl,
+.acx-brand:hover .acx-logo--hover .acx-bowl,
+.lp-logo:hover .acx-logo--hover .acx-bowl { transform: translateX(-1.3px); }
+
+/* The squircle rim glints with the sheen on hover */
+.acx-logo--hover:hover .acx-rim,
+.acx-brand:hover .acx-logo--hover .acx-rim,
+.lp-logo:hover .acx-logo--hover .acx-rim { filter: brightness(1.15); }
+
+.acx-logo--hover:hover .acx-right,
+.acx-brand:hover .acx-logo--hover .acx-right,
+.lp-logo:hover .acx-logo--hover .acx-right { transform: translateX(1.3px); }
+
+.acx-logo--hover:hover .acx-cres,
+.acx-brand:hover .acx-logo--hover .acx-cres,
+.lp-logo:hover .acx-logo--hover .acx-cres {
+  transform: scale(1.06);
+  filter: brightness(1.16);
+}
+.acx-logo--hover:hover .acx-sheen,
+.acx-brand:hover .acx-logo--hover .acx-sheen,
+.lp-logo:hover .acx-logo--hover .acx-sheen {
+  animation: acx-sheen-sweep 0.72s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+}
+
+/* Reveal entrance state */
+.acx-logo--reveal .acx-tile-group { transform-origin: center; animation: acx-tile-pop 0.58s cubic-bezier(0.16, 1, 0.3, 1) both; }
+.acx-logo--reveal .acx-bowl       { animation: acx-bowl-in 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.12s both; }
+.acx-logo--reveal .acx-right      { animation: acx-right-in 0.66s cubic-bezier(0.16, 1, 0.3, 1) 0.15s both; }
+.acx-logo--reveal .acx-cres       { animation: acx-cres-in 0.54s cubic-bezier(0.22, 1, 0.36, 1) 0.28s both; }
+.acx-logo--reveal .acx-sheen      { animation: acx-sheen-sweep 0.78s cubic-bezier(0.4, 0, 0.2, 1) 0.58s both; }
+
+/* AI Thinking / Streaming loop state */
+.acx-logo--thinking .acx-bowl  { animation: acx-think-l 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.acx-logo--thinking .acx-right { animation: acx-think-r 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.acx-logo--thinking .acx-cres  { animation: acx-think-c 1.7s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite; }
+.acx-logo--thinking .acx-sheen { animation: acx-sheen-loop 2.4s cubic-bezier(0.4, 0, 0.2, 1) infinite; }
+
+@keyframes acx-tile-pop    { from { opacity: 0; transform: scale(0.8); } to { opacity: 1; transform: scale(1); } }
+@keyframes acx-bowl-in     { from { opacity: 0; transform: translateX(-10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes acx-right-in    { from { opacity: 0; transform: translateX(10px); } to { opacity: 1; transform: translateX(0); } }
+@keyframes acx-cres-in     { from { opacity: 0; transform: scaleX(0.12); } to { opacity: 1; transform: scaleX(1); } }
+@keyframes acx-think-l     { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(-1.45px); } }
+@keyframes acx-think-r     { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(1.45px); } }
+@keyframes acx-think-c     { 0%, 100% { transform: scale(1); filter: brightness(1); } 50% { transform: scale(1.07); filter: brightness(1.22); } }
+@keyframes acx-sheen-sweep { 0% { transform: translateX(-18px) skewX(-24deg); opacity: 0; } 25% { opacity: 0.42; } 100% { transform: translateX(106px) skewX(-24deg); opacity: 0; } }
+@keyframes acx-sheen-loop  { 0% { transform: translateX(-18px) skewX(-24deg); opacity: 0; } 14% { opacity: 0.38; } 48% { transform: translateX(106px) skewX(-24deg); opacity: 0; } 100% { transform: translateX(106px) skewX(-24deg); opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  .acx-logo *, .acx-logo:hover * { animation: none !important; transition: none !important; transform: none !important; }
+  .acx-logo .acx-sheen { opacity: 0 !important; }
+}

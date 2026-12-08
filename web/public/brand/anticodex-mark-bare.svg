@@ -1,0 +1,48 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="6 15 52 34" role="img" aria-label="ANTICODEX symbol">
+  <defs>
+    <linearGradient id="acxb-tile" x1="0.08" y1="0" x2="0.92" y2="1">
+      <stop offset="0%" stop-color="#17123a"/>
+      <stop offset="52%" stop-color="#0e092b"/>
+      <stop offset="100%" stop-color="#0b0722"/>
+    </linearGradient>
+    <linearGradient id="acxb-rim" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#7c98ff"/>
+      <stop offset="50%" stop-color="#a1a0fb"/>
+      <stop offset="100%" stop-color="#bcaffd"/>
+    </linearGradient>
+    <linearGradient id="acxb-cyan" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#22d3ee"/>
+      <stop offset="50%" stop-color="#2fdbf3"/>
+      <stop offset="100%" stop-color="#22d3ee"/>
+    </linearGradient>
+    <linearGradient id="acxb-frost" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#d6faff"/>
+      <stop offset="48%" stop-color="#effeff"/>
+      <stop offset="100%" stop-color="#f6fbff"/>
+    </linearGradient>
+    <linearGradient id="acxb-overlap" x1="0.2" y1="0" x2="0.8" y2="1">
+      <stop offset="0%" stop-color="#80a8ff"/>
+      <stop offset="52%" stop-color="#99a3fc"/>
+      <stop offset="100%" stop-color="#b4adfc"/>
+    </linearGradient>
+    <linearGradient id="acxb-cres" x1="0" y1="0" x2="0.9" y2="1">
+      <stop offset="0%" stop-color="#8599fc"/>
+      <stop offset="100%" stop-color="#a2a0fb"/>
+    </linearGradient>
+    <linearGradient id="acxb-right" x1="0" y1="0" x2="0.85" y2="1">
+      <stop offset="0%" stop-color="#758bfc"/>
+      <stop offset="50%" stop-color="#8c97fb"/>
+      <stop offset="100%" stop-color="#a99ffb"/>
+    </linearGradient>
+    <clipPath id="acxb-bowl-clip">
+      <path d="M34.90 18.00 L22.80 18.00 A14.00 14.00 0 1 0 22.80 46.00 L34.90 46.00 L34.90 44.17 A13.70 13.70 0 0 1 28.19 36.30 A6.90 6.90 0 1 1 28.19 27.70 A13.70 13.70 0 0 1 34.90 19.83 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#acxb-bowl-clip)">
+    <path d="M34.90 18.00 L22.80 18.00 A14.00 14.00 0 1 0 22.80 46.00 L34.90 46.00 L34.90 44.17 A13.70 13.70 0 0 1 28.19 36.30 A6.90 6.90 0 1 1 28.19 27.70 A13.70 13.70 0 0 1 34.90 19.83 Z" fill="url(#acxb-cyan)"/>
+    <path d="M35.6 18.88 L25.0 18.88 A13.12 13.12 0 1 0 25.0 45.12 L35.6 45.12 Z" fill="url(#acxb-frost)"/>
+    <circle cx="41.20" cy="32.00" r="17.75" fill="url(#acxb-overlap)"/>
+  </g>
+  <path d="M34.90 21.90 A11.90 11.90 0 0 0 34.90 42.10 Z" fill="url(#acxb-cres)"/>
+  <path d="M36.70 18.00 L41.20 18.00 A14.00 14.00 0 0 1 54.66 28.15 L47.28 28.15 A7.20 7.20 0 0 0 36.70 26.38 Z M36.70 37.62 A7.20 7.20 0 0 0 47.28 35.85 L54.66 35.85 A14.00 14.00 0 0 1 41.20 46.00 L36.70 46.00 Z" fill="url(#acxb-right)"/>
+</svg>

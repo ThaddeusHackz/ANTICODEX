@@ -5,7 +5,7 @@ import { modelLabel, rememberLabel } from '../ModelPicker.jsx';
 import * as api from '../lib/api.js';
 import { renderMarkdown } from '../lib/markdown.js'
 import { RichContent, PinButton, DotsPanel } from '../UICore.jsx';;
-import { Modal } from '../ui.jsx';
+import { Logo, Modal } from '../ui.jsx';
 
 const SUGGESTIONS = [
   { icon: '⌘', title: 'Write code with Codex', text: 'Build me a REST API scaffold with auth and tests', to: '/codex' },
@@ -491,7 +491,11 @@ export default function ChatPage() {
                 )}
               </div>
             ))}
-            {busy && <div className="typing"><i /><i /><i /></div>}
+            {busy && (
+              <div className="typing" role="status" aria-label="ANTICODEX is thinking">
+                <Logo size={20} animate="thinking" />
+              </div>
+            )}
           </>
         )}
 

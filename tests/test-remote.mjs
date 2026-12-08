@@ -133,7 +133,10 @@ console.log('\n— status and safe refusal paths —');
   const status = remoteStatus('alice');
   ok('status names the Daytona gateway as a hint', status.defaults.host === 'ssh.app.daytona.io');
   ok('status reports whether OpenSSH exists as a boolean', typeof status.available === 'boolean');
-  ok('status explains the auth model', /BatchMode=yes/.test(status.note));
+  // Branch-aware: with OpenSSH the note explains BatchMode; without it, the
+  // note must honestly say remote execution is unavailable (CI ships ssh,
+  // minimal sandboxes do not — both are correct behavior).
+  ok('status explains the auth model', status.available ? /BatchMode=yes/.test(status.note) : /OpenSSH is not installed/.test(status.note));
   ok('status lists the saved profiles', Array.isArray(status.profiles) && status.profiles.length === 0);
 
   const langs = REMOTE_LANGUAGES.map((l) => l.id).sort().join(',');

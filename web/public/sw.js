@@ -3,7 +3,9 @@
 // background. The /api/* bridge is live server traffic (provider calls, keys,
 // sessions) and must NEVER be proxied, cached or replayed by this worker.
 
-const CACHE = 'anticodex-shell-v1';
+// Bumped from v1: the v4 brand assets are now part of the shell, and the old
+// cached favicons/mark (v3.2) must not survive the update.
+const CACHE = 'anticodex-shell-v2';
 
 // Everything needed to paint the app without a network.
 const SHELL = [
@@ -15,6 +17,8 @@ const SHELL = [
   '/icon-512.png',
   '/icon-maskable-512.png',
   '/apple-touch-icon.png',
+  '/brand/anticodex-mark.svg',
+  '/brand/anticodex-mark-animated.svg',
 ];
 
 self.addEventListener('install', (event) => {
