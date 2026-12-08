@@ -35,12 +35,21 @@ console.log('\n- the skill atlas -');
   ok('…including the bundled REA packs', stats.tiers.bundled >= 5, JSON.stringify(stats.tiers));
 
   const index = JSON.parse(read('web/public/skills-atlas/index.json'));
-  ok('the shipped index is metadata only (no bodies)', index.skills.every((s) => s.body === undefined));
-  ok('…and every skill names its shard', index.skills.every((s) => typeof s.shard === 'string'));
-  const shard = index.skills[0].shard;
-  ok('…the shards it names exist', fs.existsSync(path.join(ROOT, 'web/public/skills-atlas/bodies', `${shard}.json`)));
-  ok('every skill carries its source and commit', index.skills.every((s) => s.source && s.source.label && (s.source.commit || s.source.id === 'anticodex')));
-  ok('descriptions respect the 1024-char Qoder limit', index.skills.every((s) => (s.description || '').length <= 1024));
+  ok('the shipped index is a manifest with skill parts (single files under 25 MB)', Array.isArray(index.skill_shards) && index.skill_shards.length > 0, `parts=${(index.skill_shards || []).length}`);
+  ok('…every part file exists and stays under the limit', (index.skill_shards || []).every((n) => {
+    const f = path.join(ROOT, 'web/public/skills-atlas/index-parts', String(n));
+    return fs.existsSync(f) && fs.statSync(f).size < 25 * 1024 * 1024;
+  }));
+  const rows = (index.skill_shards || []).flatMap((n) => JSON.parse(read(`web/public/skills-atlas/index-parts/${n}`)).skills || []);
+  ok('…the parts carry the full corpus', rows.length === index.count, `rows=${rows.length}`);
+  ok('…rows are metadata only (no bodies)', rows.every((s) => s.body === undefined));
+  ok('…and every row names its body shard', rows.every((s) => typeof s.shard === 'string'));
+  const shard = rows[0] && rows[0].shard;
+  ok('…the body shards it names exist', shard && fs.existsSync(path.join(ROOT, 'web/public/skills-atlas/bodies', `${shard}.json`)));
+  ok('every skill carries its source and commit', rows.every((s) => s.source && s.source.label && (s.source.commit || s.source.id === 'anticodex')));
+  ok('descriptions respect the 1024-char Qoder limit', rows.every((s) => (s.description || '').length <= 1024));
+  const reloaded = kit.loadAtlas({ force: true });
+  ok('…the loader reassembles the whole corpus from the parts', reloaded.count === index.count && reloaded.skills.length === index.count, `loaded=${reloaded.count}`);
 }
 
 // --- listing / filtering ----------------------------------------------------
