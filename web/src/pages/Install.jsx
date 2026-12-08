@@ -4,11 +4,11 @@ import { CopyField, Facts, StatusPill } from '../ui.jsx';
 import { onInstallState, promptInstall, dismissInstall, clearDismiss } from '../lib/pwa.js';
 import { downloadsForRelease } from '../../../lib/release-assets.js';
 
-// Install — every real download, driven live from the GitHub Releases feed
+// Install - every real download, driven live from the GitHub Releases feed
 // through the one bridge (`update_check`). Nothing here is hardcoded to a
 // version: the feed names the assets, lib/release-assets.js decides which
 // product/platform/arch each one is, and a combination that is not in the
-// release is shown as absent — never as a dead link or another product's zip.
+// release is shown as absent - never as a dead link or another product's zip.
 
 const OS_LABEL = { win32: 'Windows', darwin: 'macOS', linux: 'Linux' };
 const ARCH_LABEL = { x64: 'x64', arm64: 'ARM64' };
@@ -16,7 +16,7 @@ const TARGETS = [
   ['win32', 'x64'], ['darwin', 'arm64'], ['darwin', 'x64'], ['linux', 'x64'], ['linux', 'arm64']
 ];
 const PRODUCTS = [
-  { id: 'desktop', name: 'ANTICODEX Desktop', blurb: 'The full workspace as a native app — local sandbox, OS keychain, auto-update.' },
+  { id: 'desktop', name: 'ANTICODEX Desktop', blurb: 'The full workspace as a native app - local sandbox, OS keychain, auto-update.' },
   { id: 'ide', name: 'ANTICODEX IDE', blurb: 'The code workspace as its own app. No account needed to open it.' },
   { id: 'grokbot', name: 'GROK BOT', blurb: 'The standalone messenger over the same bridge. Bring your own keys.' }
 ];
@@ -52,8 +52,8 @@ function ProductDownloads({ product, matrix, recommendedOS }) {
               <tr key={`${platform}-${arch}`} className={platform === recommendedOS ? 'row-recommended' : undefined}>
                 <td>{OS_LABEL[platform]} · {platform === 'darwin' ? (arch === 'arm64' ? 'Apple silicon' : 'Intel') : ARCH_LABEL[arch]}</td>
                 <td className="mono tiny">{asset ? asset.name : <span className="tiny">not in this release</span>}</td>
-                <td className="num">{asset ? mb(asset.size) : '—'}</td>
-                <td>{asset ? <a className="btn small" href={asset.url}>Download</a> : <span className="tiny">—</span>}</td>
+                <td className="num">{asset ? mb(asset.size) : '-'}</td>
+                <td>{asset ? <a className="btn small" href={asset.url}>Download</a> : <span className="tiny">-</span>}</td>
               </tr>
             ))}
           </tbody>
@@ -86,7 +86,7 @@ export default function InstallPage() {
 
   // The one download this machine most likely wants: Desktop for the detected
   // OS. macOS cannot be split into arm64/x64 from the UA alone, so both rows are
-  // offered and labelled — never guessed.
+  // offered and labelled - never guessed.
   const recommended = detect.os
     ? (detect.os === 'darwin'
       ? (matrix.desktop.darwin.arm64 || matrix.desktop.darwin.x64)
@@ -96,7 +96,7 @@ export default function InstallPage() {
   async function doInstall() {
     const r = await promptInstall();
     setPromptMsg(r.outcome === 'accepted'
-      ? 'Installing — the app will open in its own window.'
+      ? 'Installing - the app will open in its own window.'
       : r.outcome === 'dismissed'
         ? 'Dismissed. Nothing was installed; you can offer it again from this page.'
         : (r.reason || 'This browser did not offer an install prompt.'));
@@ -108,7 +108,7 @@ export default function InstallPage() {
         <div>
           <h1>Install</h1>
           <p className="sub">
-            Five products, one release feed. Every link below is read live from the latest GitHub release —
+            Five products, one release feed. Every link below is read live from the latest GitHub release -
             the desktop apps, the IDE, GROK BOT, the CLI and the SDK. The website itself installs as a PWA on any phone.
           </p>
         </div>
@@ -116,7 +116,7 @@ export default function InstallPage() {
 
       <Facts items={[
         { k: 'This device', v: detect.mac ? 'Mac' : detect.ios ? 'iPhone / iPad' : detect.os ? OS_LABEL[detect.os] : detect.touch ? 'Touch device' : 'Desktop', d: standalone ? 'running installed' : 'in a browser' },
-        { k: 'Latest release', v: release?.ok ? `v${release.version}` : '—', d: release?.ok && release.published_at ? new Date(release.published_at).toLocaleDateString() : (releaseErr || 'reading the feed…') },
+        { k: 'Latest release', v: release?.ok ? `v${release.version}` : '-', d: release?.ok && release.published_at ? new Date(release.published_at).toLocaleDateString() : (releaseErr || 'reading the feed…') },
         { k: 'PWA manifest', v: pwa.manifest ? 'linked' : 'missing', d: 'Add to Home Screen' },
         { k: 'Service worker', v: pwa.serviceWorker ? 'supported' : 'unavailable', d: 'offline shell' }
       ]} />
@@ -138,11 +138,11 @@ export default function InstallPage() {
               <a className="btn ghost" href="https://github.com/ThaddeusHackz/ANTICODEX/releases" target="_blank" rel="noreferrer">All releases</a>
             </div>
             {!recommended && detect.os && (
-              <div className="tiny" style={{ marginTop: 8 }}>This release has no Desktop build for {OS_LABEL[detect.os]} — the full matrix below shows what shipped.</div>
+              <div className="tiny" style={{ marginTop: 8 }}>This release has no Desktop build for {OS_LABEL[detect.os]} - the full matrix below shows what shipped.</div>
             )}
             {!detect.os && (
               <div className="tiny" style={{ marginTop: 8 }}>
-                {detect.ios ? 'On iPhone/iPad the website installs as a home-screen app — see below.' : 'Pick your platform from the tables below.'}
+                {detect.ios ? 'On iPhone/iPad the website installs as a home-screen app - see below.' : 'Pick your platform from the tables below.'}
               </div>
             )}
           </>
@@ -150,7 +150,7 @@ export default function InstallPage() {
           <div className="tiny">
             The release feed could not be read ({releaseErr || 'not checked yet'}). Downloads live on{' '}
             <a href="https://github.com/ThaddeusHackz/ANTICODEX/releases/latest" target="_blank" rel="noreferrer">GitHub Releases</a>{' '}
-            — this page never invents a link it cannot verify.
+            - this page never invents a link it cannot verify.
           </div>
         )}
       </div>
@@ -181,7 +181,7 @@ export default function InstallPage() {
               </div>
             ) : <div className="tiny">No CLI tarball in this release.</div>}
             <CopyField label="Install from the tarball" value={matrix.cli ? `npm install -g ./${matrix.cli.name}` : 'npm install -g ./anticodex-<version>.tgz'} />
-            <div className="tiny">The CLI runs the same bridge locally — chat, agents and MCP from your terminal.</div>
+            <div className="tiny">The CLI runs the same bridge locally - chat, agents and MCP from your terminal.</div>
           </div>
           <div className="card">
             <div className="card-head">
@@ -195,12 +195,12 @@ export default function InstallPage() {
               </div>
             ) : <div className="tiny">No SDK tarball in this release.</div>}
             <CopyField label="Add to a Node project" value={matrix.sdk ? `npm install ./${matrix.sdk.name}` : 'npm install ./anticodex-sdk-<version>.tgz'} />
-            <div className="tiny">Typed client for the bridge actions — the same contract the apps use.</div>
+            <div className="tiny">Typed client for the bridge actions - the same contract the apps use.</div>
           </div>
         </div>
       </div>
 
-      {/* Phones install the website itself — no App Store, no certificate. */}
+      {/* Phones install the website itself - no App Store, no certificate. */}
       <div className="section">
         <h2>iPhone, iPad &amp; Android</h2>
         <div className="card">
@@ -215,12 +215,12 @@ export default function InstallPage() {
           </p>
           <div className="tiny">
             A native <code className="code-inline">.ipa</code> shell is also possible with a Mac + Xcode
-            (<code className="code-inline">node scripts/build-ios.mjs --team YOURTEAMID</code>) — signing is done by Xcode with your team, never invented here.
+            (<code className="code-inline">node scripts/build-ios.mjs --team YOURTEAMID</code>) - signing is done by Xcode with your team, never invented here.
           </div>
         </div>
       </div>
 
-      {/* PWA — what THIS browser can do, honestly. */}
+      {/* PWA - what THIS browser can do, honestly. */}
       {installState && (
         <div className="section">
           <h2>Install on this browser</h2>
@@ -232,7 +232,7 @@ export default function InstallPage() {
                 <span className="pill">{installState.can}</span>
               </div>
             </div>
-            {installState.can === 'installed' && <div className="tiny">Already installed — you are reading this in the installed app, not a tab.</div>}
+            {installState.can === 'installed' && <div className="tiny">Already installed - you are reading this in the installed app, not a tab.</div>}
             {installState.can === 'prompt' && (
               <div className="row" style={{ gap: 8, alignItems: 'center' }}>
                 <button className="btn small primary" onClick={doInstall}>Install ANTICODEX</button>
@@ -240,13 +240,13 @@ export default function InstallPage() {
               </div>
             )}
             {installState.can === 'awaiting-prompt' && (
-              <div className="tiny">This browser supports installation but has not offered its prompt yet — use the install icon in the address bar, or visit once more.</div>
+              <div className="tiny">This browser supports installation but has not offered its prompt yet - use the install icon in the address bar, or visit once more.</div>
             )}
             {installState.can === 'ios-steps' && (
               <ol style={{ paddingLeft: 20, fontSize: 13.5, lineHeight: 1.8, margin: '4px 0 6px' }}>
                 <li>Tap the <b>Share</b> button in Safari's toolbar.</li>
                 <li>Tap <b>Add to Home Screen</b>.</li>
-                <li>Tap <b>Add</b> — the app opens full-screen from the home screen.</li>
+                <li>Tap <b>Add</b> - the app opens full-screen from the home screen.</li>
               </ol>
             )}
             {installState.can === 'ios-other-browser' && (
@@ -269,7 +269,7 @@ export default function InstallPage() {
         </div>
       )}
 
-      {/* What installation buys — unchanged truth, compact. */}
+      {/* What installation buys - unchanged truth, compact. */}
       <div className="section">
         <h2>What the install adds</h2>
         <table className="tbl">
@@ -278,7 +278,7 @@ export default function InstallPage() {
             {[
               ['Chat, skills, library, connectors', 'yes', 'yes', 'yes'],
               ['Offline shell (app paints without network)', 'yes (service worker)', 'yes', 'yes'],
-              ['Local sandbox execution', 'only via a local server', 'no — runs on your server', 'yes'],
+              ['Local sandbox execution', 'only via a local server', 'no - runs on your server', 'yes'],
               ['Provider keys in the OS keychain', 'no', 'no', 'yes (safeStorage)'],
               ['Auto-update from the release feed', 'instant (it is the site)', 'instant', 'yes (product-matched zip)']
             ].map(([cap, b, i, d]) => (
@@ -287,7 +287,7 @@ export default function InstallPage() {
           </tbody>
         </table>
         <div className="tiny" style={{ marginTop: 8 }}>
-          The browser cannot open an SSH socket or read your filesystem — that is the platform, not a missing feature.
+          The browser cannot open an SSH socket or read your filesystem - that is the platform, not a missing feature.
           Unsigned builds: macOS asks once (right-click → Open); Windows SmartScreen offers "Run anyway".
         </div>
       </div>

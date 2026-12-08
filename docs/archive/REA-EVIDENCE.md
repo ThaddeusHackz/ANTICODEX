@@ -1,28 +1,28 @@
-# REA evidence report — ChatGPT / Claude desktop, and what was built from it
+# REA evidence report - ChatGPT / Claude desktop, and what was built from it
 
 Date: 2026-10-24 · Branch: `arena/760b6c38-anticodex`
 Method: REA 6.7.0 over MCP (stdio) + direct reads of the artifacts in Google Drive → `ANTICODEX/`.
 
 Conventions used below (from the `leanrea`/`reverse-engineer-anything` skill pack):
 
-* **seen** — read out of a named file on this machine, or printed by a command whose output is quoted.
-* **inferred** — a conclusion that follows from the evidence but was not itself observed.
-* **unknown** — not found. Not the same as "absent".
+* **seen** - read out of a named file on this machine, or printed by a command whose output is quoted.
+* **inferred** - a conclusion that follows from the evidence but was not itself observed.
+* **unknown** - not found. Not the same as "absent".
 
 ---
 
-## 1. REA installation and registration — verification
+## 1. REA installation and registration - verification
 
 | Check | Command | Result |
 |---|---|---|
-| Node version | `node --version` | `v22.22.3` — **seen**; satisfies `^22.19.0` declared by `rea-agents@6.7.0` |
-| Package resolves | `npx -y rea-agents@latest --version` | `6.7.0` — **seen** |
-| Server health | `npx -y rea-agents@latest mcp doctor --json` | `healthy: true`, `adapter: production-stdio`, server `rea@6.7.0`, protocol `2025-11-25`, tools `207/207`, prompts `6/6`, catalog digest matches the package — **seen** |
-| Agent config | `npx -y rea-agents@latest setup --client claude_code --yes` | wrote `~/.claude.json` → `mcpServers.rea = { command: "npx", args: ["-y","rea-agents@6.7.0","mcp"] }` — **seen** (read back) |
-| Skill install | same | `/home/user/.claude/skills/reverse-engineer-anything/{SKILL.md,references}` — **seen** |
-| Project registration | `npx -y rea-agents@latest mcp add --agent claude-code --no-global` | created repo `.mcp.json` with the same `rea` entry — **seen** |
-| Product connector | `POST /api/bridge {action:"mcp",op:"connect_begin",url:"stdio:rea"}` | `{ok:true, connected:true, id:"rea", tools:207, server_version:"6.7.0"}` — **seen** |
-| Real tool call | `mcp op:"call" tool:"analyze_javascript_application"` on `web/dist` | Evidence bundle `ev_26be2e00…`, 38 580 bytes, `JavaScriptApplicationGraph` — **seen** (39.5 s) |
+| Node version | `node --version` | `v22.22.3` - **seen**; satisfies `^22.19.0` declared by `rea-agents@6.7.0` |
+| Package resolves | `npx -y rea-agents@latest --version` | `6.7.0` - **seen** |
+| Server health | `npx -y rea-agents@latest mcp doctor --json` | `healthy: true`, `adapter: production-stdio`, server `rea@6.7.0`, protocol `2025-11-25`, tools `207/207`, prompts `6/6`, catalog digest matches the package - **seen** |
+| Agent config | `npx -y rea-agents@latest setup --client claude_code --yes` | wrote `~/.claude.json` → `mcpServers.rea = { command: "npx", args: ["-y","rea-agents@6.7.0","mcp"] }` - **seen** (read back) |
+| Skill install | same | `/home/user/.claude/skills/reverse-engineer-anything/{SKILL.md,references}` - **seen** |
+| Project registration | `npx -y rea-agents@latest mcp add --agent claude-code --no-global` | created repo `.mcp.json` with the same `rea` entry - **seen** |
+| Product connector | `POST /api/bridge {action:"mcp",op:"connect_begin",url:"stdio:rea"}` | `{ok:true, connected:true, id:"rea", tools:207, server_version:"6.7.0"}` - **seen** |
+| Real tool call | `mcp op:"call" tool:"analyze_javascript_application"` on `web/dist` | Evidence bundle `ev_26be2e00…`, 38 580 bytes, `JavaScriptApplicationGraph` - **seen** (39.5 s) |
 
 ### Setup plan that was approved before applying
 
@@ -31,9 +31,9 @@ configure_client:claude_code  target=/home/user/.claude.json            operatio
 install_skill:claude_code     target=/home/user/.claude/skills/reverse-engineer-anything  operation=install
 ```
 
-No system package, Node upgrade, Hopper/Ghidra/IDA install was performed — **seen** in the dry-run plan, and no such install was run.
+No system package, Node upgrade, Hopper/Ghidra/IDA install was performed - **seen** in the dry-run plan, and no such install was run.
 
-Engines present after install: none of Ghidra / IDA / JADX / Kuna / Frida / TShark / sigrok / WABT —
+Engines present after install: none of Ghidra / IDA / JADX / Kuna / Frida / TShark / sigrok / WABT -
 `doctor` reports each as `missing_analysis_engine`. So REA ran in its engine-free mode: JavaScript /
 Electron / ASAR / artifact inventory / SQLite / plist / Go / Rust / PE-resource inspection. Native
 **disassembly** of `chrome.dll`, `codex.exe` and `claude.exe` was therefore **not** performed.
@@ -44,20 +44,20 @@ Electron / ASAR / artifact inventory / SQLite / plist / Go / Rust / PE-resource 
 
 `ANTICODEX/` (Drive id `1ILynWHvqLaCACzMSo9nt23_KDKBi1-p7`) contains two unpacked Windows **MSIX** trees:
 
-* `CHATGPT files to reverse engineer ` (trailing space) — 11 top-level entries
-* `CLAUDE files to reverse engineer ` (trailing space) — 13 top-level entries
+* `CHATGPT files to reverse engineer ` (trailing space) - 11 top-level entries
+* `CLAUDE files to reverse engineer ` (trailing space) - 13 top-level entries
 
 ### Hard limits encountered (and how they were handled)
 
 1. **`chatgpt.com` and `claude.ai` are not reachable from this sandbox.** `curl -m 8 https://chatgpt.com`
    → `000` (no route); same for `claude.ai` and `www.google.com`. Egress here is allowlisted to
    npm/PyPI/GitHub. REPL browser tools (`capture_browser_scenario`, `analyze_web_bundle`) need a
-   reachable origin, so **no live session against either domain was performed** — **seen**.
+   reachable origin, so **no live session against either domain was performed** - **seen**.
 2. **`app/resources/app.asar` is 582 072 504 bytes and `claude.exe` is 245 756 240 bytes.** The Drive
-   connector's inline download caps at 100 MB, so neither could be pulled into the sandbox — **seen**
+   connector's inline download caps at 100 MB, so neither could be pulled into the sandbox - **seen**
    (Drive metadata). Analysis therefore used the shipped *unpacked* resources, manifests, config and
    state files, which is where the application logic that matters for this task lives.
-3. **No native decompiler**, per §1 — so `chrome.dll` (329 664 816 B) and `codex.exe` (341 312 816 B)
+3. **No native decompiler**, per §1 - so `chrome.dll` (329 664 816 B) and `codex.exe` (341 312 816 B)
    were inventoried but not decompiled.
 
 ### What was read
@@ -76,24 +76,24 @@ Electron / ASAR / artifact inventory / SQLite / plist / Go / Rust / PE-resource 
 | `.claude/policy-limits.json.stamp.json`, `remote-settings.json` | 223 / 2 | inventoried |
 | `app/resources/owl-electron-app.json` | 216 | full |
 | `app/resources/artifact-template-picker/server.mjs` | 30 990 | inventoried |
-| directory trees: `app/resources/{skills,plugins,plugin-signatures,tectonic,default_app,native,cua_node,accessibility,app.asar.unpacked}`, `.codex/{skills,plugins,sessions,memories,computer-use,browser}`, `.claude/{skills,plugins,plans,projects,session-env,sessions,telemetry,ide,file-history,shell-snapshots}` | — | enumerated |
+| directory trees: `app/resources/{skills,plugins,plugin-signatures,tectonic,default_app,native,cua_node,accessibility,app.asar.unpacked}`, `.codex/{skills,plugins,sessions,memories,computer-use,browser}`, `.claude/{skills,plugins,plans,projects,session-env,sessions,telemetry,ide,file-history,shell-snapshots}` | - | enumerated |
 
 **Not read, deliberately:** `auth.json`, `.env`, `cap_sid`, `.sandbox-secrets/`, `installation_id`.
 Nothing credential-shaped was copied into the repository. See §6 for one that was found anyway.
 
 ---
 
-## 3. ChatGPT / Codex desktop — findings
+## 3. ChatGPT / Codex desktop - findings
 
-**Identity** — `OpenAI.Codex`, version `26.1013.4894.0`, `DisplayName` **ChatGPT**, publisher
-`CN=50BDFD77-…` — **seen** (AppxManifest).
+**Identity** - `OpenAI.Codex`, version `26.1013.4894.0`, `DisplayName` **ChatGPT**, publisher
+`CN=50BDFD77-…` - **seen** (AppxManifest).
 
-**Capabilities** — `runFullTrust`, `unvirtualizedResources`, `packagedServices`, `localSystemServices`,
-`internetClient`, **`graphicsCaptureProgrammatic`**, **`graphicsCaptureWithoutBorder`** — **seen**.
+**Capabilities** - `runFullTrust`, `unvirtualizedResources`, `packagedServices`, `localSystemServices`,
+`internetClient`, **`graphicsCaptureProgrammatic`**, **`graphicsCaptureWithoutBorder`** - **seen**.
 The two graphics-capture restricted capabilities exist for computer use; they are the manifest-level
-proof that screen capture is a first-class feature rather than a side door — **inferred**.
+proof that screen capture is a first-class feature rather than a side door - **inferred**.
 
-**Process and service surface** — **seen**:
+**Process and service surface** - **seen**:
 * inbound firewall rules on TCP **1455** and **1457** for `app/ChatGPT.exe`, plus **3128–3159** and
   **8081–8112** for `app/resources/codex.exe` (a comment ties the proxy ranges to an upstream PR);
 * Windows service `CodexSandboxService.OpenAI.Codex`, `StartupType=auto`, `StartAccount=localSystem`,
@@ -105,15 +105,15 @@ proof that screen capture is a first-class feature rather than a side door — *
 * a second MSIX application `CodexCoreCommandRunner` (alias `codex-core-command-runner.exe`);
 * app-execution alias `codex-chrome-native-host.exe` → `app/resources/plugins/openai-bundled/plugins/chrome/extension-host/windows/x64/extension-host.exe`;
 * file associations claiming `.csv .docx .pptx .tsv .xls .xlsm .xlsx` **and `.skill`** with
-  `AllowSilentDefaultTakeOver="true"` — a `.skill` file type is a packaging decision: skills are a
-  distributable unit, not just a folder convention — **inferred**.
+  `AllowSilentDefaultTakeOver="true"` - a `.skill` file type is a packaging decision: skills are a
+  distributable unit, not just a folder convention - **inferred**.
 
-**Runtime layout** — `owl-electron-app.json` — **seen**: `runtimeName: "owl"`, `packagedFrom`
+**Runtime layout** - `owl-electron-app.json` - **seen**: `runtimeName: "owl"`, `packagedFrom`
 `…/codex/codex-apps/electron/out/Codex-win32-x64`, `runtimeArchiveSha` pinned. Chromium **155.0.8059.80**
 (`app/155.0.8059.80.manifest`). So the shell is Electron with a separately versioned, hash-pinned
-tool runtime ("owl"), not a plain Electron app — **inferred**.
+tool runtime ("owl"), not a plain Electron app - **inferred**.
 
-**`config.toml` — the feature model** — **seen**, all of it:
+**`config.toml` - the feature model** - **seen**, all of it:
 
 ```toml
 model = "gpt-6-luna"                     # + model_provider, model_reasoning_effort = "xhigh"
@@ -133,55 +133,55 @@ requires_openai_auth = false             #   requires_openai_auth, wire_api = "r
 
 Things this establishes:
 
-* A **turn-ended hook** (`notify`) that runs a program on end-of-turn — the desktop app's answer to a
-  "notify me when the agent finishes" feature — **seen**.
+* A **turn-ended hook** (`notify`) that runs a program on end-of-turn - the desktop app's answer to a
+  "notify me when the agent finishes" feature - **seen**.
 * **MCP servers are declared config**, with a per-server `startup_timeout_sec` (120 s for `node_repl`)
-  and an env allowlist (`NODE_REPL_UNTRUSTED_ENV_ALLOWLIST`) — **seen**. That is a stronger contract
+  and an env allowlist (`NODE_REPL_UNTRUSTED_ENV_ALLOWLIST`) - **seen**. That is a stronger contract
   than "paste a URL": a local server is a supervised child process.
-* **Plugins are enabled per marketplace** with a `name@marketplace` reference — **seen**.
-* **Sandbox mode is a named setting** (`elevated`), not an implicit behaviour — **seen**.
-* **`followUpQueueMode = "steer"`** — a message sent while a turn is running *steers* it instead of
-  queueing behind it — **seen** as a setting; its exact UX is **inferred**.
-* **Model migrations** are declared, so a renamed id still routes — **seen**.
+* **Plugins are enabled per marketplace** with a `name@marketplace` reference - **seen**.
+* **Sandbox mode is a named setting** (`elevated`), not an implicit behaviour - **seen**.
+* **`followUpQueueMode = "steer"`** - a message sent while a turn is running *steers* it instead of
+  queueing behind it - **seen** as a setting; its exact UX is **inferred**.
+* **Model migrations** are declared, so a renamed id still routes - **seen**.
 * `BROWSER_USE_AVAILABLE_BACKENDS = "chrome,iab,mcpapps"` and a browser-service path under
-  `NODE_REPL_TRUSTED_SERVICES` — **seen**; browser control is a trusted service, not a loose script.
+  `NODE_REPL_TRUSTED_SERVICES` - **seen**; browser control is a trusted service, not a loose script.
 
 ---
 
-## 4. Claude desktop — findings
+## 4. Claude desktop - findings
 
-**Identity** — `AnthropicPBC.Claude`, version `2.42304.0.0`, publisher `CN=0ED83B57-…`, description
-`Desktop application for Claude.ai` — **seen**.
+**Identity** - `AnthropicPBC.Claude`, version `2.42304.0.0`, publisher `CN=0ED83B57-…`, description
+`Desktop application for Claude.ai` - **seen**.
 
-**Capabilities** — `runFullTrust`, `localSystemServices`, `packagedServices`, `unvirtualizedResources`,
-`internetClient` — **seen**. Note what is *not* there: no `graphicsCapture*`, so this build does not
-take programmatic screen capture at the manifest level (it drives a VM service instead, below) —
+**Capabilities** - `runFullTrust`, `localSystemServices`, `packagedServices`, `unvirtualizedResources`,
+`internetClient` - **seen**. Note what is *not* there: no `graphicsCapture*`, so this build does not
+take programmatic screen capture at the manifest level (it drives a VM service instead, below) -
 **seen**, and **inferred** as a deliberate permission choice.
 
-**Native-messaging fleet** — `virtualization:ExcludedKeys` registers
+**Native-messaging fleet** - `virtualization:ExcludedKeys` registers
 `com.anthropic.claude_browser_extension` for **Chrome, Brave, Edge, Prisma Access Browser, Island,
 Chromium, Arc, Vivaldi, Opera** plus two Chrome extension ids (`fcoeoabgfenejglbffodgkkbkcdhcgfn`,
 `dngcpimnedloihjnnfngkgjoidhnaolf`) and the Office add-in trusted catalog `…\Office\16.0\WEF\TrustedCatalogs`
-— **seen**. Browser integration is an explicit allowlist of enterprise browsers, which is a
-distribution requirement more than a technical one — **inferred**.
+- **seen**. Browser integration is an explicit allowlist of enterprise browsers, which is a
+distribution requirement more than a technical one - **inferred**.
 
-**Filesystem virtualisation exclusions** — **seen**: `%LOCALAPPDATA%\Claude-3p`, `Claude-Data`,
+**Filesystem virtualisation exclusions** - **seen**: `%LOCALAPPDATA%\Claude-3p`, `Claude-Data`,
 `Claude\logs`. Comments in the manifest explain that `index.pre.ts` moves userData out of the package
 when it would land on a UNC-redirected `%APPDATA%`. So the shipped app has a documented MSIX
-virtualisation workaround — **seen**.
+virtualisation workaround - **seen**.
 
-**Services and IPC** — **seen**: service `CoworkVMServiceStore` → `app/resources/cowork-svc.exe`,
+**Services and IPC** - **seen**: service `CoworkVMServiceStore` → `app/resources/cowork-svc.exe`,
 `StartupType=auto`, `StartAccount=localSystem`, with a **custom ETW trigger** on
 `\pipe\cowork-vm-service-store`; startup task `ClaudeStartup` (`Enabled="false"`, `--startup`); URI
 scheme `claude://`; alias `claude-desktop-msstore.exe`. A VM service triggered by a pipe name means the
-"cowork" feature runs in a VM and is woken on demand — **inferred**.
+"cowork" feature runs in a VM and is woken on demand - **inferred**.
 
-**`.claude/settings.json`** — **seen**: `enableWorkflows: true`, `hasCompletedOnboarding: true`, and an
+**`.claude/settings.json`** - **seen**: `enableWorkflows: true`, `hasCompletedOnboarding: true`, and an
 `env` block pointing `ANTHROPIC_BASE_URL` at `http://localhost:20128` with five model aliases
 (`cc/claude-sonnet-5`, `cc/claude-opus-5`, `cc/claude-fable-5-1`, `cc/claude-haiku-4-5-20251001`).
 Shape only is reproduced here; the token in that block is handled in §6.
 
-**`.claude/policy-limits.json`** — **seen**, the whole model:
+**`.claude/policy-limits.json`** - **seen**, the whole model:
 
 ```json
 { "restrictions": { "allow_remote_control": {"allowed": false},
@@ -193,16 +193,16 @@ Shape only is reproduced here; the token in that block is handled in §6.
   "defaults": { "remote_control_at_startup": false } }
 ```
 
-Every capability is a **named restriction with an explicit `allowed`** — including a *negative*
+Every capability is a **named restriction with an explicit `allowed`** - including a *negative*
 isolation flag (`enforce_web_search_mcp_isolation: false`), which this product's policy model also
-covers. Codename flags (`cobalt_plinth`, `…juniper`, `…bramble`) are **unknown** — the feature behind
+covers. Codename flags (`cobalt_plinth`, `…juniper`, `…bramble`) are **unknown** - the feature behind
 them is not described by any file read here.
 
-**Directory surface** — **seen** (enumerated): `skills/`, `plugins/`, `plans/`, `projects/`,
+**Directory surface** - **seen** (enumerated): `skills/`, `plugins/`, `plans/`, `projects/`,
 `policy-limits.json.stamp.json`, `remote-settings.json`, `telemetry/`, `shell-snapshots/`, `sessions/`,
 `session-env/`, `file-history/`, `backups/`, `ide/`. A `policy-limits.json.stamp.json` next to the
 policy is a **freshness stamp**: the app can tell whether the policy it enforced is the one the
-server last published — **inferred**.
+server last published - **inferred**.
 
 ---
 
@@ -219,8 +219,8 @@ Evidence → product change, each one traceable:
 | `notify = [cmd, "turn-ended"]` | surfaced in the import plan (`notify_hook`) |
 | `followUpQueueMode = "steer"`, git flags | surfaced in the import plan as `behaviour` |
 | `[plugins."name@marketplace"] enabled` | listed in the plan with marketplace scope |
-| `.skill` file type; `app/resources/skills` `.curated/` | confirms the existing `skills/` pack layout is the distributable unit — no change needed |
-| graphics-capture capabilities, VM service, ETW pipe | **out of scope** — see §7 |
+| `.skill` file type; `app/resources/skills` `.curated/` | confirms the existing `skills/` pack layout is the distributable unit - no change needed |
+| graphics-capture capabilities, VM service, ETW pipe | **out of scope** - see §7 |
 
 Not implemented on purpose:
 
@@ -240,15 +240,15 @@ shared Drive folder alongside an app tree. **Rotate it**, and treat anything in 
 sensitive: `.codex/auth.json`, `.codex/.env`, `.codex/cap_sid` and `.codex/.sandbox-secrets/` are the
 same class of file and were deliberately not read.
 
-`ANTHROPIC_BASE_URL` in that file is `http://localhost:20128` — a local proxy, not Anthropic's API.
+`ANTHROPIC_BASE_URL` in that file is `http://localhost:20128` - a local proxy, not Anthropic's API.
 Inferred: the machine runs a local router in front of several providers, which is exactly the shape
 ANTICODEX's own custom-gateway support expects.
 
 ---
 
-## 9. `openai/codex` — source (Apache-2.0), cloned and read
+## 9. `openai/codex` - source (Apache-2.0), cloned and read
 
-Checked before cloning, via the GitHub API — **seen**:
+Checked before cloning, via the GitHub API - **seen**:
 
 ```
 openai/codex    license=Apache-2.0  size=696831KB  stars=130767
@@ -256,17 +256,17 @@ openai/chatgpt  HTTP 404
 ```
 
 So **Codex is Apache-2.0 and may be cloned and studied**; **there is no
-`openai/chatgpt` repository** — the chatgpt.com web app has no open-source release,
+`openai/chatgpt` repository** - the chatgpt.com web app has no open-source release,
 and a search for repositories named `chatgpt.com` returns unrelated community
 projects (`chatgpt-comparison-detection`, `command_line_chatgpt`, …), none of them
 OpenAI's. Anything claiming to be "the chatgpt.com source" is not.
 
 `git clone --depth 1 --filter=blob:none` → 137 MB working tree, `LICENSE` is the
-Apache License 2.0 — **seen**. `docs/*.md` are three-line stubs that redirect to
+Apache License 2.0 - **seen**. `docs/*.md` are three-line stubs that redirect to
 `developers.openai.com` (unreachable from this sandbox), so **the source is the
 evidence**; everything below is read from `.rs` files.
 
-### The two enums (`codex-rs/protocol/src/protocol.rs`) — **seen**
+### The two enums (`codex-rs/protocol/src/protocol.rs`) - **seen**
 
 ```rust
 pub enum AskForApproval {
@@ -289,19 +289,19 @@ pub enum SandboxPolicy {
 }
 ```
 
-`GranularApprovalConfig` (`protocol.rs:1124`) has five switches — **seen**:
+`GranularApprovalConfig` (`protocol.rs:1124`) has five switches - **seen**:
 `sandbox_approval`, `rules`, `skill_approval`, `request_permissions`,
 `mcp_elicitations`. Its documented semantics: *true* = let that class of prompt
 reach the user, *false* = reject automatically instead of asking.
 
 Also **seen**, in the same file: `WritableRoot` exists specifically so that
 `.codex`, `.git` and especially `.git/hooks` stay read-only *inside* a writable
-root — a writable workspace is not a blanket grant.
+root - a writable workspace is not a blanket grant.
 
-### AGENTS.md — **seen**
+### AGENTS.md - **seen**
 
 * Search order (`tui/src/status/helpers.rs` test snapshot):
-  `~/.codex/AGENTS.md, ../AGENTS.md, AGENTS.md, nested/AGENTS.md` — global
+  `~/.codex/AGENTS.md, ../AGENTS.md, AGENTS.md, nested/AGENTS.md` - global
   first, then one document per directory from the project root down to the cwd,
   then nested documents as the agent touches subdirectories.
 * Injection shape (`core/src/compact_tests.rs:430`): the merged text is sent as a
@@ -309,7 +309,7 @@ root — a writable workspace is not a blanket grant.
 * Budget: `project_doc_max_bytes`, default `32 * 1024`
   (`thread-manager-sample/src/main.rs:330`), plus `project_doc_fallback_filenames`.
 
-### Implemented from this — `lib/workspace.js` + `action:"workspace"`
+### Implemented from this - `lib/workspace.js` + `action:"workspace"`
 
 | Codex evidence | ANTICODEX |
 |---|---|
@@ -324,17 +324,17 @@ reused is the *contract* (enum names and their meanings), which is what makes a
 `config.toml` mean the same thing in both products.
 
 Still **unknown** after reading the source: the model-facing prompt around the
-tools, the exact execpolicy DSL, and `codex cloud` behaviour — none of which this
+tools, the exact execpolicy DSL, and `codex cloud` behaviour - none of which this
 change depends on.
 
 ## 7. Unknowns (explicitly not established)
 
 * What `cobalt_plinth`, `cobalt_plinth_juniper`, `cobalt_plinth_bramble` are.
 * Codex's execpolicy DSL and its cloud behaviour (§9 covers the parts used here).
-* The inside of `app.asar` (582 MB, not downloaded) — routing, state management, component structure.
+* The inside of `app.asar` (582 MB, not downloaded) - routing, state management, component structure.
 * The rendering layer of either app: not observed, only the manifests and config.
 * Whether REA's browser tools work against either live site from a network that can reach them.
-* Deep native behaviour of `chrome.dll` / `codex.exe` / `claude.exe` — no decompiler installed.
+* Deep native behaviour of `chrome.dll` / `codex.exe` / `claude.exe` - no decompiler installed.
 
 ---
 
@@ -393,14 +393,14 @@ ANTICODEX/                                   1ILynWHvqLaCACzMSo9nt23_KDKBi1-p7
     └── .claude/                             Claude home shipped with the package
 ```
 
-**seen** — Drive listings above; file sizes as returned by the Drive API.
+**seen** - Drive listings above; file sizes as returned by the Drive API.
 
 ### 11.1 What the ChatGPT package says about itself
 
 | Fact | Value | Where |
 |---|---|---|
 | Package identity | `OpenAI.Codex`, publisher `CN=50BDFD77-…`, version `26.1013.4894.0` | `AppxManifest.xml` |
-| Display name | `ChatGPT` — the ChatGPT app *is* the Codex shell | `AppxManifest.xml` |
+| Display name | `ChatGPT` - the ChatGPT app *is* the Codex shell | `AppxManifest.xml` |
 | Electron runtime | `owl` (`runtimeName`), built from `codex/codex-apps/electron/out/Codex-win32-x64` | `resources/owl-electron-app.json` |
 | App version / data dir | `26.1013.40934`, user-data directory named `Codex` | `resources/owl-app.ini` |
 | Local listeners | TCP 1455 and 1457 (app), 3128–3159 and 8081–8112 (codex.exe proxies) | manifest firewall rules |
@@ -415,7 +415,7 @@ the app, and curated skills ship inside the package next to the binary.
 
 ### 11.2 What the Claude package says about itself
 
-`app.asar` from the Claude package is **49 315 901 B** — under the connector's 100 MB inline
+`app.asar` from the Claude package is **49 315 901 B** - under the connector's 100 MB inline
 cap, so unlike the ChatGPT bundle it could be fetched whole and unpacked.
 
 ```
@@ -441,7 +441,7 @@ REA (`analyze_javascript_application`, `--artifact-format directory`) over that 
 | Volume | 40 601 712 B of text, 9 072 261 AST nodes visited, 6 805 findings, 78 modules |
 | Graph | 1 704 nodes / 33 092 relations, 43 647 semantic nodes, 7 557 fingerprints |
 | Electron surface | 15 browser windows, 41 explicit web preferences, 52 contextBridge APIs, 37 exposed members |
-| IPC | 1 535 operations — only **10 literal channels**, 1 524 dynamic; 1 301 renderer transmissions, 231 renderer listeners, 3 main handlers |
+| IPC | 1 535 operations - only **10 literal channels**, 1 524 dynamic; 1 301 renderer transmissions, 231 renderer listeners, 3 main handlers |
 | Utilities | 3 utility processes, 0 resolved entrypoints; 0 native addon bindings |
 | Limitations | 855, almost all "Resource constraint … exceeds the parent's remaining result budget" |
 | Unknowns | 31 959 |
@@ -452,14 +452,14 @@ IPC surface but not its channels; that is why the numbers are reported rather th
 
 ### 11.3 The packaged-skill contract (adopted)
 
-`resources/bundled-skills/manifest.json` — **seen**:
+`resources/bundled-skills/manifest.json` - **seen**:
 
 ```json
 { "agentSkillsRef": "1792020044",
   "skills": [ { "name": "docx", "description": "Use this skill whenever …", "tier": "always" }, … ] }
 ```
 
-Each `*.skill` is a ZIP — **seen** by walking the central directory:
+Each `*.skill` is a ZIP - **seen** by walking the central directory:
 
 | Archive | Bytes | Entries | Shape |
 |---|---|---|---|
@@ -487,7 +487,7 @@ license: Complete terms in LICENSE.txt
 
 | Change | File | What it does |
 |---|---|---|
-| `.skill` reader | `lib/skills.js` — `readZipEntries`, `readZipFile`, `readSkillArchive` | parses a ZIP (stored + deflate) in-process, no dependency; a broken archive is an error row |
+| `.skill` reader | `lib/skills.js` - `readZipEntries`, `readZipFile`, `readSkillArchive` | parses a ZIP (stored + deflate) in-process, no dependency; a broken archive is an error row |
 | manifest | `parseSkillsManifest`, `loadSkillArchives` | reads `{agentSkillsRef, skills[{name,description,tier}]}` beside the archives |
 | registry merge | `loadSkills({archives})` | directory roots first, packaged archives last, so an editable copy always wins |
 | archive-backed reads | `readSkillContents`, `skillInstructions` | `get`/`resolve` read the body straight out of the ZIP |
@@ -502,15 +502,15 @@ license: Complete terms in LICENSE.txt
 | Target | Why | Status |
 |---|---|---|
 | `chatgpt.com`, `claude.ai` over the network | sandbox egress is allowlisted to npm/PyPI/GitHub; both return `000` | **unknown**, not analysed |
-| ChatGPT `app.asar` | above the connector's 100 MB inline download cap | **analysed by the relay** — 640 129 388 B, 21 789 files, 21 789 fact rows (§12.5) |
-| `codex.exe` (341 312 816 B), `claude.exe` (245 756 240 B) | above the connector's inline cap | **analysed by the relay** — PE headers, imports, capabilities and toolchain in `relay/out/assets.json` (§12.4) |
+| ChatGPT `app.asar` | above the connector's 100 MB inline download cap | **analysed by the relay** - 640 129 388 B, 21 789 files, 21 789 fact rows (§12.5) |
+| `codex.exe` (341 312 816 B), `claude.exe` (245 756 240 B) | above the connector's inline cap | **analysed by the relay** - PE headers, imports, capabilities and toolchain in `relay/out/assets.json` (§12.4) |
 | Claude `.vite/build` semantic detail for 400+ chunks | REA's result budget: 855 resource-constraint limitations | static facts only |
 | Claude's `$BROWSER` shim (`claude-browser-shim.js`, 6 770 B) | read, not yet implemented | backlog: a URL handed to the OS browser should open in an in-app pane |
 
 The honest summary: the *desktop packages* were reverse-engineered from Drive; the *websites*
 were not, and were never reachable from this environment.
 
-## 12. Pass 4 — artifact template picker and the sandbox boundary
+## 12. Pass 4 - artifact template picker and the sandbox boundary
 
 ### 12.1 The picker (Drive: `artifact-picker/server.mjs`, 30 990 B)
 
@@ -533,16 +533,16 @@ chosen skill path to the model.
 
 The part worth copying is not the grid, it is that **every path is re-resolved before
 use and a template that fails one check is silently dropped instead of failing the
-list** — one bad download cannot take out the picker.
+list** - one bad download cannot take out the picker.
 
 ### 12.2 What was built from this pass
 
 | Change | File | What it does |
 |---|---|---|
 | template validation | `lib/artifacts.js` | kinds/families, `readTrustedText` (realpath + size), `isCanonicalGoogleUrl`, `pngSize`, `parseSkillFrontmatter`, `parseInterface`, `loadTemplate`, `discoverTemplates`, `offer` (10 cards + preview budget), `resolveSelection` (ambiguity refused), `suggestDisplayName`/`validateDisplayName` |
-| bridge | `api/bridge.js` `artifacts` — `kinds` / `roots` / `list` / `choose` | local-only reads of the ChatGPT home; unknown kind is a **400 with a code**, not an empty grid |
+| bridge | `api/bridge.js` `artifacts` - `kinds` / `roots` / `list` / `choose` | local-only reads of the ChatGPT home; unknown kind is a **400 with a code**, not an empty grid |
 | chat | `web/src/pages/Chat.jsx`, `web/src/lib/api.js` | ▤ picker in the composer: kind tabs, preview cards, chosen template shown as a removable pill; the pick travels with the turn as `template` |
-| prompt | `api/bridge.js` `normalizeChatTemplate` | the template is flattened and capped before it reaches a system prompt — a title cannot smuggle a newline-delimited block or a path |
+| prompt | `api/bridge.js` `normalizeChatTemplate` | the template is flattened and capped before it reaches a system prompt - a title cannot smuggle a newline-delimited block or a path |
 | tests | `tests/test-artifacts.mjs` (79), `tests/test-desktop.mjs` (+7) | escaping reference/icon, fake PNG, 8193 px preview, plugin owner mismatch, non-canonical Google URL, ambiguous selection, preview budget, and the desktop bridge end-to-end |
 
 ### 12.3 The sandbox is a network + token boundary
@@ -551,15 +551,15 @@ Both shipped desktop apps enforce the sandbox at a layer lower than approvals:
 
 - `codex-command-runner.exe` (Rust) imports `CreateRestrictedToken`,
   `AdjustTokenPrivileges`, `SetTokenInformation(TokenDefaultDacl | TokenGroups)` and
-  speaks `--pipe-i/o` — the child runs as a **reduced token over named pipes**;
+  speaks `--pipe-i/o` - the child runs as a **reduced token over named pipes**;
   `codex-windows-sandbox-setup.exe` carries `sandbox-secrets` and its own log.
 - `cowork-svc.exe` (Go 1.25.14, 42 modules) is a **user-mode network stack**:
   gVisor `tcpip`, `gvisor-tap-vsock`, DHCP, `miekg/dns`, `inetaf/tcpproxy`, go-winio and
   `github.com/anthropics/win-httpproxy`.
 
-**Built:** `lib/egress.js` — an allowlisting HTTP/CONNECT proxy with exact,
+**Built:** `lib/egress.js` - an allowlisting HTTP/CONNECT proxy with exact,
 `*.suffix` and `*` rules, deny-wins evaluation, a bounded verdict log, live policy
-changes and the `HTTP(S)_PROXY`/`NO_PROXY` environment a child needs — plus an
+changes and the `HTTP(S)_PROXY`/`NO_PROXY` environment a child needs - plus an
 `egress` bridge action and a Codex-page network switch that actually starts it. It is
 documented as **a policy, not a kernel**: a process that ignores `HTTP_PROXY` is not
 contained, and the UI says so.
@@ -593,7 +593,7 @@ Facts from run 7 (`relay/out/assets.json` → `chatgpt-win`):
 | top-level | `.vite/`, `webview/`, `node_modules/`, `native-menu-locales/`, `package.json` |
 | file mix | 15 736 `.js`, 2 393 `.svg`, 999 `.json`, 937 `.webp`, 712 `.png`, 375 `.css`, 136 `.ts`, 62 `.md`, 50 `.rpt_desc` |
 | text scanned | 336 181 840 B |
-| main process | `codex.exe` 354 661 168 B — toolchain **bun + electron + rust**, pdb `codex.pdb` |
+| main process | `codex.exe` 354 661 168 B - toolchain **bun + electron + rust**, pdb `codex.pdb` |
 | siblings | `codex-windows-sandbox-service.exe` 56 033 584, `codex-computer-use-swift.exe` 56 534 320 (`cua_node/bin/node_modules/@oai/sky/bin/windows/swift/x64/`), `tectonic.exe` 55 059 760 (TeX), `node_repl.exe`, `codex-command-runner.exe` 8 743 216 (rust), `ChatGPT.exe` 4 719 920 (launcher) |
 | skill surface | 736 files mention `SKILL.md`; `skills/remote-skills`, `skills/list`, `skills/config`, `skills/plugins`, `skills/editor`, `skills/manage`, `skills/changed` |
 | persisted keys | `codex.conversation_snapshot_cache.persisted`, `codex.browser.pendingAccountPinReset`, `oai/apps/closedpromocode` |
@@ -601,19 +601,19 @@ Facts from run 7 (`relay/out/assets.json` → `chatgpt-win`):
 | accelerators | `CmdOrCtrl+S`, `Escape`, `CmdOrCtrl+C`/`V`, `ArrowUp/Down/Left/Right`, `Enter` |
 
 The renderer is a chunked webview bundle (no `ipcRenderer.invoke("…")` survived
-minification, which is why the `ipc-handler` group is empty — an honest zero, not a
+minification, which is why the `ipc-handler` group is empty - an honest zero, not a
 missing file). What *did* survive is the **skill channel names**, which is what the
 new `/skills` page is modelled on: list / manage / config / plugins, with the
 enable state kept per account rather than per browser.
 
-**Built from this:** `web/src/pages/Skills.jsx` — Installed / Remote / Plugins /
+**Built from this:** `web/src/pages/Skills.jsx` - Installed / Remote / Plugins /
 Config, a name+description filter, per-account enable toggles, the roots that were
 searched (missing ones dimmed), refused skills, and shadowed duplicates. Its Plugins
 tab is the artifact template grid from §12.2, i.e. the same data the picker uses.
 
 ### 12.6 The websites, finally (relay run 8, web stage only)
 
-`chatgpt.com` was never a bot wall — its shell carries **one inline 581 620 B
+`chatgpt.com` was never a bot wall - its shell carries **one inline 581 620 B
 bootstrap script** that names the chunk files, and the earlier regex only looked at
 `<script src>`. Saving inline blocks took the site from 1 file / 597 KB to
 **26 files / 14.8 MB of text**, and `claude.ai` from 2 files to **42 files / 7.0 MB**.
@@ -622,7 +622,7 @@ bootstrap script** that names the chunk files, and the earlier regex only looked
 |---|---|---|
 | chunks fetched | 25 (`/cdn/assets/<id>.<hash>.js`, incl. a 1 131 621 B one) | 41 (`assets-proxy.anthropic.com/…/assets/v1/…`) |
 | MCP tool names | `mcp__codex_apps__hotline` | `mcp__claude_browser__`, `mcp__computer`, `mcp__cowork__allow_cowork_file_delete`, `mcp__cowork__request_cowork_directory`, `mcp__elicit__present_options`, `mcp__secrets__request_secret`, `mcp__visualize__` |
-| skill surface | `skills/list`, `skills/changed`, `skills/config`, `skills/manage`, `skills/plugins`, `skill/read` — the same names as the desktop app | `skills/list-skills`, `skills/list-org-skills` |
+| skill surface | `skills/list`, `skills/changed`, `skills/config`, `skills/manage`, `skills/plugins`, `skill/read` - the same names as the desktop app | `skills/list-skills`, `skills/list-org-skills` |
 | routes | `/v1/environment-configs/{configId}`, `/auth/login?next=/codex/cloud`, `/dots`, `/dots/start` | `/api/chat_snapshots/{id}?rendering_mode=messages&render_all_tools=true`, `/api/published_artifacts/{id}`, `/api/organizations/{uuid}/cowork/remote_devices`, `/api/event_logging/v2/batch` |
 | persisted state | `environment-catalog-cache-v2`, `codex.debug.dialogLayout`, `connector_oauth_classic_states` | `spa:locale`, `rq-cache-confirmed-account`, `conversation-store:unsaved:`, `conversation-store:clear-pending`, `claude:stale_entry_clock_suspect` |
 | model ids in the bundle | `gpt-5.6-terra`, `gpt-5.6-sol`, `gpt-5.6-luna`, `gpt-6-luna`, `gpt-6-astra`, `gpt-5.4` | `claude-ai`, `claude-code-desktop`, `claude-dot` |
@@ -631,7 +631,7 @@ bootstrap script** that names the chunk files, and the earlier regex only looked
 Two conclusions worth keeping:
 
 1. **The `mcp__<server>__<tool>` naming is a shared convention**, not a Claude
-   quirk — `lib/mcp.js` already mangles tools to exactly that shape
+   quirk - `lib/mcp.js` already mangles tools to exactly that shape
    (`mcp__${conn.id}__${t.name}`, non-`\w` → `_`, 64 chars), which is why the same
    connection works for both families of model.
 2. **The skill channel names are identical on the web and in the desktop app**
@@ -639,7 +639,7 @@ Two conclusions worth keeping:
    `skills/changed`), so the `/skills` page built in §12.5 is the right shape for
    both surfaces rather than a desktop-only convenience.
 
-## 13. Pass 5 — streaming, model health, and REA as a surface
+## 13. Pass 5 - streaming, model health, and REA as a surface
 
 Three complaints, three mechanisms, and one rule the three share: **never let the
 UI imply something it has not checked.**
@@ -661,8 +661,8 @@ reassembled by index) and emits, in order:
 | `done` | at the end | `first_token_ms`, `chars`, elapsed |
 | `error` / `aborted` | on failure / cancel | Stop aborts the upstream request, not just the view |
 
-The packaged app cannot stream from the renderer — it has neither the keychain keys
-nor the local token a LAN gateway needs — so `desktop/main.mjs` proxies the stream
+The packaged app cannot stream from the renderer - it has neither the keychain keys
+nor the local token a LAN gateway needs - so `desktop/main.mjs` proxies the stream
 (`acx:api:stream`), forwards events on `acx:stream:event` tagged with a stream id,
 and `acx:api:stream:abort` really cancels.
 
@@ -670,12 +670,12 @@ and `acx:api:stream:abort` really cancels.
 
 That sentence is the provider's own `model_not_found`. `lib/model-health.js` records
 every real call as `{state, latency_ms, first_token_ms, last_error}` and classifies
-failures into `missing | key | quota | network | retry | error` — a 404 alone is not
+failures into `missing | key | quota | network | retry | error` - a 404 alone is not
 enough, the text has to be about the model. `modelIndex()` then hides two groups:
 
-* **rejected** — the provider said the id does not exist (12-hour TTL, revived by any
+* **rejected** - the provider said the id does not exist (12-hour TTL, revived by any
   successful call, forgettable in Settings);
-* **unverified** — catalog guesses for a provider whose live `/models` answer we
+* **unverified** - catalog guesses for a provider whose live `/models` answer we
   already have. Offering a guess next to confirmed ids is how the rejected one got
   picked in the first place.
 
@@ -690,7 +690,7 @@ One shape needed its own rule. NVIDIA NIM answers
 ```
 
 for *every* id when the key is unknown or the account lacks the “Public API
-Endpoints” entitlement — a 404 that never mentions a model. Matching on the status
+Endpoints” entitlement - a 404 that never mentions a model. Matching on the status
 alone said “this endpoint has no model called X”, offered the picker, and recorded the
 id as missing, so a model the endpoint itself lists vanished for twelve hours. Both
 the sentence and the health record now read the body: a 404 that names an account, a
@@ -700,8 +700,8 @@ complaint as §13.2 with a different cause.
 
 ### 13.3 REA, installed by a human who saw the plan first
 
-`lib/rea.js` parses REA 6.7.0's real `setup --dry-run` output — a YAML header with a
-CSV table (`plannedActions[2]{id,kind,label,target,detail,external,operation}:`) —
+`lib/rea.js` parses REA 6.7.0's real `setup --dry-run` output - a YAML header with a
+CSV table (`plannedActions[2]{id,kind,label,target,detail,external,operation}:`) -
 without a YAML dependency, and refuses to guess: if the table's declared row count
 does not match what was parsed, that is a `parse_error`, not “nothing to do”.
 
@@ -735,7 +735,7 @@ What is on disk afterwards:
 ~/.agents/skills/reverse-engineer-anything/SKILL.md  23,523 B  (+ references/, 92K total)
 ```
 
-The handshake reports server `rea 6.7.0`, protocol `2025-06-18`, 207 tools — the
+The handshake reports server `rea 6.7.0`, protocol `2025-06-18`, 207 tools - the
 first of them static (`annotate_native_function`, `inspect_native_load_image`,
 `resolve_native_call_targets`) and the rest addressed at a live IDA/Ghidra session,
 which is why nothing here claims a binary was analysed. Node `v22.22.3` satisfies
@@ -771,7 +771,7 @@ a handshake".
 ### 14.2 Engines are the honest gap
 
 `rea doctor` on this machine: `healthy: false`, `environment_healthy: false`, and
-five `missing_analysis_engine` checks — Hopper, Ghidra, IDA, JADX, Kuna. REA's
+five `missing_analysis_engine` checks - Hopper, Ghidra, IDA, JADX, Kuna. REA's
 parsers inspect files without any of them; decompiling a native or Android binary
 needs one. REA deliberately does not download them, and this sandbox's egress is
 allowlisted to npm/PyPI/GitHub-source, so **no engine binary can be fetched here**
@@ -787,7 +787,7 @@ So the app now says it instead of guessing:
 * `web/src/pages/Rea.jsx` renders **Analysis engines** on load: per-engine pill,
   what it is for, what it needs, the exact steps, and the env var, with a copy
   button. On a machine that has one, it says "all configured".
-* An unreadable doctor report is an error (`parse_error`), never "nothing missing" —
+* An unreadable doctor report is an error (`parse_error`), never "nothing missing" -
   a table with a dropped row is reported as `7 check(s) but 6`.
 
 To finish the engine on your own machine (where GitHub is reachable):
@@ -803,5 +803,5 @@ export GHIDRA_INSTALL_DIR=~/tools/ghidra_<tag>_PUBLIC        # Java 21+ required
 export REA_JADX_MCP_JAR=/absolute/path/jadx-headless-mcp-0.7.1.jar
 ```
 
-Then `rea op:"engines"` again — both should move to `ok: true` and
+Then `rea op:"engines"` again - both should move to `ok: true` and
 `environment_healthy` should flip with them.

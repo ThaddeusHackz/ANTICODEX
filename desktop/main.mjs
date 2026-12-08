@@ -1,4 +1,4 @@
-// ANTICODEX Desktop — Electron main process.
+// ANTICODEX Desktop - Electron main process.
 // Features: bundled web UI, computer-use bridge, auto-update with accept flow,
 // desktop↔website account pairing, deep links (anticodex://).
 
@@ -17,7 +17,7 @@ import { createAccountBridge } from './account-bridge.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 // One source of truth for the version: the packager stamps this same string into
 // the .exe and the zip name, and the updater compares it with the latest GitHub
-// Release tag — so getting fixes onto installed desktops is this number.
+// Release tag - so getting fixes onto installed desktops is this number.
 function readAppVersion() {
   try { return JSON.parse(fs.readFileSync(path.join(__dirname, 'package.json'), 'utf8')).version || '0.0.0'; } catch { return '0.0.0'; }
 }
@@ -36,7 +36,7 @@ const BRIDGE_CANDIDATES = [
 ];
 const STATE_FILE = path.join(app.getPath('userData'), 'anticodex-state.json');
 
-// A `.skill` is a ZIP holding `<name>/SKILL.md` — the packaged form both shipped
+// A `.skill` is a ZIP holding `<name>/SKILL.md` - the packaged form both shipped
 // desktop assistants exchange. The installer is the registry's own, so the app
 // and the bridge cannot disagree about what a valid archive is.
 async function installSkillArchive({ dest: destArg, target = 'codex' } = {}) {
@@ -86,7 +86,7 @@ let apiBase = '';
 // possibly signed out) through the gates a public deployment has to keep: testing
 // an endpoint, syncing a model list, or pointing a chat at a gateway on the LAN.
 // Memory-only, never written to disk, and the bridge honours it only from a
-// loopback peer — see isDesktopLocal() in api/bridge.js.
+// loopback peer - see isDesktopLocal() in api/bridge.js.
 process.env.ANTICODEX_LOCAL_TOKEN = crypto.randomBytes(24).toString('hex');
 
 async function startLocalServer() {
@@ -150,7 +150,7 @@ async function startLocalServer() {
     }
     if (!fs.existsSync(filePath)) {
       res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8' });
-      return res.end('<!doctype html><html><body style="font-family:system-ui;background:#0b0d14;color:#e8ebf6;display:flex;align-items:center;justify-content:center;height:100vh"><div style="text-align:center"><h1>ANTICODEX</h1><p>Web bundle missing — reinstall the app.</p></div></body></html>');
+      return res.end('<!doctype html><html><body style="font-family:system-ui;background:#0b0d14;color:#e8ebf6;display:flex;align-items:center;justify-content:center;height:100vh"><div style="text-align:center"><h1>ANTICODEX</h1><p>Web bundle missing - reinstall the app.</p></div></body></html>');
     }
     res.writeHead(200, { 'Content-Type': MIME[path.extname(filePath).toLowerCase()] || 'application/octet-stream' });
     fs.createReadStream(filePath).pipe(res);
@@ -266,7 +266,7 @@ function createWindow() {
   else win.loadURL('https://github.com/ThaddeusHackz/ANTICODEX');
 
   // Splash lifecycle: close when the app is ready to show, on a load failure,
-  // when the main window closes first, or after the 10 s failsafe — whichever
+  // when the main window closes first, or after the 10 s failsafe - whichever
   // comes first. The window is shown even when the splash path is the fallback.
   const splash = showSplash();
   let splashClosed = false;
@@ -320,7 +320,7 @@ ipcMain.handle('acx:keychainStatus', () => getKeychain().status());
 // Custom gateways (Ollama, LM Studio, a LAN vLLM box) belong to this machine, so
 // the main process keeps the list and attaches it to every request it makes. The
 // website has no reason to know they exist, and a public server must not be made
-// to dial them — the bridge only honours private addresses for a local instance.
+// to dial them - the bridge only honours private addresses for a local instance.
 ipcMain.handle('acx:saveCustoms', (_e, list) => {
   const next = Array.isArray(list) ? list.slice(0, 40) : [];
   saveState({ customProviders: next });
@@ -411,7 +411,7 @@ ipcMain.handle('acx:daytona', async (_e, op, args = {}) => {
 
 ipcMain.handle('acx:api', async (_e, action, payload) => {
   if (['login','register','verify_code','resend_code','forgot','reset'].includes(action)) return {ok:false,error:'Use the dedicated account form.'};
-  // Provider calls run in the main process — no CORS, keys stay local.
+  // Provider calls run in the main process - no CORS, keys stay local.
   const state = loadState();
   const base = state.apiBase || apiBase || 'http://127.0.0.1:8787';
   const headers = { 'Content-Type': 'application/json' };
@@ -551,7 +551,7 @@ ipcMain.handle('acx:computer', async (_e, cmd, args) => {
 
 ipcMain.handle('acx:state', (_e, patch) => {
   const next = (patch ? saveState(patch) : loadState()) || {};
-  // Key material never travels on the generic state channel — or any channel:
+  // Key material never travels on the generic state channel - or any channel:
   // the main process attaches keychain keys in-process when proxying API calls.
   const { providerKeys, providerKeysEnc, ...rest } = next;
   return { ...rest, keychain: getKeychain().status() };
@@ -608,7 +608,7 @@ async function localBridge(body) {
  * `acx:githubLogin` mints the code with `siteBridge` (the website), so the row
  * lives in the site's ledger. Polling the *local* bridge first meant a user who
  * was already signed in on the website claimed the code remotely while this
- * process watched a local table that never saw the claim — the app "opened the
+ * process watched a local table that never saw the claim - the app "opened the
  * browser and never logged in". Website first, this machine second.
  */
 async function pairStatus(code) {
@@ -664,7 +664,7 @@ ipcMain.handle('acx:githubLogin', async () => {
       }
       if (gh?.needs_setup) {
         await shell.openExternal(url);
-        return { ok: true, code, url, mode: 'pairing', notice: gh.error || 'GitHub sign-in is not configured on the website yet — sign in with email there and this app links automatically.' };
+        return { ok: true, code, url, mode: 'pairing', notice: gh.error || 'GitHub sign-in is not configured on the website yet - sign in with email there and this app links automatically.' };
       }
     } catch { /* fall through to the plain login link */ }
     await shell.openExternal(url);
@@ -679,7 +679,7 @@ ipcMain.handle('acx:githubLogin', async () => {
   if (online) { await shell.openExternal(local).catch(() => {}); }
   return {
     ok: false, offline: true, url: local,
-    error: 'ANTICODEX could not reach the website to link a GitHub account. Sign in on this machine instead — your email and password work here too.',
+    error: 'ANTICODEX could not reach the website to link a GitHub account. Sign in on this machine instead - your email and password work here too.',
     local_login: local
   };
 });
@@ -696,8 +696,8 @@ ipcMain.handle('acx:pairWait', async (_e, code) => {
         try { await localBridge({ action: 'pair', op: 'adopt', token: s.token, user: s.user }); } catch { /* non-fatal */ }
         // Bring the account's keys (NVIDIA, Tavily, Flux, MiniMax, ElevenLabs,
         // Whisper, …) across so the desktop works exactly like the website. They
-        // land in this install's own keychain — which every provider call in this
-        // app resolves *first* — instead of being POSTed into the bridge as
+        // land in this install's own keychain - which every provider call in this
+        // app resolves *first* - instead of being POSTed into the bridge as
         // server-global config (an admin-level write that a paired user must not
         // need, and that silently 401s now that global keys are admin-only).
         const mirrored = s.service_keys ? Object.keys(s.service_keys) : [];
@@ -707,7 +707,7 @@ ipcMain.handle('acx:pairWait', async (_e, code) => {
           keys_encrypted: getKeychain().status().encrypted, keychain: getKeychain().status().backend
         };
       }
-    } catch { /* network hiccup — keep polling */ }
+    } catch { /* network hiccup - keep polling */ }
     await new Promise((r) => setTimeout(r, 3000));
   }
   return { ok: false, error: 'pairing timed out' };
@@ -728,7 +728,7 @@ ipcMain.handle('acx:update', async () => {
 });
 
 // The renderer only ever reaches these through the preload bridge. Each returns the
-// updater's real status — a failed step comes back {ok:false,error,fix}, and the
+// updater's real status - a failed step comes back {ok:false,error,fix}, and the
 // apply flow shuts the app down only after the detached helper is running.
 ipcMain.handle('acx:update:download', async () => updater.download());
 

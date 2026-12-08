@@ -1,4 +1,4 @@
-/* ANTICODEX — ChatGPT-fidelity theme (structure mirrored from the reverse-
+/* ANTICODEX - ChatGPT-fidelity theme (structure mirrored from the reverse-
    engineered ChatGPT desktop shell: 260px sidebar, thread rail, centered
    composer with tool chips, model dropdown, right artifacts panel). Original
    branding: prism logo, cyan→violet accent. */
@@ -120,6 +120,9 @@ button { font-family: inherit; }
 }
 .model-menu .m-item:hover { background: var(--hover); }
 .model-menu .m-item .desc { font-size: 12px; color: var(--muted); }
+.model-menu .m-item .m-ico { display: inline-flex; align-items: center; opacity: .8; }
+.model-menu .m-item .m-row { display: inline-flex; align-items: center; gap: 8px; }
+.model-menu .m-item > span + span { margin-left: 8px; }
 .model-menu .m-title { font-size: 11px; color: var(--muted); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; padding: 10px 12px 4px; }
 
 /* ---------- chat surface ---------- */
@@ -306,7 +309,7 @@ h3 { font-size: 16px; }
 }
 .settings-rail button.active, .settings-rail button:hover { background: var(--hover); color: var(--text); }
 
-/* auth — ChatGPT-style light canvas */
+/* auth - ChatGPT-style light canvas */
 .auth-shell {
   display: flex; align-items: center; justify-content: center; min-height: 100vh;
   padding: 16px 16px 32px; box-sizing: border-box; overflow-y: auto;
@@ -367,7 +370,7 @@ h3 { font-size: 16px; }
 
 /* codex / workspace ------------------------------------------------------
    Three panes that must fit exactly in the space left under the topbar.
-   This used to be `height: 100%` inside a flex column, which is 100vh — so the
+   This used to be `height: 100%` inside a flex column, which is 100vh - so the
    whole page hung 52px below the viewport and the terminal prompt, the Run
    button and the bottom of the editor were cut off by `.app { overflow:hidden }`.
    `flex: 1; min-height: 0` sizes it to what is actually left over. */
@@ -398,7 +401,7 @@ h3 { font-size: 16px; }
   background: var(--bg-sidebar); border-right: 1px solid var(--border); padding: 10px 8px;
   font-family: var(--mono); font-size: 12.5px;
 }
-/* the rows are plain <button>s — without these they rendered as browser
+/* the rows are plain <button>s - without these they rendered as browser
    default buttons: unreadable, and the active file was indistinguishable */
 .file-tree .file-item, .file-tree .file-row {
   display: flex; align-items: center; gap: 7px; width: 100%; text-align: left;
@@ -616,7 +619,7 @@ h3 { font-size: 16px; }
 .msg-note { opacity: .8; margin-top: 6px; font-style: italic; }
 
 
-/* Config paste boxes ("Bring your setup") — monospace, no resize jitter. */
+/* Config paste boxes ("Bring your setup") - monospace, no resize jitter. */
 .code-editor {
   width: 100%;
   box-sizing: border-box;
@@ -976,7 +979,7 @@ h3 { font-size: 16px; }
 @media (max-width: 900px) { .sb-remote-grid { grid-template-columns: 1fr; } }
 @media (max-width: 560px) { .sb-fields { grid-template-columns: 1fr; } }
 /* ==========================================================================
-   ANTICODEX 3 — the workspace shell.
+   ANTICODEX 3 - the workspace shell.
    Everything below this line is the 2026 redesign: a rail that survives 720px,
    real pages instead of cards, and one visual language (1px hairlines, 10/14/18
    radii, one accent gradient) used by every surface. The rules above are kept so
@@ -1003,7 +1006,7 @@ h3 { font-size: 16px; }
   --warn: #f5b544;
   --danger: #ff6b6b;
   /* Used by the sandbox panes but never defined, so those inputs and outputs
-     rendered with no background and no border — the "why does this look
+     rendered with no background and no border - the "why does this look
      unfinished" bug, in one line each. */
   --bg-soft: #101216;
   --border-soft: rgba(255, 255, 255, 0.10);
@@ -1066,6 +1069,16 @@ h3 { font-size: 16px; }
 .nav-item .ico {
   width: 20px; height: 20px; flex: none; display: inline-flex; align-items: center;
   justify-content: center; font-size: 14px; opacity: .95;
+}
+/* SVG rail icons: 1.5px stroke everywhere, a touch heavier when the item is
+   active, identical on every OS (no font glyph drift). */
+.nav-item .ico .acx-icon { display: block; transition: transform 140ms cubic-bezier(0.2, 0, 0, 1); }
+.nav-item:hover .ico .acx-icon { transform: translateY(-0.5px); }
+.nav-item.active .ico .acx-icon { stroke-width: 2; }
+.nav-item .ico svg:focus { outline: none; }
+@media (prefers-reduced-motion: reduce) {
+  .nav-item .ico .acx-icon { transition: none; }
+  .nav-item:hover .ico .acx-icon { transform: none; }
 }
 .nav-item .nav-count { margin-left: auto; font-size: 11px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .nav-label {
@@ -1341,11 +1354,11 @@ h3 { font-size: 16px; }
 /* ---------- interaction primitives ---------------------------------------
    Two rules that were missing app-wide rather than per component:
 
-   :focus-visible — every page wrote its own inputs and buttons, and none of them
+   :focus-visible - every page wrote its own inputs and buttons, and none of them
    showed the keyboard focus ring, so the app could not be used without a mouse.
    outline-offset keeps the ring off the border it sits against.
 
-   :disabled on a .btn.ghost — a disabled ghost button looked identical to an
+   :disabled on a .btn.ghost - a disabled ghost button looked identical to an
    enabled one because only opacity was lowered by one rule that did not apply. */
 :where(a, button, input, select, textarea, [tabindex]):focus-visible {
   outline: 2px solid var(--accent);

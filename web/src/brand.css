@@ -1,4 +1,4 @@
-/* BrandIcon — the tile that holds a vendored brand mark or a monogram fallback.
+/* BrandIcon - the tile that holds a vendored brand mark or a monogram fallback.
  *
  * `.mcp-icon` is the existing connector tile class from styles.css, so the
  * layout is unchanged; this file only styles what goes *inside* the tile and

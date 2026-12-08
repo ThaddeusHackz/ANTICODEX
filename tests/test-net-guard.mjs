@@ -1,4 +1,4 @@
-// Network trust boundary — a hosted server must not be relayed into a LAN or
+// Network trust boundary - a hosted server must not be relayed into a LAN or
 // its cloud metadata service through an MCP URL. Ported from the security
 // hardening drafts (#7/#11): DNS-aware private-address refusal + redirect
 // re-checks, while the local machine keeps its LAN.
@@ -19,7 +19,7 @@ async function refuses(url, lookup) {
   try { await assertPublicUrl(url, lookup ? { lookup } : {}); return false; } catch { return true; }
 }
 
-console.log('— private address ranges are recognised —');
+console.log('- private address ranges are recognised -');
 {
   const priv = ['127.0.0.1', '10.1.2.3', '192.168.0.5', '172.16.0.1', '172.31.255.255', '169.254.169.254', '0.0.0.0', '100.64.0.1', '::1', '::', 'fe80::1', 'fc00::1', '::ffff:127.0.0.1', '::ffff:10.0.0.1'];
   for (const ip of priv) ok(`private: ${ip}`, isPrivateAddress(ip) === true);
@@ -27,7 +27,7 @@ console.log('— private address ranges are recognised —');
   for (const ip of pub) ok(`public: ${ip}`, isPrivateAddress(ip) === false, String(isPrivateAddress(ip)));
 }
 
-console.log('— a hosted request refuses private targets, literal or resolved —');
+console.log('- a hosted request refuses private targets, literal or resolved -');
 {
   // Default policy (no store) = hosted = allowPrivate false.
   ok('policy defaults to refusing private', networkAllowsPrivate() === false);
@@ -49,7 +49,7 @@ console.log('— a hosted request refuses private targets, literal or resolved �
   ok('a name that does not resolve is refused honestly', await refuses('https://nx.example.invalid/mcp', nxdomain));
 }
 
-console.log('— the local machine keeps its LAN —');
+console.log('- the local machine keeps its LAN -');
 {
   await withNetworkPolicy({ allowPrivate: true }, async () => {
     ok('policy says private is allowed here', networkAllowsPrivate() === true);
@@ -60,7 +60,7 @@ console.log('— the local machine keeps its LAN —');
   ok('policy is request-scoped, not global', networkAllowsPrivate() === false);
 }
 
-console.log('— the MCP engine and bridge actually use the guard —');
+console.log('- the MCP engine and bridge actually use the guard -');
 {
   const mcp = read('lib/mcp.js');
   ok('httpJson validates every hop before dialing', /assertPublicUrl\(target\)/.test(mcp) && /redirect: 'manual'/.test(mcp));

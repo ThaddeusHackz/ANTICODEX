@@ -3,7 +3,7 @@ import * as api from '../lib/api.js';
 import { useApp } from '../lib/state.jsx';
 import { Pill } from '../ui.jsx';
 
-// Model health — "why is this model not in the list, and why is that one slow?"
+// Model health - "why is this model not in the list, and why is that one slow?"
 //
 // The picker hides two kinds of model, and both used to be invisible:
 //
@@ -18,7 +18,7 @@ import { Pill } from '../ui.jsx';
 // works rather than guessing.
 
 const fmtLatency = (ms) => {
-  if (ms == null) return '—';
+  if (ms == null) return '-';
   return ms < 1000 ? `${ms} ms` : `${(ms / 1000).toFixed(1)} s`;
 };
 
@@ -64,7 +64,7 @@ export default function ModelHealthPanel({ notify }) {
     try {
       const r = await api.modelHealth.clear(ref);
       setData((d) => ({ ...d, summary: r.summary, models: (d.models || []).filter((m) => m.ref !== ref) }));
-      notify?.(`Forgot the verdict for ${ref} — it is offered again.`);
+      notify?.(`Forgot the verdict for ${ref} - it is offered again.`);
     } catch (e) { notify?.('Could not forget: ' + e.message); }
   }
 
@@ -90,7 +90,7 @@ export default function ModelHealthPanel({ notify }) {
           <h3 style={{ margin: 0, fontSize: 15 }}>Model health</h3>
           <div className="tiny" style={{ marginTop: 4, maxWidth: '70ch', lineHeight: 1.55 }}>
             Models the app has actually called. A provider that answers “no such model” gets that id hidden from
-            the picker — here is where it is listed, with the sentence the provider used.
+            the picker - here is where it is listed, with the sentence the provider used.
           </div>
         </div>
         <div className="row" style={{ gap: 6 }}>
@@ -113,7 +113,7 @@ export default function ModelHealthPanel({ notify }) {
           <div className="tiny" style={{ lineHeight: 1.6 }}>
             <b>{probe.ref}</b>{' '}
             {probe.ok
-              ? <>answered in {fmtLatency(probe.ms)} — it works, and it is back in the picker.</>
+              ? <>answered in {fmtLatency(probe.ms)} - it works, and it is back in the picker.</>
               : <>failed after {fmtLatency(probe.ms)}: {probe.error} <span className="kbd">{probe.state}</span></>}
           </div>
         </div>
@@ -152,7 +152,7 @@ export default function ModelHealthPanel({ notify }) {
         {!data && <div className="tiny" style={{ padding: 14 }}>Reading…</div>}
         {data && rows.length === 0 && (
           <div className="tiny" style={{ padding: 14, lineHeight: 1.6 }}>
-            Nothing has been called yet. Send one message and this fills in — including how long the first token took,
+            Nothing has been called yet. Send one message and this fills in - including how long the first token took,
             which is the number that explains “it takes sooo long”.
           </div>
         )}

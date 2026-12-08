@@ -309,7 +309,7 @@ export function summarize(records) {
 }
 
 export function formatBytes(bytes) {
-  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '—';
+  if (typeof bytes !== 'number' || !Number.isFinite(bytes) || bytes < 0) return '-';
   if (bytes < 1024) return `${Math.round(bytes)} B`;
   const units = ['KB', 'MB', 'GB', 'TB'];
   let value = bytes;

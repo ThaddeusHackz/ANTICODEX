@@ -1,7 +1,7 @@
 # The agent
 
-An OpenCode-shaped coding agent — same loop, same permission model, same tool
-surface — with one thing opencode does not have: the machine it works on is
+An OpenCode-shaped coding agent - same loop, same permission model, same tool
+surface - with one thing opencode does not have: the machine it works on is
 chosen, and every step says which one it touched.
 
 Read this next to `lib/agent.js`; the comments there cite the same decisions.
@@ -38,7 +38,7 @@ Events: `session`, `skills`, `assistant_delta`, `tool_start`, `tool_end`,
 
 | Agent | Steps | Can | Cannot |
 | --- | --- | --- | --- |
-| `build` | 12 | read, write, edit, patch, bash, grep, glob, list, skill, todos | — |
+| `build` | 12 | read, write, edit, patch, bash, grep, glob, list, skill, todos | - |
 | `plan` | 10 | read, grep, glob, list, skill | write, edit, patch, bash, web |
 | `explore` | 8 | read, grep, glob, list | everything else, including network |
 
@@ -47,7 +47,7 @@ before the model sees it, so a plan agent is never given a write schema to call.
 
 ## 3. Permissions
 
-Three decisions — `allow`, `ask`, `deny` — as a bare string or a glob map. The
+Three decisions - `allow`, `ask`, `deny` - as a bare string or a glob map. The
 **last matching pattern wins**, so a config can start broad and carve out the
 dangerous commands:
 
@@ -58,11 +58,11 @@ bash: { '*': 'ask', 'ls*': 'allow', 'cat *': 'allow', 'git status*': 'allow', 'n
 Precedence, which is the part worth knowing:
 
 1. a decision the user already made this session (`allow_always` / `deny_always`)
-   for that exact pattern — **a remembered deny outranks an `allow` in the agent
+   for that exact pattern - **a remembered deny outranks an `allow` in the agent
    config**, because "never do that again" has to mean it;
 2. otherwise the last matching pattern in the agent's own rules;
 3. a tool the agent never mentions is allowed for `build` and denied for the
-   restricted agents — an unlisted tool must never widen a restricted agent.
+   restricted agents - an unlisted tool must never widen a restricted agent.
 
 There is no fourth rule, and **no asker means no**: an `ask` with nobody to answer
 it resolves to `deny`. A streamed run (SSE is one-way) can only auto-approve when
@@ -86,7 +86,7 @@ the user turned that switch on, and then the grant is recorded in the transcript
 | `public_api` | search + GET 2,335 free APIs | see docs/PUBLIC-APIS.md |
 
 File-time guard: `read` records the mtime, and `edit` refuses if the file changed
-since — opencode's `FileTime.assert`, same purpose.
+since - opencode's `FileTime.assert`, same purpose.
 
 ## 5. Targets
 
@@ -113,9 +113,9 @@ cannot spend an hour in a loop.
 | Surface | Entry point |
 | --- | --- |
 | bridge | `action: 'agent'` with `op: status \| tools \| run \| stream` |
-| web | `/agent` (`web/src/pages/Agent.jsx`) — Build/Plan/Explore, tool parts, diffs, permissions panel |
+| web | `/agent` (`web/src/pages/Agent.jsx`) - Build/Plan/Explore, tool parts, diffs, permissions panel |
 | desktop | the same loop through `acx:api`; SSH lives in the main process |
-| tests | `tests/test-agent.mjs` — a full multi-step run with approvals, driven by an injected model |
+| tests | `tests/test-agent.mjs` - a full multi-step run with approvals, driven by an injected model |
 
 ## 8. What is not built
 

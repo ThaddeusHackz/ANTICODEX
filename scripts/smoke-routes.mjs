@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Route smoke test — proves the key routes actually answer HTTP 200.
+// Route smoke test - proves the key routes actually answer HTTP 200.
 //
 //   node scripts/smoke-routes.mjs                 boots server.mjs on a free
 //                                                 loopback port and probes it
@@ -8,7 +8,7 @@
 //
 // A SPA route must return the app shell (200 + HTML), /api/health must return
 // the bridge's real health JSON, and the manifest must be served. Anything else
-// exits non-zero with the failing route named — the check that would have caught
+// exits non-zero with the failing route named - the check that would have caught
 // the live site serving DEPLOYMENT_NOT_FOUND on every path.
 
 import { spawn } from 'node:child_process';
@@ -54,7 +54,7 @@ async function main() {
   let data = null;
   if (!base) {
     if (!fs.existsSync(path.join(ROOT, 'web', 'dist', 'index.html'))) {
-      console.error('✗ web/dist missing — run `npm run build` first.');
+      console.error('✗ web/dist missing - run `npm run build` first.');
       process.exit(1);
     }
     const port = await freePort();

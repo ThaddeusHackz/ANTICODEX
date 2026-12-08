@@ -9,7 +9,7 @@ const args=process.argv.slice(2);
 // --- opening banner ----------------------------------------------------------
 // The v4 mark, rendered as braille from the same icon the desktop apps ship
 // (scripts/make_cli_mark.py regenerates it). Printed only when a human opens an
-// interactive session — never on piped/scripted runs, one-shot commands or with
+// interactive session - never on piped/scripted runs, one-shot commands or with
 // --json, where stdout is data.
 const ACX_MARK = [
   '⠀⠀⠀⠀⣀⡤⠖⠚⠋⠉⠉⠉⠉⠉⠉⠉⠉⠉⠉⠙⠓⠲⢤⣀⠀⠀⠀⠀',
@@ -28,7 +28,7 @@ const ACX_MARK = [
 const appVersion = () => JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')).version;
 function printBanner(out, tagline) {
   if (!process.stdout.isTTY || args.includes('--json')) return;
-  out(`\n${ACX_MARK}\n\n  ANTICODEX v${appVersion()} — ${tagline}\n`);
+  out(`\n${ACX_MARK}\n\n  ANTICODEX v${appVersion()} - ${tagline}\n`);
 }
 if(args.length===1 && ['--version','-V'].includes(args[0])){
   console.log(JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version);
@@ -57,7 +57,7 @@ if(args.length===1 && ['--version','-V'].includes(args[0])){
     process.exitCode = await grokRepl({ callChat, model: flagVal('--model'), sessionId: flagVal('--session')||flagVal('--resume'), save: !rest.includes('--no-save'), out: (s)=>process.stdout.write(s+'\n'), err: (s)=>process.stderr.write(s+'\n') });
   }
 }else {
-  // Banner only on a bare `anticodex` — opening the workspace — not on one-shot
+  // Banner only on a bare `anticodex` - opening the workspace - not on one-shot
   // task runs, where the answer itself is the output.
   if (args.length === 0) printBanner((s)=>process.stdout.write(s+'\n'), 'every model, one workspace, your keys');
   await main();

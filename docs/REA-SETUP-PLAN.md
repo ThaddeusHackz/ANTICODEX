@@ -1,4 +1,4 @@
-# REA setup plan — reviewed and applied
+# REA setup plan - reviewed and applied
 
 **Status: APPLIED on 2026-10-24** with approval (`--client claude_code`, no Hopper). Verification
 results are in [`REA-EVIDENCE.md`](REA-EVIDENCE.md) §1; the product-side connector and the
@@ -7,7 +7,7 @@ config-import engine built from the Drive artifacts are documented in the same f
 Generated from the actual `--dry-run` output on this machine. The text below is the plan exactly as it
 was shown before anything was written.
 
-## 0. Preflight — what is already true (read-only, done)
+## 0. Preflight - what is already true (read-only, done)
 
 | Check | Result |
 |---|---|
@@ -16,9 +16,9 @@ was shown before anything was written.
 | `npx rea-agents@latest --version` | **6.7.0** (`rea` + `rea-agents` bins) |
 | `rea mcp doctor --json` | **healthy: true**, server name **`rea`**, protocol `2025-11-25`, **207 tools / 6 prompts**, catalog digest matches the package |
 | Detected agent clients | **none** of the 23 REA supports (Claude Code, Claude Desktop, Codex, Cursor, Gemini CLI, Windsurf, VS Code, Copilot CLI, …) |
-| Native analysis engines | Ghidra ✗, IDA ✗, JADX ✗, Kuna ✗ (no `GHIDRA_INSTALL_DIR` etc.) — also no tshark / sigrok / WABT |
+| Native analysis engines | Ghidra ✗, IDA ✗, JADX ✗, Kuna ✗ (no `GHIDRA_INSTALL_DIR` etc.) - also no tshark / sigrok / WABT |
 
-## 1. `npx rea-agents@latest setup` — the exact proposed actions
+## 1. `npx rea-agents@latest setup` - the exact proposed actions
 
 With **no client detected**, a bare `setup --dry-run` resolves to an empty plan
 (`plannedActions: []`). Scoped to a real client, the plan is:
@@ -36,13 +36,13 @@ With **no client detected**, a bare `setup --dry-run` resolves to an empty plan
 ]
 ```
 
-- **Writes:** `/home/user/.claude.json` (create) and `/home/user/.claude/skills/reverse-engineer-anything/` (install). Outside the repo — nothing in ANTICODEX is touched by `setup`.
+- **Writes:** `/home/user/.claude.json` (create) and `/home/user/.claude/skills/reverse-engineer-anything/` (install). Outside the repo - nothing in ANTICODEX is touched by `setup`.
 - **Backups:** REA writes a `.bak` of any file it rewrites; the plan re-resolves the backup path if the file changed between plan and apply.
 - **Does not:** install Hopper, Ghidra, Java, Node, npm, or any system package. `--install-hopper` is the only opt-in and is **not** requested here (it is macOS-only and this is Linux).
 - **Skill replacement:** the bundled REA skill replaces the copy in `~/.claude/skills`; the repo's own `skills/reverse-engineer-anything/` is left alone.
 - **Apply command (same scope):** `npx -y rea-agents@latest setup --client claude_code --yes`
 
-## 2. Extra registration requested in the brief — "MCP server named `rea`"
+## 2. Extra registration requested in the brief - "MCP server named `rea`"
 
 `rea setup` only writes *agent client* config. To make `rea` a first-class connector **inside
 ANTICODEX** (website + desktop), I propose these two additions, which the setup command does not do:
@@ -52,7 +52,7 @@ ANTICODEX** (website + desktop), I propose these two additions, which the setup 
    { "mcpServers": { "rea": { "command": "npx", "args": ["-y", "rea-agents@6.7.0", "mcp"] } } }
    ```
 2. **Native connector** in the product (`lib/mcp.js`), so the browser UI and the `.exe` can call
-   REA's 207 tools over stdio — the bridge today speaks **HTTP/SSE only** and cannot spawn a
+   REA's 207 tools over stdio - the bridge today speaks **HTTP/SSE only** and cannot spawn a
    local MCP process.
 
 ## 3. Code changes this plan would make
@@ -71,7 +71,7 @@ ANTICODEX** (website + desktop), I propose these two additions, which the setup 
 
 `ANTICODEX/` (`1ILynWHvqLaCACzMSo9nt23_KDKBi1-p7`) holds two unpacked **Windows MSIX/AppX** trees:
 
-**`CHATGPT files to reverse engineer`** — ChatGPT/Codex desktop, Chromium 155.0.8059.80
+**`CHATGPT files to reverse engineer`** - ChatGPT/Codex desktop, Chromium 155.0.8059.80
 `AppxManifest.xml`, `AppxBlockMap.xml`, `priconfig.xml`, `resources.pri`, `app/ChatGPT.exe`,
 `app/Codex.exe`, `app/chrome.dll` (330 MB), `app/resources/app.asar` (**582 MB**),
 `app/resources/{skills, plugins, plugin-signatures, artifact-template-picker, cua_node,
@@ -80,7 +80,7 @@ accessibility, default_app, native, tectonic, app.asar.unpacked}`, `pyproto/goog
 (`config.toml`, `.codex-global-state.json`, `models_cache.json`, `session_index.jsonl`,
 `thread_history_1.sqlite`, `memories_1.sqlite`, `goals_1.sqlite`, `queue_1.sqlite`, `state_5.sqlite`).
 
-**`CLAUDE files to reverse engineer`** — Claude desktop
+**`CLAUDE files to reverse engineer`** - Claude desktop
 `AppxManifest.xml`, `app/claude.exe` (**245 MB**), `app/resources/`, `.claude/` home
 (`settings.json`, `policy-limits.json`, `skills/`, `plugins/`, `plans/`, `projects/`,
 `file-history/`, `ide/`, `session-env/`, `sessions/`, `telemetry/`).
@@ -88,9 +88,9 @@ accessibility, default_app, native, tectonic, app.asar.unpacked}`, `pyproto/goog
 ### What I will and will not touch
 - **Will read:** manifests, runtime JSON/INI, config schemas, skills/plugins manifests, SQLite
   schemas (read-only copies), `pyproto` definitions, `.codex`/`.claude` state.
-- **Will skip:** `auth.json`, `.env`, `cap_sid`, `.sandbox-secrets/`, `installation_id` — credentials
+- **Will skip:** `auth.json`, `.env`, `cap_sid`, `.sandbox-secrets/`, `installation_id` - credentials
   and identifiers are not evidence I need and will not be copied into the repo.
-- **Will not** redistribute any proprietary asset (icons, strings, code) — findings are recorded as
+- **Will not** redistribute any proprietary asset (icons, strings, code) - findings are recorded as
   behaviour + schema, and features are re-implemented as original ANTICODEX code.
 
 ### Hard limits (say so now, not later)
@@ -98,7 +98,7 @@ accessibility, default_app, native, tectonic, app.asar.unpacked}`, `pyproto/goog
    allowlisted to npm/PyPI/GitHub; `curl https://chatgpt.com` and `curl https://claude.ai` both
    return `000` (no route). REA's browser tools (`capture_browser_scenario`,
    `analyze-web-bundle`) need a reachable origin, so a live session against those domains is
-   impossible here. The two Drive app trees are the evidence I *can* work from — which is what those
+   impossible here. The two Drive app trees are the evidence I *can* work from - which is what those
    folders are for.
 2. **`app.asar` (582 MB) and `claude.exe` (245 MB) exceed the 100 MB connector download cap**, so the
    ASAR cannot be pulled into the sandbox through Google Drive. Its *unpacked* siblings
@@ -117,19 +117,19 @@ accessibility, default_app, native, tectonic, app.asar.unpacked}`, `pyproto/goog
 
 Candidates, each traceable to a file in the two trees (final list confirmed by the analysis):
 
-- **Skills + plugin registry** — `app/resources/skills`, `plugin-signatures`, `.claude/skills`,
+- **Skills + plugin registry** - `app/resources/skills`, `plugin-signatures`, `.claude/skills`,
   `.claude/plugins` → install/list/enable skills and signed plugins in Agent Studio.
-- **Artifact templates** — `app/resources/artifact-template-picker` → template picker in Chat/Codex.
-- **Approval modes + sandbox profile** — `.codex/config.toml`, `.sandbox`, `codex-command-runner.exe`
+- **Artifact templates** - `app/resources/artifact-template-picker` → template picker in Chat/Codex.
+- **Approval modes + sandbox profile** - `.codex/config.toml`, `.sandbox`, `codex-command-runner.exe`
   → named approval modes and a visible sandbox policy per workspace.
-- **Model catalog with capabilities** — `models_cache.json` → richer model picker metadata
+- **Model catalog with capabilities** - `models_cache.json` → richer model picker metadata
   (context window, reasoning effort, tool support).
-- **Memory / goals / session index** — `memories_1.sqlite`, `goals_1.sqlite`,
+- **Memory / goals / session index** - `memories_1.sqlite`, `goals_1.sqlite`,
   `session_index.jsonl` → project memory + goals panel.
-- **Policy limits + telemetry toggle** — `.claude/policy-limits.json`, `telemetry/` → an
+- **Policy limits + telemetry toggle** - `.claude/policy-limits.json`, `telemetry/` → an
   admin-visible limits panel and an honest telemetry switch.
-- **Plan mode** — `.claude/plans`, `plans/` → plan-before-execute in the agent thread.
-- **Desktop parity** — every one of the above behind the same bridge, so the `.exe` gets it too.
+- **Plan mode** - `.claude/plans`, `plans/` → plan-before-execute in the agent thread.
+- **Desktop parity** - every one of the above behind the same bridge, so the `.exe` gets it too.
 
 ## 6. Verification after applying
 

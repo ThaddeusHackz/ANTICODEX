@@ -2,7 +2,7 @@
 //
 // These assertions are deliberately about the seam that could hurt: profile
 // validation, per-account isolation, and the promise that no secret is stored.
-// Nothing here opens a socket — a real SSH test is a UI action, not a unit test.
+// Nothing here opens a socket - a real SSH test is a UI action, not a unit test.
 //
 // Run: node tests/test-remote.mjs
 
@@ -24,10 +24,10 @@ const {
 let passed = 0; let failed = 0;
 function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); }
-  else { failed++; console.log(`  ✗ ${name}${extra ? ' — ' + extra : ''}`); }
+  else { failed++; console.log(`  ✗ ${name}${extra ? ' - ' + extra : ''}`); }
 }
 
-console.log('\n— profile validation —');
+console.log('\n- profile validation -');
 {
   ok('missing host is refused', Boolean(validateProfile({ username: 'u' }).error));
   ok('a host with an underscore is refused', Boolean(validateProfile({ host: 'bad_host', username: 'u' }).error));
@@ -71,7 +71,7 @@ console.log('\n— profile validation —');
     !validateProfile({ ssh_command: `ssh ${token}@ssh.app.daytona.io` }).profile.label.includes(token));
 }
 
-console.log('\n— storage: per account, no secrets —');
+console.log('\n- storage: per account, no secrets -');
 {
   const alice = saveRemoteProfile('alice', {
     host: 'ssh.app.daytona.io', port: 22, username: 'daytona', label: 'Daytona',
@@ -105,7 +105,7 @@ console.log('\n— storage: per account, no secrets —');
   ok('deleting an unknown id is an honest error', deleteRemoteProfile('alice', 'ssh-nope').ok === false);
 }
 
-console.log('\n— a Daytona access string is stored, but never echoed —');
+console.log('\n- a Daytona access string is stored, but never echoed -');
 {
   const token = 'At2WqTIyeKZBKedyYw9UE8pDsGCYymJK';
   const saved = saveRemoteProfile('carol', {
@@ -128,14 +128,14 @@ console.log('\n— a Daytona access string is stored, but never echoed —');
   ok('no access string is written to any public listing', !JSON.stringify(listRemoteProfiles('carol')).includes(token));
 }
 
-console.log('\n— status and safe refusal paths —');
+console.log('\n- status and safe refusal paths -');
 {
   const status = remoteStatus('alice');
   ok('status names the Daytona gateway as a hint', status.defaults.host === 'ssh.app.daytona.io');
   ok('status reports whether OpenSSH exists as a boolean', typeof status.available === 'boolean');
   // Branch-aware: with OpenSSH the note explains BatchMode; without it, the
   // note must honestly say remote execution is unavailable (CI ships ssh,
-  // minimal sandboxes do not — both are correct behavior).
+  // minimal sandboxes do not - both are correct behavior).
   ok('status explains the auth model', status.available ? /BatchMode=yes/.test(status.note) : /OpenSSH is not installed/.test(status.note));
   ok('status lists the saved profiles', Array.isArray(status.profiles) && status.profiles.length === 0);
 

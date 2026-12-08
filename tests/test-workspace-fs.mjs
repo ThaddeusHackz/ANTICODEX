@@ -1,4 +1,4 @@
-// tests/test-workspace-fs.mjs — the real workspace folder: containment, policy
+// tests/test-workspace-fs.mjs - the real workspace folder: containment, policy
 // gating at the bridge, and honest exec behavior. Runs anywhere `npm test` runs;
 // exec assertions skip (loudly, not silently) when bash is absent.
 import fs from 'node:fs';
@@ -49,7 +49,7 @@ try {
   symlinkTested = true;
   const r = resolveInside(root, 'link/secret.txt');
   ok(r.error, 'symlinked folder cannot escape the workspace');
-} catch { /* platform without symlink rights — recorded below */ }
+} catch { /* platform without symlink rights - recorded below */ }
 
 // --- round trips ----------------------------------------------------------------
 eq(wsWrite(root, 'src/deep/a.js', 'export const x = 1;').ok, true, 'nested write creates parents');
@@ -98,7 +98,7 @@ if (hasBash) {
   const envCheck = await wsExec(root, { command: 'echo $HOME' });
   ok(envCheck.stdout.trim() === '' || path.resolve(envCheck.stdout.trim()) === path.resolve(root), 'HOME is the workspace, scrubbed');
 } else {
-  console.log('  (exec assertions SKIPPED: no bash on this machine — honest, not silent)');
+  console.log('  (exec assertions SKIPPED: no bash on this machine - honest, not silent)');
 }
 
 // --- bridge wiring: the policy must gate before any fs touch ----------------------------

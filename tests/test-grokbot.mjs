@@ -1,6 +1,6 @@
 // ANTICODEX GROK BOT: the bridge `grokbot` action (sessions, chat, key, gating)
 // exercised against the real server on loopback, plus static checks on the
-// standalone app (UI, mascot, shell, packaging). Fixtures only — no live keys.
+// standalone app (UI, mascot, shell, packaging). Fixtures only - no live keys.
 
 import { spawn } from 'node:child_process';
 import net from 'node:net';
@@ -53,7 +53,7 @@ for (let i = 0; i < 40 && !up; i++) {
 if (!up) { console.error('server did not start'); server.kill(); process.exit(1); }
 
 try {
-  console.log('\n— grokbot bridge action —');
+  console.log('\n- grokbot bridge action -');
   let r = await api('state');
   ok('state answers on loopback', r.status === 200 && r.data.ok === true);
   ok('state routes to the demo core with no keys', r.data.target && r.data.target.source === 'demo', JSON.stringify(r.data.target));
@@ -89,7 +89,7 @@ try {
   r = await api('load', { session_id: sid });
   ok('cleared session has one system message', r.data.session.messages.length === 1 && r.data.session.messages[0].role === 'system');
 
-  console.log('— validation & gating —');
+  console.log('- validation & gating -');
   r = await api('chat', { message: '   ' });
   ok('empty message is refused', r.status === 400 && r.data.ok === false);
   r = await api('load', { session_id: '../etc/passwd' });
@@ -115,7 +115,7 @@ try {
   r = await api('state');
   ok('deleted session is gone from the list', !r.data.sessions.some((s) => s.id === sid));
 
-  console.log('— standalone app files —');
+  console.log('- standalone app files -');
   const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
   ok('grokbot/package.json exists', fs.existsSync(path.join(ROOT, 'grokbot/package.json')));
   const pkg = JSON.parse(read('grokbot/package.json'));
@@ -143,7 +143,7 @@ try {
   ok('packager ships ui + api + lib', packager.includes("'ui'") && packager.includes("'api'") && packager.includes("'lib'"));
   ok('packager targets all five platforms', ['win32-x64', 'darwin-arm64', 'darwin-x64', 'linux-x64', 'linux-arm64'].every((t) => packager.includes(t)));
 
-  console.log('— shared grok store —');
+  console.log('- shared grok store -');
   const grok = await import('../lib/grok.js');
   ok('lib/grok exports deleteSession', typeof grok.deleteSession === 'function');
   ok('deleteSession refuses a bad id', grok.deleteSession('../x') === false);

@@ -45,7 +45,7 @@ const ARCHS = (archArg ? archArg.split(',') : ['arm64', 'x64']).map((s) => s.tri
 const VALID_ARCHS = ['arm64', 'x64', 'universal'];
 for (const arch of ARCHS) {
   if (!VALID_ARCHS.includes(arch)) {
-    console.error(`✗ unknown arch "${arch}" — use ${VALID_ARCHS.join(', ')}`);
+    console.error(`✗ unknown arch "${arch}" - use ${VALID_ARCHS.join(', ')}`);
     process.exit(1);
   }
 }
@@ -59,7 +59,7 @@ const SIGN = has('--sign') || Boolean(process.env.CODESIGN_IDENTITY);
 const OUT = path.join(ROOT, 'release');
 const PKG = JSON.parse(fs.readFileSync(path.join(HERE, 'package.json'), 'utf8'));
 const VERSION = String(PKG.version || '0.0.0');
-// The exact Electron the lockfile resolves — not the devDependency range. Pinning
+// The exact Electron the lockfile resolves - not the devDependency range. Pinning
 // the range's floor (31.3.1) while win/linux/IDE ship the locked patch (31.7.x)
 // means macOS users run a different engine than everyone else.
 const ELECTRON = (() => {
@@ -67,7 +67,7 @@ const ELECTRON = (() => {
     const lock = JSON.parse(fs.readFileSync(path.join(HERE, 'package-lock.json'), 'utf8'));
     const v = lock.packages?.['node_modules/electron']?.version;
     if (v) return String(v);
-  } catch { /* no lockfile — fall back to the declared range */ }
+  } catch { /* no lockfile - fall back to the declared range */ }
   return String(PKG.devDependencies?.electron || '31.3.1').replace(/^[^0-9]*/, '');
 })();
 const ICON = fs.existsSync(path.join(HERE, 'icons', 'icon.icns'))
@@ -101,7 +101,7 @@ const capture = (cmd, args, opts = {}) => {
   catch { return null; }
 };
 
-log(`ANTICODEX ${VERSION} — macOS packaging (${ARCHS.join(', ')})`);
+log(`ANTICODEX ${VERSION} - macOS packaging (${ARCHS.join(', ')})`);
 log(`  electron ${ELECTRON} · icon ${ICON || '(electron default)'}`);
 
 if (DRY_RUN) {
@@ -122,10 +122,10 @@ if (!SKIP_BUILD) {
   log('\n· building the web bundle (a stale dist ships a stale UI)');
   run('npm', ['run', 'build'], { cwd: ROOT });
 } else {
-  log('\n· skipping the web build (--skip-build) — web/dist must already be current');
+  log('\n· skipping the web build (--skip-build) - web/dist must already be current');
 }
 if (!fs.existsSync(path.join(ROOT, 'web', 'dist', 'index.html'))) {
-  console.error('✗ web/dist/index.html is missing — run without --skip-build');
+  console.error('✗ web/dist/index.html is missing - run without --skip-build');
   process.exit(1);
 }
 
@@ -179,7 +179,7 @@ for (const arch of ARCHS) {
 
   const appPath = path.join(OUT, NAME, 'ANTICODEX.app');
   if (!fs.existsSync(appPath)) {
-    console.error(`✗ expected ${appPath} — packager produced something else`);
+    console.error(`✗ expected ${appPath} - packager produced something else`);
     process.exit(1);
   }
   log(`  ✓ ${path.relative(ROOT, appPath)}`);
@@ -204,7 +204,7 @@ for (const arch of ARCHS) {
         run('xcrun', ['stapler', 'staple', appPath]);
         log('  ✓ notarised and stapled');
       } else {
-        log('  ! APPLE_ID / APPLE_TEAM_ID / APPLE_APP_PASSWORD not set — signed but NOT notarised');
+        log('  ! APPLE_ID / APPLE_TEAM_ID / APPLE_APP_PASSWORD not set - signed but NOT notarised');
       }
       try { fs.rmSync(zipForNotary, { force: true }); } catch { /* notary temp */ }
     }

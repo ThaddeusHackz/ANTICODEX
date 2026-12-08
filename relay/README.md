@@ -5,7 +5,7 @@ GitHub Actions job that does the fetching instead: a runner has open egress, so 
 can reach `chatgpt.com`, `claude.ai`, the vendors' CDNs and the Microsoft Store,
 measure what it finds, and write **facts** into `relay/out/`.
 
-What comes back is observation only — file inventories, counts, IPCs, imports,
+What comes back is observation only - file inventories, counts, IPCs, imports,
 sections, strings, hashes. No vendor binary, bundle or prompt is committed here.
 
 Stages (`RELAY_ONLY`):

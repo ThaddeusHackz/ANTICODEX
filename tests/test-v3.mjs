@@ -6,7 +6,7 @@ import { withMcpOwner, mcpOwner, ownsMcp, ownMcpRow, scopePredicate, publicMcp, 
 import { normalizeSite, parseSiteResponse, renderSite, sitePrompt, SITE_STYLES } from '../lib/sites.js';
 import { runTeam, TEAM_LIMITS } from '../lib/teams.js';
 let passed = 0; let failed = 0;
-async function test(name, fn) { try { await fn(); passed++; console.log('  ✓ ' + name); } catch (e) { failed++; console.log('  ✗ ' + name + ' — ' + e.message); } }
+async function test(name, fn) { try { await fn(); passed++; console.log('  ✓ ' + name); } catch (e) { failed++; console.log('  ✗ ' + name + ' - ' + e.message); } }
 const sample = { title: 'North Studio', headline: 'Ideas with room to grow.', summary: 'A small independent studio.', eyebrow: 'Made with care', cta: 'Explore our approach', sections: [{ title: 'Thoughtful work', body: 'Clear, useful design.' }, { title: 'A quieter process', body: 'Space for what matters.' }] };
 await test('site output is validated, not treated as executable HTML', () => { const v = normalizeSite({ ...sample, html: '<script>bad()</script>', sections: sample.sections }); assert.equal(v.html, undefined); assert.throws(() => normalizeSite({ ...sample, sections: [] })); assert.throws(() => normalizeSite({ ...sample, title: '' })); assert.throws(() => sitePrompt('x'.repeat(6001))); });
 await test('site parser accepts JSON and fenced JSON, rejects prose and oversized responses', () => { assert.equal(parseSiteResponse('```json\n' + JSON.stringify(sample) + '\n```').title, sample.title); assert.throws(() => parseSiteResponse('Done!')); assert.throws(() => parseSiteResponse('x'.repeat(30001))); });

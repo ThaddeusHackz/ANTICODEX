@@ -4,7 +4,7 @@ import { useApp } from '../lib/state.jsx';
 import * as api from '../lib/api.js';
 import { Facts, StatusPill } from '../ui.jsx';
 
-// Public APIs — Glasser's replacement, and the page that makes the agent's
+// Public APIs - Glasser's replacement, and the page that makes the agent's
 // `public_api` tool legible.
 //
 // Glasser sold "reach for this when a task needs external data" per call. This is
@@ -13,7 +13,7 @@ import { Facts, StatusPill } from '../ui.jsx';
 // result can be seen before an agent is trusted with it.
 //
 // Two honesty rules the page keeps:
-//   * `auth: unknown` is shown as unknown, never as "free" — an empty cell in the
+//   * `auth: unknown` is shown as unknown, never as "free" - an empty cell in the
 //     upstream table is not a promise that no key is needed;
 //   * a call that needs a key is refused with the reason and the alternative free
 //     endpoints in the same category, instead of an opaque 401.
@@ -83,7 +83,7 @@ export default function ApisPage() {
           <p className="sub">
             {stats?.count ? <><b>{stats.count.toLocaleString()}</b> free endpoints in {stats.categories} categories, from the{' '}
               <a href="https://github.com/public-apis/public-apis" target="_blank" rel="noreferrer">public-apis</a> catalogue (MIT).{' '}</> : 'Loading the catalogue… '}
-            The agent reaches these with the <code className="code-inline">public_api</code> tool — search in words, then call an id. No broker, no per-call fee.
+            The agent reaches these with the <code className="code-inline">public_api</code> tool - search in words, then call an id. No broker, no per-call fee.
           </p>
         </div>
         <div className="actions">
@@ -92,10 +92,10 @@ export default function ApisPage() {
       </div>
 
       <Facts items={[
-        { k: 'Endpoints', v: stats?.count ?? '—', d: `${stats?.categories ?? '—'} categories` },
-        { k: 'No key needed', v: stats?.no_auth ?? '—', d: 'callable right now' },
-        { k: 'HTTPS', v: stats?.tls?.https ?? '—', d: `${stats?.tls?.plain_http ?? 0} are plain http` },
-        { k: 'CORS', v: stats?.cors?.allows_browser ?? '—', d: 'usable from a browser' },
+        { k: 'Endpoints', v: stats?.count ?? '-', d: `${stats?.categories ?? '-'} categories` },
+        { k: 'No key needed', v: stats?.no_auth ?? '-', d: 'callable right now' },
+        { k: 'HTTPS', v: stats?.tls?.https ?? '-', d: `${stats?.tls?.plain_http ?? 0} are plain http` },
+        { k: 'CORS', v: stats?.cors?.allows_browser ?? '-', d: 'usable from a browser' },
         { k: 'Source', v: stats?.source?.commit ? String(stats.source.commit).slice(0, 8) : 'pinned', d: stats?.generated_at ? new Date(stats.generated_at).toLocaleDateString() : '' }
       ]} />
 
@@ -122,7 +122,7 @@ export default function ApisPage() {
           <label className="tiny row" style={{ gap: 5, alignItems: 'center' }}><input type="checkbox" checked={cors} onChange={(e) => setCors(e.target.checked)} aria-label="Browser-safe (CORS) only" /> browser-safe</label>
           <button className="btn small" onClick={() => search(q)} disabled={busy}>{busy ? 'Searching…' : 'Search'}</button>
         </div>
-        {result && <div className="tiny" style={{ marginTop: 6 }}>{result.total ? `${result.total.toLocaleString()} match${result.total === 1 ? '' : 'es'}${result.query ? ` for “${result.query}”` : ' — browsing all'}` : (result.note || 'No match. Try fewer words.')}</div>}
+        {result && <div className="tiny" style={{ marginTop: 6 }}>{result.total ? `${result.total.toLocaleString()} match${result.total === 1 ? '' : 'es'}${result.query ? ` for “${result.query}”` : ' - browsing all'}` : (result.note || 'No match. Try fewer words.')}</div>}
       </div>
 
       <div className="section split" style={{ gridTemplateColumns: 'minmax(0,1.5fr) minmax(0,1fr)' }}>
@@ -200,7 +200,7 @@ export default function ApisPage() {
             <div className="tiny" style={{ lineHeight: 1.7 }}>
               The model is given one tool, <code className="code-inline">public_api</code>, with three operations: search, call and
               categories. It searches in plain words, then calls the exact id it was given. If an endpoint needs a key it is told
-              which one and offered free alternatives in the same category — it never invents a key. This replaced the Glasser MCP
+              which one and offered free alternatives in the same category - it never invents a key. This replaced the Glasser MCP
               server: same job, no per-call cost, no vendor in the middle.
             </div>
           </div>

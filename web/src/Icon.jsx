@@ -48,10 +48,13 @@ const PATHS = {
   users: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2|M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8Z|M22 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8',
   clock: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z|M12 7v5l3 2',
   external: 'M14 4h6v6|M20 4l-9 9|M18 14v6H4V6h6',
-  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z|M15.5 8.5l-2 5-5 2 2-5 5-2Z'
+  compass: 'M12 21a9 9 0 1 0 0-18 9 9 0 0 0 0 18Z|M15.5 8.5l-2 5-5 2 2-5 5-2Z',
+  heart: 'M12 20.2 10.6 19C6.6 15.6 4 13.2 4 10.2 4 7.9 5.8 6 8.1 6c1.5 0 2.9.8 3.9 2.2C13 6.8 14.4 6 15.9 6 18.2 6 20 7.9 20 10.2c0 3-2.6 5.4-6.6 8.8L12 20.2Z',
+  panelCollapse: 'M4 5h16v14H4z|M9 5v14|M15 12h-6|M11.5 9.5 9 12l2.5 2.5',
+  panelExpand: 'M4 5h16v14H4z|M9 5v14|M9 12h6|M12.5 9.5 15 12l-2.5 2.5'
 };
 
-export default function Icon({ name, size = 18, strokeWidth = 1.7, className = '', title }) {
+export default function Icon({ name, size = 18, strokeWidth = 1.5, className = '', title }) {
   const paths = String(PATHS[name] || PATHS.chat).split('|');
   return (
     <svg

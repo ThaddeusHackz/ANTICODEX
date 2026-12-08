@@ -101,13 +101,13 @@ one product: the same renderer, the same `api/bridge.js`, the same version numbe
 
 ## Verification
 
-- `npm run build` — the bundle that ships in the .exe and on Vercel.
-- `npm test` — **24 suites, 2,066 assertions, 0 failures**, including
+- `npm run build` - the bundle that ships in the .exe and on Vercel.
+- `npm test` - **24 suites, 2,066 assertions, 0 failures**, including
   `test-brands.mjs` (58), `test-studios.mjs` (75), `test-atlas.mjs` (139),
   `test-agent.mjs` (128) and `test-a11y.mjs` (46). The mount suite adds 16 checks
   that seed Images, Video, Library, Connectors and Settings and assert real
   logos, restored jobs and printed provider errors.
-- `node tests/test-web-mount.mjs` — 173 passed: every page renders with the
+- `node tests/test-web-mount.mjs` - 173 passed: every page renders with the
   real bundle, and the model-picker dialog is observed through its portal.
 - The Numes host was **not reachable from the build machine** on 2026-11-16:
   TLS to `api.numes.ai` was reset by its Cloudflare edge. The provider is

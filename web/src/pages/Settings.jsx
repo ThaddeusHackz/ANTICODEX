@@ -11,7 +11,7 @@ function ProviderCard({ def, onSave, onSaved, onPickModel, notify }) {
   const [key, setKey] = useState('');
   const [endpoint, setEndpoint] = useState(def.endpoint);
   const [out, setOut] = useState('');
-  const [kind, setKind] = useState('');        // ok | bad | net — what the last probe proved
+  const [kind, setKind] = useState('');        // ok | bad | net - what the last probe proved
   const [models, setModels] = useState(def.models || []);
   const [busy, setBusy] = useState(false);
 
@@ -36,14 +36,14 @@ function ProviderCard({ def, onSave, onSaved, onPickModel, notify }) {
         if (onSaved) onSaved();
       } else if (t?.verdict === 'model') {
         setKind('ok');   // authenticated fine; the probe model just is not served here
-        setOut('✓ key accepted — the test model was not listed, so press Sync models and pick one that exists');
+        setOut('✓ key accepted - the test model was not listed, so press Sync models and pick one that exists');
         if (onSaved) onSaved();
       } else if (t?.verdict === 'unreachable') {
         setKind('net');
         setOut(`⚠ ${t.error || 'this server could not reach the provider'}`);
       } else {
         setKind('bad');
-        setOut(`✗ ${t?.error || 'the provider rejected this key'}${t?.settings_link ? ' (keys are per account — paste it again)' : ''}`);
+        setOut(`✗ ${t?.error || 'the provider rejected this key'}${t?.settings_link ? ' (keys are per account - paste it again)' : ''}`);
       }
     } catch (e) { setKind('bad'); setOut(`✗ probe failed: ${e.message || e}`); }
     finally { setBusy(false); }
@@ -73,7 +73,7 @@ function ProviderCard({ def, onSave, onSaved, onPickModel, notify }) {
       if (r.ok) {
         setKind('ok');
         setModels(r.models);
-        setOut(`✓ ${r.models.length} live models${r.source === 'cache' ? ' (cached)' : ''} — the model menu lists them all, click one to use it`);
+        setOut(`✓ ${r.models.length} live models${r.source === 'cache' ? ' (cached)' : ''} - the model menu lists them all, click one to use it`);
         if (onSaved) onSaved();
       } else {
         setKind(r.verdict === 'unreachable' ? 'net' : 'bad');
@@ -117,7 +117,7 @@ function ProviderCard({ def, onSave, onSaved, onPickModel, notify }) {
         <div className="row" style={{ marginTop: 10, gap: 5, maxHeight: 130, overflowY: 'auto' }}>
           {models.slice(0, 40).map((m) => (
             <button
-              key={m.id} className="pill model-chip" title={`${m.id} — click to use in chat`} style={{ fontWeight: 600 }}
+              key={m.id} className="pill model-chip" title={`${m.id} - click to use in chat`} style={{ fontWeight: 600 }}
               onClick={() => {
                 const ref = `${def.id}::${m.id}`;
                 if (onPickModel) { onPickModel(ref); notify(`Model set: ${m.label || m.id}`); }
@@ -126,7 +126,7 @@ function ProviderCard({ def, onSave, onSaved, onPickModel, notify }) {
               {m.label || m.id}{m.vision ? ' ◉' : ''}{m.reasoning ? ' ∞' : ''}{m.live ? ' ✓' : ''}
             </button>
           ))}
-          {models.length > 40 && <span className="tiny">+{models.length - 40} more — the model menu lists them all</span>}
+          {models.length > 40 && <span className="tiny">+{models.length - 40} more - the model menu lists them all</span>}
         </div>
       )}
     </div>
@@ -189,7 +189,7 @@ function MyKeysPanel() {
       <h3 style={{ marginTop: 0 }}>Your API keys</h3>
       <p className="small" style={{ color: 'var(--text-2)' }}>
         ANTICODEX works out of the box on the built-in key pool. Paste <strong>your own</strong> key and it
-        automatically replaces the built-in one — for <strong>your account only</strong> (linked to {user?.email || 'your email'}).
+        automatically replaces the built-in one - for <strong>your account only</strong> (linked to {user?.email || 'your email'}).
         Remove it any time to fall back to the default.
       </p>
       <div className="grid-2">
@@ -210,7 +210,7 @@ function MyKeysPanel() {
           try {
             const r = await userKeys.save(keyEnv, value.trim());
             if (r.ok === false) { notify(r.error || 'failed'); return; }
-            notify(r.message || 'Saved — your key now replaces the default');
+            notify(r.message || 'Saved - your key now replaces the default');
             setValue('');
             await refresh();
           } catch (e) { notify(e.message); }
@@ -239,7 +239,7 @@ function MyKeysPanel() {
 
 function githubNote(cfg) {
   const mode = cfg?.features?.github_login;
-  if (mode === 'oauth') return 'Ready — one click signs you in with GitHub';
+  if (mode === 'oauth') return 'Ready - one click signs you in with GitHub';
   if (mode === 'setup') return 'Almost: finish the GitHub OAuth App (Client ID + secret) in Admin → Keys';
   return 'Set GITHUB_CLIENT_ID/SECRET in Admin → Keys to enable';
 }
@@ -323,7 +323,7 @@ export default function SettingsPage() {
 
   // Accept = stage the release zip (download + extract) if it is not staged yet,
   // then apply (which quits so the detached helper can swap files and relaunch).
-  // Every transition reflects a real result — no spinner while nothing is running.
+  // Every transition reflects a real result - no spinner while nothing is running.
   async function acceptUpdate() {
     if (!desktop) return;
     setUpdateError(null);
@@ -372,12 +372,12 @@ export default function SettingsPage() {
     if (!key) return notify('Paste an API key first');
     // Your key goes to your ACCOUNT (which is what chat/search/image/video
     // resolve server-side) plus the desktop keychain when installed. It used to
-    // be written to server-global config — read-only on serverless, silently
+    // be written to server-global config - read-only on serverless, silently
     // failing, and then reporting "key saved" anyway. That is why a pasted
     // NVIDIA key looked like nothing happened.
     const r = await storeKey(def.key_env, key);
     if (!r.ok) { notify(r.error || 'Could not store that key'); return r; }
-    notify(`Saved to ${r.scopes.join(' + ')} — ${def.name} is ready. Pick a model in the top bar.`);
+    notify(`Saved to ${r.scopes.join(' + ')} - ${def.name} is ready. Pick a model in the top bar.`);
     refresh();
     return r;
     // the top-bar picker reads cfg.providers: re-pull config so the new key flips
@@ -428,7 +428,7 @@ export default function SettingsPage() {
               <ProviderCard
                 key={def.id} def={def} onSave={saveKey} notify={notify}
                 onSaved={() => api('config').then((c) => setCfg && setCfg(c)).catch(() => {})}
-                onPickModel={(ref) => { setModel(ref); notify(`Model set — ${ref.split('::').slice(1).join('::')}`); }}
+                onPickModel={(ref) => { setModel(ref); notify(`Model set - ${ref.split('::').slice(1).join('::')}`); }}
               />
             ))}
           </div>
@@ -437,7 +437,7 @@ export default function SettingsPage() {
             <h3>Custom endpoint (Claude-desktop Developer mode)</h3>
             <p className="sub">
               Any OpenAI-/Anthropic-compatible gateway: endpoint + key + type, then test the models.
-              The key is stored with your account (and in the desktop keychain on this device) — never in
+              The key is stored with your account (and in the desktop keychain on this device) - never in
               this row, because a list of endpoints is not a place for a secret.
             </p>
             {gatewayNote && <div className="pc-verdict tiny net" style={{ marginBottom: 10 }}>{gatewayNote}</div>}
@@ -451,10 +451,10 @@ export default function SettingsPage() {
               if (v.api_key) {
                 const r = await storeKey(key_env, v.api_key).catch(() => null);
                 notify(r?.ok
-                  ? `Gateway saved — key stored with ${r.scopes.join(' + ')}`
-                  : `Gateway saved — its key could not be stored (${r?.error || 'sign in first'}), so paste it into the card below`);
+                  ? `Gateway saved - key stored with ${r.scopes.join(' + ')}`
+                  : `Gateway saved - its key could not be stored (${r?.error || 'sign in first'}), so paste it into the card below`);
               } else {
-                notify('Gateway saved — press Sync models on its card to list what it serves');
+                notify('Gateway saved - press Sync models on its card to list what it serves');
               }
               refresh();
               api('config').then((c) => setCfg && setCfg(c)).catch(() => {});
@@ -473,7 +473,7 @@ export default function SettingsPage() {
                     endpoint: c.endpoint,
                     key_env: c.key_env || '',
                     placeholder: 'optional gateway key',
-                    note: live.models_note || 'Added on this device — its /models list is the source of truth',
+                    note: live.models_note || 'Added on this device - its /models list is the source of truth',
                     configured: Boolean(live.configured),
                     models_verified: Boolean(live.models_verified),
                     models: live.models?.length ? live.models : (c.default_model && c.default_model !== 'default' ? [{ id: c.default_model, label: c.default_model }] : [])
@@ -483,7 +483,7 @@ export default function SettingsPage() {
                       <ProviderCard
                         def={def} onSave={saveKey} notify={notify}
                         onSaved={() => { refresh(); api('config').then((x) => setCfg && setCfg(x)).catch(() => {}); }}
-                        onPickModel={(ref) => { setModel(ref); notify(`Model set — ${ref.split('::').slice(1).join('::')}`); }}
+                        onPickModel={(ref) => { setModel(ref); notify(`Model set - ${ref.split('::').slice(1).join('::')}`); }}
                       />
                       <button className="btn small ghost" onClick={() => { writeCustoms(customs.filter((x) => x.id !== c.id)); notify('Gateway removed from this device'); }}>
                         Remove gateway
@@ -505,11 +505,11 @@ export default function SettingsPage() {
             </p>
             {/* This used to be a <select> over the catalog baked into the bundle:
                 a gateway's real ids never appeared, and a retired catalog id was
-                still listed as if it worked. Same picker as the top bar — search,
+                still listed as if it worked. Same picker as the top bar - search,
                 Sync models, and only live ids are picked without a warning. */}
             <div className="row" style={{ marginTop: 10 }}>
               <ModelPicker />
-              <button className="btn small ghost" onClick={() => { setModel('anticodex/demo-core'); notify('Default model set — ANTICODEX Demo Core'); }}>
+              <button className="btn small ghost" onClick={() => { setModel('anticodex/demo-core'); notify('Default model set - ANTICODEX Demo Core'); }}>
                 Use Demo Core
               </button>
             </div>
@@ -519,7 +519,7 @@ export default function SettingsPage() {
 
       {tab === 'search' && (
         <div className="card">
-          <h3>Web search — Tavily + Exa</h3>
+          <h3>Web search - Tavily + Exa</h3>
           <p className="sub">ANTICODEX uses Tavily and Exa for live web search (owner-approved to ship inside the product).</p>
           <Field label="Tavily API key"><input type="password" placeholder="tvly-…" id="tavily" /></Field>
           <Field label="Exa API key"><input type="password" placeholder="exa-…" id="exa" /></Field>
@@ -537,7 +537,7 @@ export default function SettingsPage() {
       {tab === 'media' && (
         <>
           <div className="card">
-            <h3>Cloudflare Workers AI — Flux images</h3>
+            <h3>Cloudflare Workers AI - Flux images</h3>
             <p className="sub">schnell/dev image generation on your Cloudflare account.</p>
             <Field label="Account ID"><input placeholder="hex account id" id="cfacct" /></Field>
             <Field label="API token (Workers AI:run)"><input type="password" placeholder="token" id="cftok" /></Field>
@@ -549,7 +549,7 @@ export default function SettingsPage() {
             }}>Save Flux settings</button>
           </div>
           <div className="card">
-            <h3>MiniMax Hailuo — video (H3)</h3>
+            <h3>MiniMax Hailuo - video (H3)</h3>
             <p className="sub">Unlimited video generation on your MiniMax key.</p>
             <Field label="MiniMax API key"><input type="password" id="mmkey" /></Field>
             <Field label="Group ID (optional)"><input id="mmgrp" /></Field>
@@ -591,14 +591,14 @@ export default function SettingsPage() {
           <div className="perm-row">
             <div>
               <div style={{ fontWeight: 700, fontSize: 13 }}>Email verification</div>
-              <div className="tiny">{cfg?.features?.email_verification_required ? 'Required before sign-in on this server' : 'Not required — you keep access to your account even if the mailer is down'}</div>
+              <div className="tiny">{cfg?.features?.email_verification_required ? 'Required before sign-in on this server' : 'Not required - you keep access to your account even if the mailer is down'}</div>
             </div>
             <Pill kind={cfg?.features?.email_verification_required ? 'warn' : 'ok'}>{cfg?.features?.email_verification_required ? 'gated' : 'off'}</Pill>
           </div>
           <div className="perm-row">
             <div>
               <div style={{ fontWeight: 700, fontSize: 13 }}>Account role</div>
-              <div className="tiny">{isIde ? 'Local workspace — accounts are removed from the IDE' : user ? (user.role === 'admin' ? 'Administrator — full access to the app and the desktop build' : 'Member') : 'Signed out'}</div>
+              <div className="tiny">{isIde ? 'Local workspace - accounts are removed from the IDE' : user ? (user.role === 'admin' ? 'Administrator - full access to the app and the desktop build' : 'Member') : 'Signed out'}</div>
             </div>
             {!isIde && <button className="btn" onClick={() => { signOut(); nav('/login'); }}>Sign out</button>}
           </div>
@@ -629,7 +629,7 @@ export default function SettingsPage() {
                   onClick={acceptUpdate}
                 >
                   {updateStage === 'downloading' ? 'Downloading…'
-                    : updateStage === 'applying' ? 'Applying — restarting…'
+                    : updateStage === 'applying' ? 'Applying - restarting…'
                     : updateStage === 'ready' ? `Apply v${availableUpdate.version}`
                     : `Accept & update to v${availableUpdate.version}`}
                 </button>
@@ -639,9 +639,9 @@ export default function SettingsPage() {
                 {updateStage === 'idle' && `Downloads the v${availableUpdate.version} release, extracts it into your app data folder, then restarts ANTICODEX onto it.`}
                 {updateStage === 'downloading' && 'Downloading the release and extracting it into the app data folder.'}
                 {updateStage === 'ready' && 'Downloaded and staged. Applying restarts ANTICODEX to swap in the update.'}
-                {updateStage === 'applying' && 'The updater runs outside the app now — ANTICODEX reopens itself once the files are swapped.'}
+                {updateStage === 'applying' && 'The updater runs outside the app now - ANTICODEX reopens itself once the files are swapped.'}
                 {updateStage === 'error' && updateError && (
-                  <span> {updateError.error}{updateError.fix ? ` — ${updateError.fix}` : ''} <a href={availableUpdate.url || '#'} target="_blank" rel="noreferrer">Download from GitHub</a></span>
+                  <span> {updateError.error}{updateError.fix ? ` - ${updateError.fix}` : ''} <a href={availableUpdate.url || '#'} target="_blank" rel="noreferrer">Download from GitHub</a></span>
                 )}
               </div>
             </div>
@@ -665,7 +665,7 @@ export default function SettingsPage() {
                 Keys you save in the app stay on this machine and are used for its own calls (no CORS).{' '}
                 {desktop
                   ? keychain?.encrypted === false
-                    ? 'This OS gave the app no secure storage, so they are written to your user profile unprotected — that is a fact, not a setting.'
+                    ? 'This OS gave the app no secure storage, so they are written to your user profile unprotected - that is a fact, not a setting.'
                     : 'Protected by the OS (Windows DPAPI / macOS Keychain / libsecret), so the file is unreadable outside this user account.'
                   : 'Install the desktop app to keep keys off a server entirely.'}
               </div>
@@ -688,7 +688,7 @@ export default function SettingsPage() {
           <div className="perm-row">
             <div>
               <div style={{ fontWeight: 700, fontSize: 13 }}>Computer-use bridge</div>
-              <div className="tiny">Mouse, keyboard, screen vision, installs — handled by the desktop companion</div>
+              <div className="tiny">Mouse, keyboard, screen vision, installs - handled by the desktop companion</div>
             </div>
             <Pill kind={desktop ? 'ok' : 'warn'}>{desktop ? 'connected' : 'install desktop app'}</Pill>
           </div>
@@ -720,7 +720,7 @@ function CustomProviderForm({ onSave }) {
             .catch((e) => ({ ok: false, error: e?.data?.error || e.message }));
           setOut(r.ok
             ? `✓ ${r.message || 'reachable'} ${r.models?.length ? `· ${r.models.length} models this key can list` : ''}`
-            : `✗ ${r.error || r.status}${r.verdict === 'unreachable' ? ' — this server cannot reach that address; a LAN endpoint needs the desktop app' : ''}`);
+            : `✗ ${r.error || r.status}${r.verdict === 'unreachable' ? ' - this server cannot reach that address; a LAN endpoint needs the desktop app' : ''}`);
         }}>Test</button>
         {out && <span className="tiny">{out}</span>}
       </div>

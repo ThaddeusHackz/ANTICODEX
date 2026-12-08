@@ -4,7 +4,7 @@
     <img alt="ANTICODEX" src="https://raw.githubusercontent.com/ThaddeusHackz/ANTICODEX/main/web/public/brand/anticodex-lockup-ink.svg" width="300" />
   </picture>
   <br />
-  <sub><b>ANTICODEX SDK</b> — the typed, zero-dependency ESM client behind the CLI and the desktop shell</sub>
+  <sub><b>ANTICODEX SDK</b> - the typed, zero-dependency ESM client behind the CLI and the desktop shell</sub>
 </p>
 
 # ANTICODEX SDK development preview

@@ -1,4 +1,4 @@
-/* ANTICODEX GROK BOT — messenger client. A thin, dependency-free UI over the
+/* ANTICODEX GROK BOT - messenger client. A thin, dependency-free UI over the
    bridge's `grokbot` action. Sessions persist on disk (shared with the CLI). */
 (function () {
   'use strict';
@@ -112,22 +112,22 @@
         '<select id="modelSelect"><option value="">Auto (key routing)</option>' + modelOpts + '</select>' +
         '<div class="hint">Auto: your xAI key first, then any configured provider, then the demo core.</div></div>' +
       '<div class="panel-section">Connection</div>' +
-      '<div class="fact"><span class="k">Routing</span><span class="v">' + esc(t ? t.source : '—') + '</span></div>' +
-      '<div class="fact"><span class="k">Target</span><span class="v">' + esc(t ? t.ref : '—') + '</span></div>' +
+      '<div class="fact"><span class="k">Routing</span><span class="v">' + esc(t ? t.source : '-') + '</span></div>' +
+      '<div class="fact"><span class="k">Target</span><span class="v">' + esc(t ? t.ref : '-') + '</span></div>' +
       (s ? '<div class="fact"><span class="k">Session</span><span class="v">' + esc(s.id) + '</span></div>' +
            '<div class="fact"><span class="k">Turns</span><span class="v">' + (s.turns || 0) + '</span></div>' : '') +
       '<div class="panel-section">Add a key</div>' +
       '<div class="field"><label for="keyEnv">Provider key slot</label>' +
         '<select id="keyEnv">' +
-          '<option value="XAI_API_KEY">xAI (Grok) — XAI_API_KEY</option>' +
-          '<option value="NVIDIA_API_KEY">NVIDIA NIM — NVIDIA_API_KEY</option>' +
-          '<option value="OPENAI_API_KEY">OpenAI — OPENAI_API_KEY</option>' +
-          '<option value="ANTHROPIC_API_KEY">Anthropic — ANTHROPIC_API_KEY</option>' +
-          '<option value="GEMINI_API_KEY">Gemini — GEMINI_API_KEY</option>' +
-          '<option value="DEEPSEEK_API_KEY">DeepSeek — DEEPSEEK_API_KEY</option>' +
+          '<option value="XAI_API_KEY">xAI (Grok) - XAI_API_KEY</option>' +
+          '<option value="NVIDIA_API_KEY">NVIDIA NIM - NVIDIA_API_KEY</option>' +
+          '<option value="OPENAI_API_KEY">OpenAI - OPENAI_API_KEY</option>' +
+          '<option value="ANTHROPIC_API_KEY">Anthropic - ANTHROPIC_API_KEY</option>' +
+          '<option value="GEMINI_API_KEY">Gemini - GEMINI_API_KEY</option>' +
+          '<option value="DEEPSEEK_API_KEY">DeepSeek - DEEPSEEK_API_KEY</option>' +
         '</select></div>' +
       '<div class="field"><label for="keyVal">API key</label>' +
-        '<input id="keyVal" type="password" placeholder="paste key — write-only, never echoed" autocomplete="off" />' +
+        '<input id="keyVal" type="password" placeholder="paste key - write-only, never echoed" autocomplete="off" />' +
         '<div class="hint">Stored on this machine only. The next message proves it works.</div></div>' +
       '<button class="btn primary block" id="saveKey">Save key</button>' +
       (s ? '<div class="panel-section">This bot</div>' +
@@ -228,7 +228,7 @@
       if (r.ok) {
         S.activeId = r.session_id;
         S.messages.push({ role: 'assistant', content: r.text });
-        if (r.demo) $('composerHint').textContent = 'Demo core answer — add a key in the bot panel for real model output.';
+        if (r.demo) $('composerHint').textContent = 'Demo core answer - add a key in the bot panel for real model output.';
         else $('composerHint').textContent = '';
         renderMessages();
         refreshState().then(function () { renderHead(); });

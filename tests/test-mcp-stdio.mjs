@@ -2,7 +2,7 @@
 //
 // The bridge used to speak HTTP/SSE only, so a local server such as REA
 // (`npx -y rea-agents mcp`) could be listed in the catalogue but never actually
-// connected — "Connect" would try to POST to the string "stdio:rea". These tests
+// connected - "Connect" would try to POST to the string "stdio:rea". These tests
 // pin the real transport: spawn, initialize, tools/list, tools/call, cleanup,
 // both framings, and the launch-spec allowlist that stops a request from
 // choosing a command.
@@ -230,7 +230,7 @@ if (failed) process.exit(1);
   for (const id of ['figma', 'shadcn', 'playwright', 'chrome-devtools', 'neon', 'prisma', 'firecrawl', 'sequential-thinking']) {
     ok(`catalogue carries ${id}`, byId.has(id));
   }
-  // A local entry is only usable if it resolves to a launch spec — the URL alone
+  // A local entry is only usable if it resolves to a launch spec - the URL alone
   // would throw "no launch spec in this build" at connect time.
   for (const c of MCP_CATALOG.filter((x) => x.stdio)) {
     const spec = stdioSpec(c.url);

@@ -5,6 +5,7 @@ import { Routes, Route, Navigate } from 'react-router-dom';
 import { useApp, loadThreads, mergeThreads } from './lib/state.jsx';
 import * as api from './lib/api.js';
 import { Brand, Toast, CommandPalette } from './ui.jsx';
+import Icon, { ICON_NAMES } from './Icon.jsx';
 import ModelPicker from './ModelPicker.jsx';
 import EffortPicker from './EffortPicker.jsx';
 import ChatPage from './pages/Chat.jsx';
@@ -41,55 +42,57 @@ import { LoginPage, SignupPage, ForgotPage, ResetPage, VerifyPage, CallbackPage,
 // The rail. Order is the spec the product is judged against (see
 // lib/qoder-fieldkit.js → NAV_SPEC, which is what this list mirrors): the things
 // you do every day at the top, the workspace tools in the middle, the settings and
-// evidence at the bottom. Icons are monochrome glyphs so they line up at 64px.
+// evidence at the bottom. Icons come from Icon.jsx: one 24x24 stroked SVG set,
+// 1.5px stroke, monochrome, so every icon sits on the same baseline at every
+// size and renders identically on macOS, Windows and Linux.
 // ---------------------------------------------------------------------------
 // The rail, in the order it was specified:
 //
-//   ＋ New chat / ⌕ Search chats / ▤ Library
-//   ⌗ Chat / ⌘ Codex / ✳ Agent Studio
-//   Workspace: ⌥ Sandbox, ▦ Images, ▶ Video, ⇄ Connectors, ▣ Computer Use,
-//              ✦ Skills, ⟲ REA, ◈ Qoder, ⇪ Bring your setup
+//   New chat / Search chats / Library
+//   Chat / Codex / Agent Studio
+//   Workspace: Sandbox, Images, Video, Connectors, Computer Use,
+//              Skills, REA, Qoder, Bring your setup
 //   Chats
 //
 // `tests/test-web-mount.mjs` asserts that order and that no destination appears
-// twice — Library used to be in both the top actions and the Workspace group, which
+// twice - Library used to be in both the top actions and the Workspace group, which
 // reads as two different pages.
 const NAV_TOP = [
-  { to: '/', icon: '⌗', label: 'Chat', end: true, title: 'Multi-model chat' },
-  { to: '/codex', icon: '⌘', label: 'Codex', title: 'Code workspace' },
-  { to: '/studio', icon: '✳', label: 'Agent Studio', title: 'Plans, memory, skills, tool log' }
+  { to: '/', icon: 'chat', label: 'Chat', end: true, title: 'Multi-model chat' },
+  { to: '/codex', icon: 'codex', label: 'Codex', title: 'Code workspace' },
+  { to: '/studio', icon: 'spark', label: 'Agent Studio', title: 'Plans, memory, skills, tool log' }
 ];
 
 const NAV_WORKSPACE = [
-  { to: '/teams', icon: '◌', label: 'Agent Teams', title: 'Independent perspectives and a lead synthesis' },
-  { to: '/sites', icon: '▧', label: 'Sites', title: 'Generate, privately preview and export static sites' },
-  { to: '/sandbox', icon: '⌥', label: 'Sandbox', title: 'Run code locally or on Daytona' },
-  { to: '/images', icon: '▦', label: 'Images', title: 'Flux image generation' },
-  { to: '/video', icon: '▶', label: 'Video', title: 'Hailuo text-to-video' },
-  { to: '/mcp', icon: '⇄', label: 'Connectors', title: 'MCP servers' },
-  { to: '/computer', icon: '▣', label: 'Computer Use', title: 'Screen + input control' },
-  { to: '/skills', icon: '✦', label: 'Skills', title: 'Indexed skill atlas' },
-  { to: '/rea', icon: '⟲', label: 'REA', title: 'Reverse Engineer Anything' },
-  { to: '/qoder', icon: '◈', label: 'Qoder', title: 'Qoder field guide' },
-  { to: '/setup', icon: '⇪', label: 'Bring your setup', title: 'Import Codex/Claude config' }
+  { to: '/teams', icon: 'users', label: 'Agent Teams', title: 'Independent perspectives and a lead synthesis' },
+  { to: '/sites', icon: 'globe', label: 'Sites', title: 'Generate, privately preview and export static sites' },
+  { to: '/sandbox', icon: 'sandbox', label: 'Sandbox', title: 'Run code locally or on Daytona' },
+  { to: '/images', icon: 'images', label: 'Images', title: 'Flux image generation' },
+  { to: '/video', icon: 'video', label: 'Video', title: 'Hailuo text-to-video' },
+  { to: '/mcp', icon: 'connectors', label: 'Connectors', title: 'MCP servers' },
+  { to: '/computer', icon: 'computer', label: 'Computer Use', title: 'Screen + input control' },
+  { to: '/skills', icon: 'skills', label: 'Skills', title: 'Indexed skill atlas' },
+  { to: '/rea', icon: 'rea', label: 'REA', title: 'Reverse Engineer Anything' },
+  { to: '/qoder', icon: 'qoder', label: 'Qoder', title: 'Qoder field guide' },
+  { to: '/setup', icon: 'setup', label: 'Bring your setup', title: 'Import Codex/Claude config' }
 ];
 
 // Beyond the specified rail: the everyday surfaces that are not daily workspace
 // tools. Internal diagnostics (Codex parity, Evidence, Model health) are NOT
-// rail clutter — they live behind Settings → Diagnostics and stay reachable from
+// rail clutter - they live behind Settings → Diagnostics and stay reachable from
 // the command palette (⌘K). The routes themselves are unchanged.
 const NAV_INTEL = [
-  { to: '/agent', icon: '⚙', label: 'Agent', title: 'OpenCode-style agent: read, write, edit, bash on Daytona' },
-  { to: '/apis', icon: '⛁', label: 'Public APIs', title: '2,335 free endpoints the agent can call' },
-  { to: '/install', icon: '⤓', label: 'Install', title: 'macOS app, iPhone app, PWA' }
+  { to: '/agent', icon: 'terminal', label: 'Agent', title: 'OpenCode-style agent: read, write, edit, bash on Daytona' },
+  { to: '/apis', icon: 'grid', label: 'Public APIs', title: '2,335 free endpoints the agent can call' },
+  { to: '/install', icon: 'download', label: 'Install', title: 'macOS app, iPhone app, PWA' }
 ];
 
 // Diagnostic surfaces, demoted from the rail to Settings → Diagnostics. Kept as
 // data so the Settings panel, the footer shortcut and the breadcrumb agree.
 const NAV_DIAGNOSTICS = [
-  { to: '/parity', icon: '◎', label: 'Codex parity', title: 'Every crate, and where we implement it' },
-  { to: '/evidence', icon: '⌸', label: 'Evidence', title: 'The reverse-engineering record' },
-  { to: '/model-health', icon: '♥', label: 'Model health', title: 'Which model ids actually answer' }
+  { to: '/parity', icon: 'compass', label: 'Codex parity', title: 'Every crate, and where we implement it' },
+  { to: '/evidence', icon: 'file', label: 'Evidence', title: 'The reverse-engineering record' },
+  { to: '/model-health', icon: 'heart', label: 'Model health', title: 'Which model ids actually answer' }
 ];
 
 function groupThreads(list) {
@@ -112,9 +115,10 @@ function NavButton({ item, active, railed, count, onClick }) {
     <button
       className={`nav-item ${active ? 'active' : ''}`}
       onClick={onClick}
+      aria-label={item.label}
       title={railed ? item.title || item.label : item.title || undefined}
     >
-      <span className="ico" aria-hidden="true">{item.icon}</span>
+      <span className="ico" aria-hidden="true"><Icon name={item.icon} size={17} strokeWidth={1.5} /></span>
       <span className="label">{item.label}</span>
       {count != null && <span className="nav-count">{count}</span>}
     </button>
@@ -128,8 +132,8 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
   const nav = useNavigate();
   const loc = useLocation();
   // The thread list lives in Shell so the rail and chat search cannot disagree
-  // about what exists. It used to be two copies — the rail's (server + local) and
-  // Shell's (local only) — so searching found only chats written on this device.
+  // about what exists. It used to be two copies - the rail's (server + local) and
+  // Shell's (local only) - so searching found only chats written on this device.
   const [menuOpen, setMenuOpen] = useState(false);
   const groups = useMemo(() => groupThreads(threads || []), [threads]);
   const isActive = (item) => (item.end ? loc.pathname === item.to : loc.pathname === item.to || loc.pathname.startsWith(item.to + '/'));
@@ -143,22 +147,22 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
         </button>
         <div className="between" />
         {wide && (
-          <button className="icon-btn" title="Command palette (⌘K)" onClick={onOpenPalette}>⌕</button>
+          <button className="icon-btn" aria-label="Command palette" title="Command palette (⌘K)" onClick={onOpenPalette}><Icon name="search" size={16} strokeWidth={1.5} /></button>
         )}
         {wide ? (
-          <button className="icon-btn" title="Collapse to icons" onClick={() => setRailed(true)}>⇤</button>
+          <button className="icon-btn" aria-label="Collapse sidebar" title="Collapse to icons" onClick={() => setRailed(true)}><Icon name="panelCollapse" size={16} strokeWidth={1.5} /></button>
         ) : (
-          <button className="icon-btn" title="Expand" onClick={() => { setRailed(false); setSidebarOpen(true); }}>⇥</button>
+          <button className="icon-btn" aria-label="Expand sidebar" title="Expand" onClick={() => { setRailed(false); setSidebarOpen(true); }}><Icon name="panelExpand" size={16} strokeWidth={1.5} /></button>
         )}
       </div>
 
       <div className="sidebar-scroll">
-        {/* New chat / search / library — the three actions above the sections */}
+        {/* New chat / search / library - the three actions above the sections */}
         {/* A monotonically increasing counter, not a timestamp: two taps in the
             same millisecond must still be two distinct navigations. */}
-        <NavButton item={{ icon: '＋', label: 'New chat' }} railed={railed} onClick={() => nav(`/?new=${++newChatCounter.current}`)} />
-        <NavButton item={{ icon: '⌕', label: 'Search chats' }} railed={railed} onClick={onSearch} active={searching} />
-        <NavButton item={{ icon: '▤', label: 'Library' }} railed={railed} active={loc.pathname === '/library'} onClick={() => nav('/library')} />
+        <NavButton item={{ icon: 'plus', label: 'New chat' }} railed={railed} onClick={() => nav(`/?new=${++newChatCounter.current}`)} />
+        <NavButton item={{ icon: 'search', label: 'Search chats' }} railed={railed} onClick={onSearch} active={searching} />
+        <NavButton item={{ icon: 'library', label: 'Library' }} railed={railed} active={loc.pathname === '/library'} onClick={() => nav('/library')} />
 
         <div style={{ height: 6 }} />
         {NAV_TOP.map((item) => (
@@ -194,7 +198,7 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
                 <>
                   {(searchGroups?.groups || []).map((g) => (
                     <div key={g.id} className="thread-group">
-                      <div className="tiny thread-group-label"><span aria-hidden="true">{g.icon}</span> {g.label} · {g.items.length}</div>
+                      <div className="tiny thread-group-label"><Icon name={ICON_NAMES.includes(g.icon) ? g.icon : 'file'} size={12} strokeWidth={1.5} /> {g.label} · {g.items.length}</div>
                       {g.items.map((it) => (
                         <button
                           key={`${g.id}-${it.id}`}
@@ -212,7 +216,7 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
                   ))}
                   {searchHits.length > 0 && (
                     <div className="thread-group">
-                      <div className="tiny thread-group-label"><span aria-hidden="true">⌗</span> Chat snippets</div>
+                      <div className="tiny thread-group-label"><Icon name="chat" size={12} strokeWidth={1.5} /> Chat snippets</div>
                       {searchHits.slice(0, 6).map((t) => (
                         <button key={t.id} className="thread-item" onClick={() => { nav(`/?thread=${encodeURIComponent(t.id)}`); setSearching(false); }}>
                           <span className="search-hit-title">{t.title || 'Untitled chat'}</span>
@@ -253,23 +257,23 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
         {menuOpen && wide && (
           <div className="model-menu" style={{ bottom: 62, top: 'auto', left: 8, width: 250 }}>
             <button className="m-item" onClick={() => { setMenuOpen(false); nav('/settings'); }}>
-              <span>⚙ Settings</span><span className="desc">Providers, keys, personalization, data</span>
+              <span className="m-row"><span className="m-ico"><Icon name="settings" size={14} strokeWidth={1.5} /></span>Settings</span><span className="desc">Providers, keys, personalization, data</span>
             </button>
             <button className="m-item" onClick={() => { setMenuOpen(false); nav('/settings?tab=diagnostics'); }}>
-              <span>◎ Diagnostics</span><span className="desc">Parity, evidence, model health</span>
+              <span className="m-row"><span className="m-ico"><Icon name="compass" size={14} strokeWidth={1.5} /></span>Diagnostics</span><span className="desc">Parity, evidence, model health</span>
             </button>
             {user?.role === 'admin' && (
               <button className="m-item" onClick={() => { setMenuOpen(false); nav('/admin'); }}>
-                <span>◈ Admin</span><span className="desc">Platform console</span>
+                <span className="m-row"><span className="m-ico"><Icon name="qoder" size={14} strokeWidth={1.5} /></span>Admin</span><span className="desc">Platform console</span>
               </button>
             )}
             {user ? (
               <button className="m-item" onClick={() => { setMenuOpen(false); signOut(); nav('/login'); }}>
-                <span>⇥ Log out</span>
+                <span className="m-row"><span className="m-ico"><Icon name="arrow" size={14} strokeWidth={1.5} /></span>Log out</span>
               </button>
             ) : (
               <button className="m-item" onClick={() => { setMenuOpen(false); nav('/login'); }}>
-                <span>⇥ Sign in</span><span className="desc">Optional — sync chats across devices</span>
+                <span className="m-row"><span className="m-ico"><Icon name="arrow" size={14} strokeWidth={1.5} /></span>Sign in</span><span className="desc">Optional - sync chats across devices</span>
               </button>
             )}
           </div>
@@ -330,9 +334,9 @@ function Topbar({ onOpenPalette }) {
       <ModelPicker />
       <EffortPicker />
       <div className="spacer" />
-      <button className="icon-btn" title="Command palette (⌘K)" onClick={onOpenPalette}>⌕<span className="tiny" style={{ opacity: .6 }}>K</span></button>
-      <button className="icon-btn" title="Connectors" onClick={() => nav('/mcp')}>⇄</button>
-      <button className="icon-btn" title="Settings" onClick={() => nav('/settings')}>⚙</button>
+      <button className="icon-btn" aria-label="Command palette" title="Command palette (⌘K)" onClick={onOpenPalette}><Icon name="search" size={16} strokeWidth={1.5} /><span className="tiny" style={{ opacity: .6 }}>K</span></button>
+      <button className="icon-btn" aria-label="Connectors" title="Connectors" onClick={() => nav('/mcp')}><Icon name="connectors" size={16} strokeWidth={1.5} /></button>
+      <button className="icon-btn" aria-label="Settings" title="Settings" onClick={() => nav('/settings')}><Icon name="settings" size={16} strokeWidth={1.5} /></button>
     </div>
   );
 }

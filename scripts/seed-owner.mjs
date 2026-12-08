@@ -1,11 +1,11 @@
 #!/usr/bin/env node
-// ANTICODEX — one-shot account bootstrap.
+// ANTICODEX - one-shot account bootstrap.
 //
 // Creates (or repairs) a sign-in in whatever ledger this environment uses:
 // Supabase Postgres when SUPABASE_URL + SUPABASE_SERVICE_ROLE_KEY are present,
 // otherwise the local data/db.json store (dev server, packaged desktop app).
 // Re-running only fills in what is missing, so it can never wipe a password
-// that a user already chose — pass --reset-password to take over deliberately.
+// that a user already chose - pass --reset-password to take over deliberately.
 //
 //   node scripts/seed-owner.mjs                       # the owner account
 //   node scripts/seed-owner.mjs --reset-password      # force the configured pw
@@ -43,7 +43,7 @@ async function main() {
     process.exit(1);
   }
   const onSupabase = Boolean(process.env.SUPABASE_URL && (process.env.SUPABASE_SERVICE_ROLE_KEY || getKey('SUPABASE_SERVICE_ROLE_KEY')));
-  console.log(`ANTICODEX seed — ${email} · name "${name}" · role ${role} · password ${mask(password)}`);
+  console.log(`ANTICODEX seed - ${email} · name "${name}" · role ${role} · password ${mask(password)}`);
   console.log(`  ledger: ${onSupabase ? `${String(process.env.SUPABASE_URL).replace(/\/+$/, '')} (Supabase Postgres)` : 'local data dir (data/db.json)'}`);
 
   let status = '';
@@ -66,7 +66,7 @@ async function main() {
       if (!reset.ok) { console.error(`✗ ${reset.error}`); process.exit(1); }
       status = 'existing (password forced)';
     } else {
-      status = 'already present (password kept — pass --reset-password to change it)';
+      status = 'already present (password kept - pass --reset-password to change it)';
     }
   }
 

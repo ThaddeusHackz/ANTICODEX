@@ -2,7 +2,7 @@
 //
 // The SVGs in `web/public/logos/` are vendored from Simple Icons, unmodified
 // except for the root `fill` (Simple Icons ships monochrome black paths; this UI
-// is dark, so the root is filled white — every path's `d` data is untouched):
+// is dark, so the root is filled white - every path's `d` data is untouched):
 //   https://raw.githubusercontent.com/simple-icons/simple-icons/<tag>/icons/<slug>.svg
 //
 // Most files come from the `develop` branch. A few brands were later removed
@@ -23,7 +23,7 @@ import './brand.css';
  *
  * Keys are the ids used by lib/mcp.js (`MCP_CATALOG[].id`) and lib/providers.js
  * (`PROVIDER_DIRECTORY[].id`), plus a few tag aliases the gateway cards name.
- * Every value must have a matching SVG on disk — tests/test-brands.mjs checks
+ * Every value must have a matching SVG on disk - tests/test-brands.mjs checks
  * that in both directions, so a typo fails the suite instead of a 404 tile.
  */
 export const BRAND_LOGOS = {
@@ -101,7 +101,7 @@ export function brandSlug(brand) {
 
 /**
  * One square tile: the official brand mark when we have vendored one, otherwise
- * a letter monogram. Both are decorative — the server name is always rendered
+ * a letter monogram. Both are decorative - the server name is always rendered
  * next to the tile, so the image keeps `alt=""` and `aria-hidden`.
  */
 export default function BrandIcon({ brand, name = '', size = 38, className = '' }) {
@@ -120,7 +120,7 @@ export default function BrandIcon({ brand, name = '', size = 38, className = '' 
       style={{ width: size, height: size, fontSize: Math.max(12, Math.round(size * 0.42)) }}
       data-brand={slug && !broken ? slug : undefined}
       data-monogram={!slug || broken ? 'true' : undefined}
-      title={slug && !broken ? undefined : `${label} — monogram (no bundled brand mark)`}
+      title={slug && !broken ? undefined : `${label} - monogram (no bundled brand mark)`}
     >
       {slug && !broken ? (
         <img

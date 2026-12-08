@@ -7,7 +7,7 @@ rule: claims are marked seen / inferred / unknown where it matters.
 
 ## Service keychain (integrated 2026-10-19)
 
-All service keys live in the same keychain as the provider keys — resolved
+All service keys live in the same keychain as the provider keys - resolved
 from env (Vercel), the admin runtime config, or your own saved key in
 Settings (per account). Paired desktops mirror those keys into the local
 keychain, which is what every provider call resolves first. Wired
@@ -21,12 +21,12 @@ voice input) · **ElevenLabs** read-aloud · **Cloudflare Flux** image gen ·
 
 Sign-up writes the account to the ANTICODEX ledger (`public.users`, or
 `data/db.json` on the desktop/offline), salts+hashes the password with scrypt,
-and returns a live session — so a normal `@gmail.com` address gets in even when
+and returns a live session - so a normal `@gmail.com` address gets in even when
 the project has no SMTP, is rate limited, or Supabase is unreachable.
 Supabase Auth is mirrored **best-effort** through its *public* endpoints
 (`POST /signup`, `POST /recover`, `POST /verify`), which need only the anon key;
 `/admin/*` calls (used to sync a changed password) are authenticated with
-`Authorization: Bearer <service key>` — putting the key only in `apikey` is what
+`Authorization: Bearer <service key>` - putting the key only in `apikey` is what
 used to fail sign-up with *“This endpoint requires a Bearer token”*.
 
 Verification codes are always stored **with an expiry** (`reset_codes.expires_at`)
@@ -42,7 +42,7 @@ edit Supabase Dashboard → Authentication → Email Templates and add
 <p>Your code: <strong>{{ .Token }}</strong></p>
 ```
 
-to both *Confirm signup* and *Reset password* — the app accepts either the code
+to both *Confirm signup* and *Reset password* - the app accepts either the code
 or the link either way. When no mailer exists (desktop, offline, preview), the
 code is printed on screen instead; `EXPOSE_RESET_CODES=false` forces that off in
 production.
@@ -51,18 +51,18 @@ production.
 
 The signed-in shell had a latent crash: the sidebar called `loadThreads().then(...)`
 on a **synchronous** helper, so the effect threw `loadThreads(...).then is not a
-function` and React tore down the entire signed-in tree — a blank page that looked
+function` and React tore down the entire signed-in tree - a blank page that looked
 like "the workspace is broken". `web/src/lib/state.jsx` now keeps those helpers
 sync (documented, so the next caller does not "fix" it by adding `.then`), the rail
 loads threads from the **account** (`/api/threads`) with the local copy painted
 first and merged by id, and `Chat.jsx` writes locally *and* notifies the rail
-(`acx:threads`) so a new chat appears immediately — offline included.
+(`acx:threads`) so a new chat appears immediately - offline included.
 
 The workspace page itself (`/codex`) also had no layout: `.workspace` was
 `height: 100%` inside a flex column (100vh, so the bottom of every pane was clipped
 by the topbar), and `.file-tree`, `.file-item`, `.editor-pane textarea`,
 `.messages`, `.msg-body`, `.prompt`, `.nav-section`, the admin `.auth-card` and
-`ui.jsx`'s `.switch` had **no rules at all** — unstyled buttons in a collapsed
+`ui.jsx`'s `.switch` had **no rules at all** - unstyled buttons in a collapsed
 column. They are styled now, panes flex to fit, and below 1000px (the desktop
 window's minimum width) they stack.
 
@@ -72,7 +72,7 @@ localStorage belongs to the machine and one desktop install can be paired to
 several sign-ins.
 
 `tests/test-web-mount.mjs` mounts the real app in jsdom against the real bridge and
-asserts the signed-in shell and the workspace stay on screen — it fails loudly on
+asserts the signed-in shell and the workspace stay on screen - it fails loudly on
 exactly the class of bug above. `desktop/package-win.mjs` now always rebuilds
 `web/dist` (a stale bundle was how a UI fix could never reach the .exe);
 pass `--skip-build` to reuse it deliberately.
@@ -86,23 +86,23 @@ database never locks the owner out.
 
 **There is no default owner credential.** `OWNER_EMAIL` and `OWNER_PASSWORD`
 ship empty in `lib/keys.js`, and `bootstrapAccounts()` in `lib/authx.js` only
-registers an account when *both* are non-empty — a deployment that sets neither
+registers an account when *both* are non-empty - a deployment that sets neither
 has no bootstrap sign-in at all. Set them in the environment (Vercel → Settings
 → Environment Variables, or the desktop keychain) before relying on owner
 access, and choose a password that is not published anywhere.
 
 This README used to print a default password. That was documentation drift, not
-a working credential — the slots are empty in source — and it is removed because
+a working credential - the slots are empty in source - and it is removed because
 publishing one invites an operator to adopt it. `tests/test-owner-bootstrap.mjs`
 pins the behaviour; `tests/test-web.mjs` keeps forbidding the old literal in
 source and in the shipped bundle.
 
 The **admin console** (`/admin`) keeps its own `ADMIN_USERNAME` /
-`ADMIN_PASSWORD` pair — also empty by default, also never printed here.
+`ADMIN_PASSWORD` pair - also empty by default, also never printed here.
 
 ## GitHub sign-in (2-minute setup)
 
-Users click **Continue with GitHub** — no tokens or passwords for them. You only
+Users click **Continue with GitHub** - no tokens or passwords for them. You only
 need one free GitHub **OAuth App** (its Client ID + Secret are the app's
 credentials, not a personal access token):
 
@@ -112,7 +112,7 @@ credentials, not a personal access token):
 3. Copy the **Client ID**. Click **Generate a new client secret** and copy it.
 4. In ANTICODEX → **Admin → Keys** (or the website Admin page) set
    `GITHUB_CLIENT_ID` and `GITHUB_CLIENT_SECRET`, then **Save**.
-5. Done — "Continue with GitHub" now signs users in and creates their account.
+5. Done - "Continue with GitHub" now signs users in and creates their account.
    For localhost dev, register a second OAuth app with callback
    `http://localhost:8787/auth/callback` and set the keys in your dev instance.
 
@@ -122,20 +122,20 @@ the account links to the desktop app automatically.
 
 ## API keys
 
-Set keys in **Settings → Providers** — they are stored against *your account* (plus the desktop
+Set keys in **Settings → Providers** - they are stored against *your account* (plus the desktop
 keychain on the packaged app), so your key replaces the built-in default for you alone and nobody
 else's traffic. **Admin → Keys** is the global/server-wide override.
-The **provider directory** covers 26 endpoints — OpenAI, Anthropic, Google Gemini, xAI, Mistral,
+The **provider directory** covers 26 endpoints - OpenAI, Anthropic, Google Gemini, xAI, Mistral,
 DeepSeek (`deepseek-flash` = V4.1-Flash-1017), Moonshot, Z.ai, Qwen, Doubao, MiniMax, Hunyuan, Meta,
 NVIDIA NIM (Nemotron 3/3.5), Cohere, Perplexity, Thinking Machines, Atria ASI, OpenRouter, Groq,
-Together, Fireworks, Cerebras, Azure OpenAI, Vertex AI, Bedrock — plus custom OpenAI-/Anthropic-compatible
+Together, Fireworks, Cerebras, Azure OpenAI, Vertex AI, Bedrock - plus custom OpenAI-/Anthropic-compatible
 gateways. Resolution order: desktop keychain → this request's account keys → env vars → admin runtime
 config → hardcoded slots in `lib/keys.js`. Unknown-but-real env names are rejected, and a read-only
 filesystem (Vercel) is reported honestly instead of a fake "saved".
 
 ### Bring your own model (the picker)
 
-The model menu in the top bar — and in the Codex agent pane — is a searchable index of **every model of
+The model menu in the top bar - and in the Codex agent pane - is a searchable index of **every model of
 every provider** (249 curated ids, 700+ with OpenRouter's feed), grouped by provider with vision /
 reasoning / tool badges. Per provider you can hit **Sync models** to pull that endpoint's live `/models`
 list, and **Any model id** takes whatever you type, so a model released after this build still routes.
@@ -143,9 +143,9 @@ list, and **Any model id** takes whatever you type, so a model released after th
 | Action | What it does |
 |---|---|
 | `models` → `picker` | `{providers:[{id,name,configured,key_env,models:[{id,label,vision,reasoning,tools}]}]}` resolved with *your* keys |
-| `sync_models` | Live `/models` from the provider (10-min cache per provider+key), merged with curated labels. A key is not required for a gateway on the calling machine — Ollama and LM Studio have none |
-| `save_provider_key` | Global slot write — **admin only**, allowlisted env names, `persisted:false` when the disk is read-only |
-| `test_endpoint` | Reachability + wire-format probe — requires a signed-in session **or** this machine's own desktop instance (it is an SSR-shaped relay), and will not open a connection to a private/LAN address for a browser |
+| `sync_models` | Live `/models` from the provider (10-min cache per provider+key), merged with curated labels. A key is not required for a gateway on the calling machine - Ollama and LM Studio have none |
+| `save_provider_key` | Global slot write - **admin only**, allowlisted env names, `persisted:false` when the disk is read-only |
+| `test_endpoint` | Reachability + wire-format probe - requires a signed-in session **or** this machine's own desktop instance (it is an SSR-shaped relay), and will not open a connection to a private/LAN address for a browser |
 | `provider_defs` | Gateways a *device* knows about (Ollama, LM Studio, a LAN vLLM box), sent with the request: endpoint + wire type + `key_env` only. A key inside the payload is ignored; the value resolves from the account or the local keychain |
 | `chat` | `provider` + `model`; a `provider::default` ref is resolved to a real id before it is sent, and provider failures come back as `{ok:false, error, fix, verdict, settings_link}` so the UI can show the fix instead of an empty bubble |
 
@@ -155,10 +155,10 @@ A key that is stored is not a key that works, and a catalog that lists a model i
 an endpoint that serves it. So:
 
 * **Saving a key probes it.** The provider card calls `/models` (and a 4-token test
-  completion) right after storing and reports one of four things: *key works — N
-  models listed and "x" answered*, *rejected this key*, *no model listed here — press
+  completion) right after storing and reports one of four things: *key works - N
+  models listed and "x" answered*, *rejected this key*, *no model listed here - press
   Sync*, or *this server could not reach the provider (network limit, not your key)*.
-  A gateway that answers **HTTP 200 with an error body** counts as a failure — that
+  A gateway that answers **HTTP 200 with an error body** counts as a failure - that
   specific trap is how a dead key kept looking "configured".
 * **Live ids outrank guesses.** After a Test or Sync, the endpoint's own `/models`
   list becomes the source of truth for that provider: those ids are marked `live` (✓ in
@@ -167,7 +167,7 @@ an endpoint that serves it. So:
   catalog"*.
 * **A wrong model id is recovered, not reported.** If the provider says it has no
   model called X, ANTICODEX pulls (or reuses) that endpoint's live list, retries once
-  with the closest real id, and says so — `note`, `retried_with`, `asked_for`. When
+  with the closest real id, and says so - `note`, `retried_with`, `asked_for`. When
   there is nothing better to try, the reply carries `fallback` ids as one-click buttons
   in the chat.
 * **The desktop app is held to the same rules.** It runs this same bridge
@@ -200,7 +200,7 @@ Project `anticodex` (`xmbkmdqaczlxkdarayyy`). Schema: [`supabase/schema.sql`](su
 (users, threads, reset_codes, mcp_connections, generations, sessions, audit, outbox, api_keys + RLS).
 Set `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` in the server env to use Postgres persistence
 (JSON file store in `data/` is the automatic fallback, and an in-memory store is
-used when the disk is read-only — Vercel, packaged `.exe`). PostgREST auth handles
+used when the disk is read-only - Vercel, packaged `.exe`). PostgREST auth handles
 both legacy JWT keys (`apikey` + `Authorization: Bearer`) and the new
 `sb_publishable_…` / `sb_secret_…` keys (`apikey` only).
 
@@ -217,13 +217,13 @@ packaged app is checked, not assumed:
 | Same AI rules | `startLocalServer()` imports the repo's `api/bridge.js`, so live model ids, verdicts and the `model_not_found` retry run locally; `acx:api` injects the machine's keys into **every** action |
 | Keys at rest | `desktop/keychain.mjs` → Electron `safeStorage` (Windows DPAPI / macOS Keychain / libsecret). No OS keyring? The file stays plaintext **and the app says so** (Settings → Desktop shows `plaintext`, not a lock icon). An older plaintext state file is read, then cleared |
 | Offline verification | The main process mints a per-install secret (`ANTICODEX_LOCAL_TOKEN`, memory only) and sends it with requests to its own loopback server, so testing a key and syncing models work signed-out and unreachable-from-the-site. A deployment that never sets that env var keeps every gate; a proxied request cannot claim to be the machine (any `x-forwarded-for` fails closed) |
-| Your own gateway | Ollama / LM Studio / a LAN vLLM box are kept by the app and sent as `provider_defs`. A public server refuses to dial private addresses on a browser's behalf — it answers *"that address is private; the desktop app can"* instead of pretending, and it will never swap in Demo Core for a gateway it dropped |
+| Your own gateway | Ollama / LM Studio / a LAN vLLM box are kept by the app and sent as `provider_defs`. A public server refuses to dial private addresses on a browser's behalf - it answers *"that address is private; the desktop app can"* instead of pretending, and it will never swap in Demo Core for a gateway it dropped |
 | Speed, thinking, sandbox | The renderer is the same bundle and the same `api/bridge.js` runs in-process, so the speed dial, the reasoning panel and `/sandbox` work in the `.exe` without a second implementation. The sandbox is gated on loopback, which is exactly what the packaged app's server is. |
 | Shipping the fix | `desktop/package.json` **version** is the single source: `main.mjs`, the preload, `package-win.mjs` (`--app-version`, zip name) and `lib/keys.js` (`CATALOG.version`) all read it. The updater only offers an update when a GitHub Release tag is *higher*, so a fix reaches installed apps only via `git tag v<new>` + `git push --tags`; the workflow fails the release if the tag and `desktop/package.json` disagree, which is how an "update available" with no installable asset happens |
 | The bundle it ships | `package-win.mjs` rebuilds `web/dist` by default and passes `api/` + `lib/` as `--extra-resource`, so the .exe carries the current renderer and the current provider layer |
 
 Build it: `node desktop/package-win.mjs` (add `--skip-build` to reuse `web/dist`). Verify it: `node tests/test-desktop.mjs`
-— 74 assertions over the sources, the keychain, the local trust gate and a live mock gateway.
+- 74 assertions over the sources, the keychain, the local trust gate and a live mock gateway.
 
 ## Desktop auto-update
 
@@ -240,26 +240,26 @@ and [`archive/REA-EVIDENCE.md`](archive/REA-EVIDENCE.md).
 
 ### Analysis engines (what REA cannot decompile without)
 
-REA will not install a decompiler for you — each is a large third-party binary with its own
-licence — so the app reports the gap instead of hiding it: `rea op:"engines"` runs
+REA will not install a decompiler for you - each is a large third-party binary with its own
+licence - so the app reports the gap instead of hiding it: `rea op:"engines"` runs
 `rea doctor`, parses `scope_checks[]`, and the REA page lists every missing engine with the exact
 variable and steps that fix it, plus the ones doctor never mentions (Wakaru, which REA only reports
 the first time `recover_javascript_sources` runs). Ghidra needs `GHIDRA_INSTALL_DIR` and Java 21+,
-JADX needs `REA_JADX_MCP_JAR`, and so on — see [`docs/REA-ENGINES.md`](docs/REA-ENGINES.md), which
+JADX needs `REA_JADX_MCP_JAR`, and so on - see [`docs/REA-ENGINES.md`](docs/REA-ENGINES.md), which
 also records exactly which of them can and cannot be installed in a sandbox with no release-asset
 egress, and why nothing was faked to turn the check green.
 
 ### REA as a connector (local stdio MCP)
 
 REA ships as an MCP server (`npx -y rea-agents mcp`) with **207 tools / 6 prompts**. Until now the
-bridge could only speak HTTP/SSE, so a local server could be *listed* but never *connected* — `Connect`
+bridge could only speak HTTP/SSE, so a local server could be *listed* but never *connected* - `Connect`
 POSTed to the literal string `stdio:rea`. `lib/mcp-stdio.js` adds the missing transport:
 
 * spawn → `initialize` → `tools/list` → `tools/call` → reap, over newline-delimited JSON **or**
   LSP-style `Content-Length` frames (older servers still ship that);
 * the child is killed as a **process group** (`npx` + the node it launches), so a leaked server can
   never keep a Node host alive;
-* commands come from a **server-side registry**, never from a request — a browser can ask for `rea`,
+* commands come from a **server-side registry**, never from a request - a browser can ask for `rea`,
   it cannot ask for `rm -rf`. Imported `[mcp_servers.*]` commands (see *Bring your setup*) are only
   run for a **loopback caller on a process-capable host**, and only while the `allow_local_mcp` policy
   flag is on.
@@ -275,27 +275,27 @@ machine, so it needs the desktop app or a local `npm start`"*.
 ### Codex parity: AGENTS.md, sandbox and approval
 
 `openai/codex` is Apache-2.0 (verified via the GitHub API before cloning), so its
-**contract** is reused rather than guessed at — not its code:
+**contract** is reused rather than guessed at - not its code:
 
-* **AGENTS.md** — `~/.codex/AGENTS.md` first, then one document per directory from
+* **AGENTS.md** - `~/.codex/AGENTS.md` first, then one document per directory from
   the project root down to the cwd, then nested documents as the agent touches
   subdirectories; merged under `project_doc_max_bytes` (32 KiB) and wrapped in the
   exact `# AGENTS.md instructions for <project>` / `<INSTRUCTIONS>` block Codex
   sends. The workspace page shows which files were loaded and what the model gets.
-* **Sandbox** — `read-only`, `workspace-write`, `external-sandbox`,
+* **Sandbox** - `read-only`, `workspace-write`, `external-sandbox`,
   `danger-full-access`, with writable roots and `network_access`. An unrecognised
   mode coerces to `workspace-write` and says so; it never silently escalates.
-* **Approval** — `untrusted`, `on-request` (the old `on-failure` spelling is
+* **Approval** - `untrusted`, `on-request` (the old `on-failure` spelling is
   accepted), `granular` with the same five categories, and `never`. One matrix
   answers `auto` / `prompt` / `deny` for each of read, write, exec and network.
-* **Export** — the same `config.toml` shape can be written back out, so adopting
+* **Export** - the same `config.toml` shape can be written back out, so adopting
   ANTICODEX is not a one-way door.
 
 `node tests/test-workspace.mjs` pins 59 of those behaviours.
 
 ### Bring your setup
 
-`lib/configimport.js` parses the config schemas recovered from the two shipped desktop apps — the whole
+`lib/configimport.js` parses the config schemas recovered from the two shipped desktop apps - the whole
 `[model_providers.*]`, `[mcp_servers.*]`, `[marketplaces.*]`, `[plugins."name@marketplace"]`,
 `[windows] sandbox`, `[desktop] followUpQueueMode`, `[notice.model_migrations]` surface, plus the
 `.claude` `env` block and `policy-limits.json` restrictions. Settings → **Bring your setup** shows the
@@ -316,8 +316,8 @@ look generated (gradient text, glow shadows, a private palette per page), what w
 actually broken (three undefined CSS tokens, no focus ring, `var()` written inside a
 JSX object where it is a syntax error), and the twelve checks in `tests/test-web.mjs`
 that now fail when any of it comes back. `docs/MCP-CATALOGUE.md` covers the MCP
-additions — Figma, shadcn, Playwright, Chrome DevTools, Neon, Prisma, Firecrawl,
-sequential-thinking — plus six endpoints that were simply wrong.
+additions - Figma, shadcn, Playwright, Chrome DevTools, Neon, Prisma, Firecrawl,
+sequential-thinking - plus six endpoints that were simply wrong.
 
 ## The agent, and the machine it runs on (2026-11)
 
@@ -325,23 +325,23 @@ ANTICODEX now has a coding agent with hands, built to the shape
 [sst/opencode](https://github.com/sst/opencode) uses: three agents (Build, Plan,
 Explore), a permission set of `allow` / `ask` / `deny` with glob patterns instead of
 a boolean per tool, a stepped loop that forces a text answer at its cap, and tools
-that are thin — read, write, edit, patch, bash, grep, glob, list, skill, todos.
+that are thin - read, write, edit, patch, bash, grep, glob, list, skill, todos.
 
 What it adds is the part opencode does not have: **the machine is chosen**. Every
 tool runs on this host or inside the Daytona sandbox over SSH, and every result says
-which one. Plan mode is read-only by construction — the write tools are never
+which one. Plan mode is read-only by construction - the write tools are never
 offered to the model, so they cannot be talked into being used.
 
 | | |
 | --- | --- |
-| Page | `/agent` — Build/Plan/Explore, a visible part per tool call, diffs, a task list, a permissions panel |
+| Page | `/agent` - Build/Plan/Explore, a visible part per tool call, diffs, a task list, a permissions panel |
 | Bridge | `action: "agent"` → `op: status \| tools \| run \| stream` (SSE) |
 | Docs | `docs/AGENT.md` |
 
 The Daytona connection is a saved token with a **1,440-minute countdown** and a
 rotation log (`~/.qoder/daytona.json`, mode 600, never a key). **Install / repair
-the sandbox** provisions the box in nine idempotent steps — git, ripgrep, Node,
-Python, qodercli, skillui, vibesec, the agent workspace — and reports each one by
+the sandbox** provisions the box in nine idempotent steps - git, ripgrep, Node,
+Python, qodercli, skillui, vibesec, the agent workspace - and reports each one by
 reading its output. Details: `docs/DAYTONA.md`.
 
 ### Glasser is gone
@@ -350,7 +350,7 @@ The paid broker is replaced by a catalogue of **2,335 free APIs** from
 [public-apis](https://github.com/public-apis/public-apis) (MIT), pinned by commit,
 searchable by the agent and callable with one GET. 1,136 need no key. The tool
 refuses loopback, private ranges, the cloud metadata address, non-GET methods and
-any API whose key it does not have — and says what to do instead. Page: `/apis`.
+any API whose key it does not have - and says what to do instead. Page: `/apis`.
 Docs: `docs/PUBLIC-APIS.md`.
 
 ```bash
@@ -375,7 +375,7 @@ rail (264px, collapses to 64px of glyphs)
 ```
 
 - **⌘K / Ctrl-K** opens a command palette that searches the 19 destinations *and*
-  the skill atlas — "find the skill that does X" is the action people reach for most.
+  the skill atlas - "find the skill that does X" is the action people reach for most.
 - **Chat search** is real: titles first, then message bodies, local copy merged with
   the account copy, with a snippet of the match.
 - **The rail is not a desktop-only idea.** Below 900px it becomes a drawer with a
@@ -397,7 +397,7 @@ answers `needs_local` and says why, rather than quietly reading the server's dis
 | Bridge action | What it does |
 | --- | --- |
 | `skillkit op:"stats" / "list" / "get"` | The pinned atlas: counts, filtered pages, one skill's full text |
-| `skillkit op:"resolve"` | Hybrid retrieval — scores, tiers and *why* each skill matched |
+| `skillkit op:"resolve"` | Hybrid retrieval - scores, tiers and *why* each skill matched |
 | `skillkit op:"ground"` | The exact prompt block, budgets applied, excerpt pointers included |
 | `skillkit op:"installed"` | `~/.qoder`, `~/.codex`, `~/.claude`: accepted skills, refusals with reasons, duplicates |
 | `skillkit op:"export"` | Write a skill into one of those roots with normalised frontmatter |
@@ -409,7 +409,7 @@ answers `needs_local` and says why, rather than quietly reading the server's dis
 
 The `/sandbox` target switch is the practical bit: pick **This machine** or
 **Daytona**, run, and read the `target` field in the result. `execAnywhere()` is the
-same choice for code — an agent that wrote a file to the wrong machine is worse than
+same choice for code - an agent that wrote a file to the wrong machine is worse than
 one that says it could not.
 
 **Egress note.** This build was produced in a sandbox that blocks `ssh.app.daytona.io`

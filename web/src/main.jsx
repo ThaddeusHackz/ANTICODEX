@@ -25,7 +25,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
 
 // PWA: register the service worker only in a production web build. Never in
 // dev (vite HMR and a caching worker fight each other) and never inside
-// Electron — the desktop shell ships its own bundled page and updates through
+// Electron - the desktop shell ships its own bundled page and updates through
 // desktop/updater.mjs, so a worker there only adds stale-cache risk. The
 // preload bridge (desktop/preload.mjs) exposes window.anticodexDesktop; the
 // user-agent check is the fallback for hosts that do not run the preload.
@@ -34,7 +34,7 @@ const inDesktopBridge = typeof window !== 'undefined' && 'anticodexDesktop' in w
 if (import.meta.env.PROD && !inElectron && !inDesktopBridge && 'serviceWorker' in navigator) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('/sw.js').catch((err) => {
-      // A failed registration must never break the app — the site simply
+      // A failed registration must never break the app - the site simply
       // behaves like it did before the PWA existed.
       console.warn('ANTICODEX: service worker registration failed', err);
     });

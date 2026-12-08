@@ -93,7 +93,7 @@ export function DesktopLinkHandler() {
     const code = q.get('desktop');
     if (!code || code === 'local') return;
     const token = localStorage.getItem('acx_token');
-    if (!token) return; // not signed in — the sign-in screens claim it instead
+    if (!token) return; // not signed in - the sign-in screens claim it instead
     let user = null;
     try { user = JSON.parse(localStorage.getItem('acx_user') || 'null'); } catch { /* ignore */ }
     let alive = true;
@@ -104,7 +104,7 @@ export function DesktopLinkHandler() {
         q.delete('desktop');
         const rest = q.toString();
         window.history.replaceState({}, '', window.location.pathname + (rest ? `?${rest}` : ''));
-        if (out?.ok !== false) notify(`This browser is signed in — linking ANTICODEX on your PC as ${user?.email || user?.name || 'you'}`);
+        if (out?.ok !== false) notify(`This browser is signed in - linking ANTICODEX on your PC as ${user?.email || user?.name || 'you'}`);
       } catch { /* expired code: the desktop reports it in its own window */ }
     })();
     return () => { alive = false; };
@@ -113,7 +113,7 @@ export function DesktopLinkHandler() {
 }
 
 /**
- * `anticodex://pair?code=123456` — the website already claimed the code, so the
+ * `anticodex://pair?code=123456` - the website already claimed the code, so the
  * app only has to pick the session up. This also covers the cold-start case
  * (clicking the link launched the app) because main-process deep links are
  * queued until the renderer reports it has loaded.
@@ -138,12 +138,12 @@ export function DesktopDeepLinkHandler() {
         if (!alive) return;
         if (r?.ok) {
           signIn(r.token, r.user || {});
-          notify(`Linked this app to ${r.user?.email || r.user?.name || 'your account'}${r.synced_keys ? ` — ${r.synced_keys} keys synced` : ''}`);
+          notify(`Linked this app to ${r.user?.email || r.user?.name || 'your account'}${r.synced_keys ? ` - ${r.synced_keys} keys synced` : ''}`);
         } else {
-          notify(r?.error || 'That link expired — click GitHub in the app to try again', 'warn');
+          notify(r?.error || 'That link expired - click GitHub in the app to try again', 'warn');
         }
       } catch {
-        notify('Could not finish linking — click GitHub in the app to try again', 'warn');
+        notify('Could not finish linking - click GitHub in the app to try again', 'warn');
       }
     });
     return () => { alive = false; };
@@ -171,7 +171,7 @@ export function EmailLinkHandler() {
           sessionStorage.setItem('acx_reset_token', tokenHash || code);
           clean();
           nav('/reset', { replace: true });
-          notify('Link opened — now choose your new password');
+          notify('Link opened - now choose your new password');
           return;
         }
         const r = await api.auth.verifyCode({
@@ -183,8 +183,8 @@ export function EmailLinkHandler() {
         clean();
         if (r.ok === false) {
           // The link was already used or expired. If an account was created we
-          // can still let them in — sign-up is not gated by default.
-          notify(r.message || 'That link expired — enter the 6-digit code instead', 'warn');
+          // can still let them in - sign-up is not gated by default.
+          notify(r.message || 'That link expired - enter the 6-digit code instead', 'warn');
           nav('/verify', { replace: true });
           return;
         }
@@ -194,10 +194,10 @@ export function EmailLinkHandler() {
           if (pairCode) {
             try { await api.pairing.claim(pairCode, r.user?.id, r.token, r.user); sessionStorage.removeItem('acx_pair_code'); } catch { /* ignore */ }
           }
-          notify('Email verified — welcome to ANTICODEX');
+          notify('Email verified - welcome to ANTICODEX');
           nav('/', { replace: true });
         } else {
-          notify('Email verified — sign in to continue');
+          notify('Email verified - sign in to continue');
           nav('/login', { replace: true });
         }
       } catch {
@@ -213,13 +213,13 @@ export function EmailLinkHandler() {
  * Hand this browser session to the desktop app that asked for it.
  *
  * The code can arrive three ways, and all three matter:
- *   * `explicitCode` — GitHub OAuth carries it inside the signed `state`, so the
+ *   * `explicitCode` - GitHub OAuth carries it inside the signed `state`, so the
  *     callback URL itself has no `?desktop=` on it. Dropping this return value is
  *     exactly the bug where the desktop app "opens, shows you signed in on the
  *     site, and never signs in itself": the site claimed nothing, and the app
  *     polled a pairing code nobody had used until it timed out.
- *   * `?desktop=<code>` — the email/password and signup screens.
- *   * sessionStorage — the same, remembered across those screens.
+ *   * `?desktop=<code>` - the email/password and signup screens.
+ *   * sessionStorage - the same, remembered across those screens.
  */
 async function claimDesktopPair(user, token, explicitCode) {
   const code = explicitCode || sessionStorage.getItem('acx_pair_code')
@@ -233,11 +233,11 @@ async function claimDesktopPair(user, token, explicitCode) {
     // The GitHub exchange links the code the moment the signed OAuth state
     // carries one, so by the time the callback posts `claim` the row is already
     // used and the write is refused. Ask the code itself before calling this a
-    // failure — otherwise the app looks unlinked while it is in fact linked.
+    // failure - otherwise the app looks unlinked while it is in fact linked.
     try {
       const st = await api.pairing.status(code);
       if (st?.claimed) { sessionStorage.removeItem('acx_pair_code'); return { ok: true, code, already: true }; }
-    } catch { /* expired after all — the desktop reports it in its own window */ }
+    } catch { /* expired after all - the desktop reports it in its own window */ }
   }
   return null;
 }
@@ -259,18 +259,18 @@ function GitHubButton({ notify, signIn, nav, onSetup }) {
         try {
           const r = await window.anticodexDesktop.githubLogin();
           if (r?.ok === false) { setError(r.error || 'GitHub sign-in could not start on this device'); setBusy(false); return; }
-          notify(r?.notice || 'Browser opened — finish GitHub sign-in there and this app links itself');
+          notify(r?.notice || 'Browser opened - finish GitHub sign-in there and this app links itself');
           if (r?.code && window.anticodexDesktop?.pairWait) {
             const done = await window.anticodexDesktop.pairWait(r.code);
             if (done?.token) {
               signIn(done.token, done.user || {});
               // Pairing copies this account's provider keys onto the machine, which
-              // is the part people assume and never see confirmed — so say what
+              // is the part people assume and never see confirmed - so say what
               // landed, and whether it is protected at rest.
               if (done.synced_keys) {
                 notify(done.keys_encrypted
                   ? `Paired · ${done.synced_keys} provider key${done.synced_keys === 1 ? '' : 's'} copied to this device (encrypted with ${done.keychain || 'the OS keyring'})`
-                  : `Paired · ${done.synced_keys} provider key${done.synced_keys === 1 ? '' : 's'} copied to this device — this OS gave the app no secure storage, so they are stored unprotected`);
+                  : `Paired · ${done.synced_keys} provider key${done.synced_keys === 1 ? '' : 's'} copied to this device - this OS gave the app no secure storage, so they are stored unprotected`);
               }
               nav('/');
             }
@@ -342,7 +342,7 @@ export function LoginPage() {
       notify(`Welcome back, ${r.user?.name || r.user?.email}`);
       nav('/');
     } catch (e2) {
-      setError(e2.data?.error || e2.message || 'Sign-in failed — the server did not answer');
+      setError(e2.data?.error || e2.message || 'Sign-in failed - the server did not answer');
     } finally { setBusy(false); }
   }
 
@@ -393,17 +393,17 @@ export function SignupPage() {
       sessionStorage.setItem('acx_pending_email', email);
       if (r.dev_code) sessionStorage.setItem('acx_dev_code', r.dev_code);
       if (r.token) {
-        // The account is live immediately — no waiting on an email.
+        // The account is live immediately - no waiting on an email.
         signIn(r.token, r.user || {});
         await claimDesktopPair(r.user, r.token);
-        notify(r.message || 'Account ready — welcome to ANTICODEX');
+        notify(r.message || 'Account ready - welcome to ANTICODEX');
         nav('/', { replace: true });
         return;
       }
       notify(r.message || 'Check your email to finish');
       nav('/verify');
     } catch (e2) {
-      setError(e2.data?.error || e2.message || 'Could not create the account — the server did not answer');
+      setError(e2.data?.error || e2.message || 'Could not create the account - the server did not answer');
     } finally { setBusy(false); }
   }
 
@@ -464,7 +464,7 @@ export function VerifyPage() {
       <label className="auth-label">Verification code</label>
       <input className="auth-input" value={code} onChange={(e) => setCode(e.target.value.trim().slice(0, 12))} placeholder="6-digit code"
         style={{ textAlign: 'center', letterSpacing: 6, fontSize: 18 }} />
-      {devCode && <div className="auth-note">This server has no email delivery, so your code is <strong>{devCode}</strong> — it is filled in for you.</div>}
+      {devCode && <div className="auth-note">This server has no email delivery, so your code is <strong>{devCode}</strong> - it is filled in for you.</div>}
       {note && <div className="auth-note ok">{note}</div>}
       <Err error={error} />
       <button className="auth-btn" disabled={busy || !code} onClick={async () => {
@@ -476,9 +476,9 @@ export function VerifyPage() {
           signIn(r.token, r.user || {});
           await claimDesktopPair(r.user, r.token);
           sessionStorage.removeItem('acx_dev_code');
-          notify('Email verified — welcome to ANTICODEX');
+          notify('Email verified - welcome to ANTICODEX');
           nav('/', { replace: true });
-        } else { notify('Email verified — sign in'); nav('/login', { replace: true }); }
+        } else { notify('Email verified - sign in'); nav('/login', { replace: true }); }
       }}>{busy ? 'Verifying…' : 'Verify email'}</button>
       <button className="oauth-btn light" disabled={busy} onClick={resend}>Send me a new code</button>
       <div className="auth-foot">
@@ -524,7 +524,7 @@ export function ForgotPage() {
       ) : (
         <>
           <div className="auth-note ok">{message}</div>
-          {devCode && <div className="auth-note">Your one-time code is <strong>{devCode}</strong> — it expires in 15 minutes.</div>}
+          {devCode && <div className="auth-note">Your one-time code is <strong>{devCode}</strong> - it expires in 15 minutes.</div>}
           {error && <Err error={error} />}
           <button className="auth-btn" onClick={() => nav('/reset')}>I have the code / link</button>
           <button className="oauth-btn light" disabled={busy} onClick={submit}>Send another code</button>
@@ -548,7 +548,7 @@ export function ResetPage() {
   return (
     <Shell>
       <h1 className="auth-title">Choose a new password</h1>
-      <p className="auth-sub">{linkToken ? 'Your email is verified — pick a new password' : 'Enter the code from the email and your new password'}</p>
+      <p className="auth-sub">{linkToken ? 'Your email is verified - pick a new password' : 'Enter the code from the email and your new password'}</p>
       {!linkToken && <>
         <label className="auth-label">Email address</label>
         <input className="auth-input" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="you@example.com" />
@@ -575,7 +575,7 @@ export function ResetPage() {
         sessionStorage.removeItem('acx_reset_token');
         sessionStorage.removeItem('acx_dev_code');
         signOut?.();          // every other device has to sign in again
-        notify('Password updated — sign in');
+        notify('Password updated - sign in');
         nav('/login', { replace: true });
       }}>{busy ? 'Updating…' : 'Update password'}</button>
       <div className="auth-foot"><a onClick={() => nav('/forgot')}>Need another code?</a></div>
@@ -594,14 +594,14 @@ export function CallbackPage() {
     const denied = q.get('error');
     if (denied) { setError(q.get('error_description') || 'GitHub authorization was cancelled'); return; }
     const code = q.get('code'); const state = q.get('state');
-    if (!code) { setError('No authorization code in the callback URL — start “Continue with GitHub” again.'); return; }
+    if (!code) { setError('No authorization code in the callback URL - start “Continue with GitHub” again.'); return; }
     api.auth.oauthCallback({ code, state }).then(async (r) => {
       if (r.ok === false) { setError(r.error || 'GitHub sign-in failed'); setSetup(r.setup || null); return; }
       signIn(r.token, r.user);
       const linked = await claimDesktopPair(r.user, r.token, r.pair_code);
       sessionStorage.removeItem('acx_pair_code');
       notify(linked
-        ? `Signed in as ${r.user?.name || r.user?.email} — handing this session to ANTICODEX on your PC`
+        ? `Signed in as ${r.user?.name || r.user?.email} - handing this session to ANTICODEX on your PC`
         : `Signed in as ${r.user?.name || r.user?.email}`);
       window.history.replaceState({}, '', '/');
       nav('/', { replace: true });

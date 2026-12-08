@@ -1,7 +1,7 @@
 <?xml version='1.0' encoding='utf-8'?>
 <widget id="app.anticodex.ios" version="0.1.0" xmlns="http://www.w3.org/ns/widgets" xmlns:cdv="http://cordova.apache.org/ns/1.0">
   <name>ANTICODEX</name>
-  <description>The universal AI workspace — chat, Codex, skills, sandbox.</description>
+  <description>The universal AI workspace - chat, Codex, skills, sandbox.</description>
   <content src="https://anticodex.vercel.app" />
   <access origin="https://anticodex.vercel.app" />
   <access origin="wss://anticodex.vercel.app" />

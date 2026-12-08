@@ -1,4 +1,4 @@
-// Preload — exposes the ANTICODEX desktop bridge to the bundled web UI.
+// Preload - exposes the ANTICODEX desktop bridge to the bundled web UI.
 // Context isolation is on and node integration is off, so the only things the
 // page can reach are the methods below. What the UI needs to tell the truth
 // about (app version, whether the keys on this machine are encrypted at rest) is
@@ -13,7 +13,7 @@ const flag = (name, fallback = '') => {
 
 contextBridge.exposeInMainWorld('anticodexDesktop', {
   version: flag('version', '0.0.0'),
-  // 'safeStorage' | 'plaintext-file' — the Desktop tab shows what that means.
+  // 'safeStorage' | 'plaintext-file' - the Desktop tab shows what that means.
   keychain: flag('keychain', 'unknown'),
   api: (action, payload) => ipcRenderer.invoke('acx:api', action, payload),
   computer: (cmd, args) => ipcRenderer.invoke('acx:computer', cmd, args),

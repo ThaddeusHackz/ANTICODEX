@@ -42,7 +42,7 @@ function ToolChips({ active, setActive }) {
 // One sentence per phase, in the order the bridge emits them.
 const LIVE_PHASES = {
   contacting: 'Contacting the provider…',
-  connected: 'Connected — waiting for tokens',
+  connected: 'Connected - waiting for tokens',
   thinking: 'Thinking…',
   streaming: 'Streaming',
   tools: 'Running a tool',
@@ -53,7 +53,7 @@ const LIVE_PHASES = {
 
 // What the model thought before it answered. Collapsed by default (the answer is
 // the thing you asked for), but it is right there, streamed as it happened and
-// kept with the message — "it took 20 seconds" reads very differently when you can
+// kept with the message - "it took 20 seconds" reads very differently when you can
 // see four of them were spent deciding.
 function ThinkingBlock({ text, ms }) {
   const [open, setOpen] = useState(false);
@@ -108,13 +108,13 @@ export default function ChatPage() {
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   // The live turn: what the model is doing right now. This is the answer to "I
-  // don't even know if they will respond" — a phase, a clock, and the tokens as
+  // don't even know if they will respond" - a phase, a clock, and the tokens as
   // they arrive, plus a cancel button that actually aborts the request.
   const [live, setLive] = useState(null);
   const abortRef = useRef(null);
   // The style picker: a document/deck/sheet template chosen for this turn. The
   // grid mirrors the ChatGPT app's artifact template picker, including the part
-  // that matters — nothing is shown that failed validation on disk.
+  // that matters - nothing is shown that failed validation on disk.
   const [template, setTemplate] = useState(null);
   const [picker, setPicker] = useState(null);
   const [active, setActive] = useState({ search: false, imagine: false, video: false, research: false, mcp: true, skills: true });
@@ -200,13 +200,13 @@ export default function ChatPage() {
       const r = await api.artifacts.choose(picker.kind, card.id);
       setTemplate({ ...r, preview: card.preview, title: r.title || card.title });
       setPicker(null);
-      notify(`${card.title} template selected — the assistant will follow it.`);
+      notify(`${card.title} template selected - the assistant will follow it.`);
     } catch (e) {
       setPicker((p) => ({ ...p, note: e.message || 'That template is no longer available.' }));
     }
   }
 
-  /** Send with search forced on, even though `setActive` has not committed yet —
+  /** Send with search forced on, even though `setActive` has not committed yet -
    *  React state updates are asynchronous, so `send()` would read the old value. */
   function sendSearch(text) {
     const q = String(text || '').replace(/^search:\s*/i, '').trim();
@@ -222,7 +222,7 @@ export default function ChatPage() {
     setInput('');
     if (taRef.current) taRef.current.style.height = 'auto';
 
-    // Mode shortcuts — chips route into dedicated generators like ChatGPT's
+    // Mode shortcuts - chips route into dedicated generators like ChatGPT's
     // tool menu does for canvas/images.
     if (active.imagine && text === undefined) {
       window.location.href = `/images?q=${encodeURIComponent(content)}`;
@@ -240,7 +240,7 @@ export default function ChatPage() {
 
     // ⌕ Search means: search, then answer. Before this, the chip only added a line
     // to the system prompt ("use search results when available") and hoped a tool
-    // would fire — with no key, or no MCP search server, nothing was ever searched
+    // would fire - with no key, or no MCP search server, nothing was ever searched
     // and the model just answered from memory while the chip looked active.
     let searchContext = null;
     let searchNote = null;
@@ -301,17 +301,17 @@ export default function ChatPage() {
         }
       });
       // A provider failure comes back as { ok:false, error, settings_link } on a
-      // 200 — it used to render as a bare "(no response)" with no explanation,
+      // 200 - it used to render as a bare "(no response)" with no explanation,
       // which is what "I added my NVIDIA key and nothing happens" looked like.
       const problem = out.ok === false || (out.error && !out.text);
       const reply = {
         role: 'assistant',
         content: out.aborted
-          ? `${out.text || ''}${out.text ? '\n\n' : ''}_(stopped — you cancelled this answer)_`
+          ? `${out.text || ''}${out.text ? '\n\n' : ''}_(stopped - you cancelled this answer)_`
           : problem ? `⚠ ${out.error}` : (out.text || out.content || '(no response)'),
         tool_calls: out.tool_calls,
         model: out.model,
-        // What it thought before answering, and how long that took — the reason a
+        // What it thought before answering, and how long that took - the reason a
         // "slow" reply is legible instead of just slow.
         reasoning: out.reasoning || undefined,
         thinking_ms: out.thinking_ms ?? null,
@@ -331,7 +331,7 @@ export default function ChatPage() {
         // So a thread remembers how slow this answer was.
         first_token_ms: out.first_token_ms ?? null,
         elapsed_ms: out.elapsed_ms ?? (Date.now() - started),
-        // Which skills shaped this answer — kept with the message, so the trail
+        // Which skills shaped this answer - kept with the message, so the trail
         // survives a reload. One of the few things people ask about a good reply.
         skills: skillTrail.length ? skillTrail : undefined
       };
@@ -346,7 +346,7 @@ export default function ChatPage() {
       }
     } catch (e) {
       if (e?.name === 'AbortError' || controller.signal.aborted) {
-        const merged = [...next, { role: 'assistant', content: '_(stopped — you cancelled this answer)_', aborted: true }];
+        const merged = [...next, { role: 'assistant', content: '_(stopped - you cancelled this answer)_', aborted: true }];
         setMessages(merged);
       } else {
         const merged = [...next, { role: 'assistant', content: `⚠ ${e.message || e}` }];
@@ -443,7 +443,7 @@ export default function ChatPage() {
                         {m.model_picker
                           ? <span className="tiny">Open the model menu above and pick one this endpoint serves.</span>
                           : null}
-                        {m.fix === 'quota' ? <span className="tiny">Out of quota on that key — a different model usually answers.</span> : null}
+                        {m.fix === 'quota' ? <span className="tiny">Out of quota on that key - a different model usually answers.</span> : null}
                         {(m.fallback || []).length ? (
                           <span className="row" style={{ gap: 5, flexWrap: 'wrap' }}>
                             <span className="tiny">This endpoint does serve:</span>
@@ -458,13 +458,13 @@ export default function ChatPage() {
                                   // The reply just told us this id's real name;
                                   // keep it even if the index cache is dropped.
                                   rememberLabel(ref, f.label);
-                                  notify(`Now using ${f.label || f.id} — send it again and it will answer.`);
+                                  notify(`Now using ${f.label || f.id} - send it again and it will answer.`);
                                 }}
                               >{f.label || f.id}</button>
                             ))}
                           </span>
                         ) : null}
-                        {/* A local agent answers with a sentence, not a token — show it as the instruction it is. */}
+                        {/* A local agent answers with a sentence, not a token - show it as the instruction it is. */}
                         {typeof m.fix === 'string' && !['quota', 'retry', 'endpoint', 'model'].includes(m.fix)
                           ? <span className="tiny">Fix: <code>{m.fix}</code></span>
                           : null}
@@ -514,7 +514,7 @@ export default function ChatPage() {
               {live.phase === 'contacting' || live.phase === 'waiting' ? (
                 <div className="tiny live-wait">
                   {live.elapsed > 12000
-                    ? 'Still nothing back. Long prompts on a reasoning model can take a minute — Stop is there if you would rather not wait, and Settings → Model health can test this one in eight tokens.'
+                    ? 'Still nothing back. Long prompts on a reasoning model can take a minute - Stop is there if you would rather not wait, and Settings → Model health can test this one in eight tokens.'
                     : 'Sent. Waiting for the first byte…'}
                 </div>
               ) : null}
@@ -553,7 +553,7 @@ export default function ChatPage() {
             }}
           />
           <div className="composer-bar">
-            <button className="icon-btn" title="Add files" onClick={() => notify('Attach from the Codex workspace — drag & drop lands in v0.2')}>＋</button>
+            <button className="icon-btn" title="Add files" onClick={() => notify('Attach from the Codex workspace - drag & drop lands in v0.2')}>＋</button>
             <label className="icon-btn" title="Voice input (Whisper)" style={{ cursor: 'pointer' }}>
               🎤
               <input type="file" accept="audio/*" style={{ display: 'none' }} onChange={async (e) => {

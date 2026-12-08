@@ -1,4 +1,4 @@
-// Deployment-shape tests — the live site once answered 404 on every route.
+// Deployment-shape tests - the live site once answered 404 on every route.
 // Two contracts are pinned here:
 //   * every key route answers 200 on the real local server (scripts/smoke-routes.mjs);
 //   * the Vercel config keeps the SPA rewrite, ships a real /api/health function,
@@ -17,7 +17,7 @@ function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name} ${extra}`); }
 }
 
-console.log('— the hosted config serves the app, not a 404 —');
+console.log('- the hosted config serves the app, not a 404 -');
 {
   const vercel = JSON.parse(read('vercel.json'));
   ok('output directory is the built bundle', vercel.outputDirectory === 'web/dist');
@@ -28,10 +28,10 @@ console.log('— the hosted config serves the app, not a 404 —');
   ok('the manifest is served with a manifest MIME type locally', /application\/manifest\+json/.test(read('server.mjs')) && /application\/manifest\+json/.test(read('desktop/main.mjs')));
 }
 
-console.log('— every key route answers 200 on the real server —');
+console.log('- every key route answers 200 on the real server -');
 {
   if (!fs.existsSync(path.join(ROOT, 'web', 'dist', 'index.html'))) {
-    console.error('✗ web/dist missing — run npm run build first (a skip is not a pass)');
+    console.error('✗ web/dist missing - run npm run build first (a skip is not a pass)');
     process.exit(1);
   }
   let out = ''; let code = 0;

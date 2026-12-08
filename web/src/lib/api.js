@@ -1,4 +1,4 @@
-// ANTICODEX API client — talks to /api/bridge (or the desktop bridge when present).
+// ANTICODEX API client - talks to /api/bridge (or the desktop bridge when present).
 
 const hasDesktop = () => typeof window !== 'undefined' && window.anticodexDesktop;
 
@@ -8,7 +8,7 @@ const hasDesktop = () => typeof window !== 'undefined' && window.anticodexDeskto
 const DESKTOP_PROXY = ['chat', 'search', 'image', 'video_start', 'video_status', 'models', 'sync_models', 'test_endpoint', 'config'];
 
 /** Gateways this device knows about (Ollama, LM Studio, a LAN box). The server has
- *  no copy of them, so a request that names one has to carry its definition —
+ *  no copy of them, so a request that names one has to carry its definition -
  *  endpoint and wire type only; the key is resolved from the account/keychain by
  *  key_env, which is why a raw `api_key` in that list is never sent. */
 const GATEWAY_ACTIONS = ['models', 'sync_models', 'test_endpoint', 'config', 'chat', 'search', 'image', 'video_start'];
@@ -80,7 +80,7 @@ export async function chatStream(payload, { onEvent, signal } = {}) {
     try {
       // The main process cancels by stream id, so the id has to be ours: the
       // Stop button aborts `signal`, and that has to reach the fetch the main
-      // process is holding — otherwise it only hides the typing dots.
+      // process is holding - otherwise it only hides the typing dots.
       const streamId = globalThis.crypto?.randomUUID
         ? `s_${globalThis.crypto.randomUUID()}`
         : `s_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 8)}`;
@@ -116,7 +116,7 @@ export async function chatStream(payload, { onEvent, signal } = {}) {
   const res = await fetch('/api/bridge', { method: 'POST', headers, body: JSON.stringify(body), signal });
   if (!res.ok || !String(res.headers.get('content-type') || '').includes('text/event-stream')) {
     // A bridge without the stream action (an older deployment) still answers
-    // JSON — fall back rather than showing an empty bubble.
+    // JSON - fall back rather than showing an empty bubble.
     const data = await res.json().catch(() => ({}));
     if (data.text || data.error || data.ok === false) return data;
     throw new Error(data.error || `HTTP ${res.status}`);
@@ -162,7 +162,7 @@ export async function chatStream(payload, { onEvent, signal } = {}) {
   };
 }
 export const search = (payload) => api('search', payload);
-// Every local corpus at once — chats, the API catalogue, the skill atlas, this
+// Every local corpus at once - chats, the API catalogue, the skill atlas, this
 // machine's connectors. Web search stays separate because it costs money and can
 // fail; this one is free, offline and instantaneous.
 export const searchAll = (q, opts = {}) => api('search_all', { q, ...opts });
@@ -264,7 +264,7 @@ export const artifacts = {
 // ids a provider has rejected (those are the ones that answered "there is
 // nothing like this model available" and are now hidden by default).
 // The Sandbox runs code on the machine that owns the bridge (the desktop app, or
-// a server you run yourself) — the whole point is that the code the model wrote
+// a server you run yourself) - the whole point is that the code the model wrote
 // is executed and its real output is shown, not described.
 export const sandbox = {
   status: () => api('sandbox', { op: 'status' }),
@@ -301,7 +301,7 @@ export const modelHealth = {
   probe: (models, opts = {}) => api('model_health', { op: 'probe', models, ...opts })
 };
 
-// REA — Reverse Engineer Anything. `plan` runs REA's own `setup --dry-run`, the
+// REA - Reverse Engineer Anything. `plan` runs REA's own `setup --dry-run`, the
 // UI shows it, and `apply` only runs the plan whose id was approved.
 export const rea = {
   status: (client) => api('rea', { op: 'status', client }),
@@ -335,7 +335,7 @@ export const skills = {
   list: (p) => api('skills', { op: 'list', ...p }),
   get: (name) => api('skills', { op: 'get', name }),
   resolve: (text) => api('skills', { op: 'resolve', text }),
-  // A `.skill` is a ZIP holding `<name>/SKILL.md` — the packaged form the shipped
+  // A `.skill` is a ZIP holding `<name>/SKILL.md` - the packaged form the shipped
   // desktop apps use. `archive` inspects one, `install` extracts it into this
   // machine's ~/.codex/skills (local only), `manifest` reads a bundled manifest.
   archive: (file) => api('skills', { op: 'archive', file }),
@@ -378,11 +378,11 @@ export const extras = (payload) => api('extras', payload);
 
 /**
  * Where a key you type into Settings actually lives:
- *   1. your ACCOUNT (server-side, used by chat/search/image/video for you) — this
+ *   1. your ACCOUNT (server-side, used by chat/search/image/video for you) - this
  *      is the one that makes a provider work, and it used to be skipped by the
  *      provider cards, which is why a pasted NVIDIA key appeared to do nothing;
  *   2. the desktop keychain, for calls the .exe makes itself;
- *   3. NOT server-global config — that is admin-only (`save_provider_key`) and is
+ *   3. NOT server-global config - that is admin-only (`save_provider_key`) and is
  *      a read-only filesystem on serverless anyway.
  * Returns the scope that succeeded so the UI can say something true.
  */
@@ -395,7 +395,7 @@ export async function storeKey(keyEnv, value) {
     if (r && r.ok !== false) out.scopes.push('account');
     else out.error = r?.error || 'sign in to store your key';
   } catch (e) {
-    out.error = e?.status === 401 ? 'sign in first — keys are stored with your account' : String(e.message || e);
+    out.error = e?.status === 401 ? 'sign in first - keys are stored with your account' : String(e.message || e);
   }
   if (hasDesktop() && window.anticodexDesktop.saveKeys) {
     try { await window.anticodexDesktop.saveKeys({ [keyEnv]: v }); out.scopes.push('this device'); } catch { /* optional */ }

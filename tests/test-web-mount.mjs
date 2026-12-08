@@ -1,8 +1,8 @@
-// ANTICODEX — mounts the real React app in jsdom against the real bridge.
+// ANTICODEX - mounts the real React app in jsdom against the real bridge.
 //
 // Why this exists: `loadThreads().then(...)` in the sidebar was calling a
 // synchronous helper, so the moment a user signed in the effect threw a
-// TypeError and React tore down the whole signed-in shell — a blank screen that
+// TypeError and React tore down the whole signed-in shell - a blank screen that
 // looked like "the workspace is broken". renderToString cannot catch that
 // (effects never run), so this mounts with react-dom/client inside jsdom and
 // asserts the shell actually stays on screen, per page, with the account's data.
@@ -23,7 +23,7 @@ const web = path.join(root, 'web');
 const DATA = fs.mkdtempSync(path.join(os.tmpdir(), 'anticodex-mount-'));
 let passed = 0; let failed = 0;
 const ok = (name, cond, extra = '') => {
-  if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 const freePort = () => new Promise((res, rej) => {
   const s = net.createServer(); s.unref();
@@ -48,7 +48,7 @@ server.stderr.on('data', (c) => { stderr += c.toString(); });
 
 /** Resolve a tool the harness itself needs from wherever npm actually put it.
  *  Hardcoding `node_modules/<pkg>/lib/main.js` works until a lockfile-driven
- *  `npm ci` nests the package differently than a fresh `npm install` does — and
+ *  `npm ci` nests the package differently than a fresh `npm install` does - and
  *  then the suite dies with ERR_MODULE_NOT_FOUND and looks like an app bug. Each
  *  package's own `main` is the truth; the guessed path is only a fallback. */
 function resolveDep(name, guess) {
@@ -74,7 +74,7 @@ let entryPath = '';
 let bundlePath = '';
 try {
   if (MISSING.length) {
-    console.log(`\n  ! web/node_modules is missing ${MISSING.join(', ')} — run \`npm install\` in web/ (devDependencies included). Skipping.`);
+    console.log(`\n  ! web/node_modules is missing ${MISSING.join(', ')} - run \`npm install\` in web/ (devDependencies included). Skipping.`);
     process.exit(0);
   }
   ok('server is up', await waitFor(BASE), stderr.slice(-200));
@@ -141,7 +141,7 @@ globalThis.__mount = (route) => {
       res.on('end', () => {
         const body = Buffer.concat(chunks).toString('utf8');
         // The real bridge answers `chat_stream` with server-sent events, so the
-        // harness has to hand the app a body reader as well as `json()` — otherwise
+        // harness has to hand the app a body reader as well as `json()` - otherwise
         // every streamed reply would be tested through a shape no server sends.
         const bytes = new TextEncoder().encode(body);
         let sent = false;
@@ -172,7 +172,7 @@ globalThis.__mount = (route) => {
   let chatStub = null;
   let modelsStub = null;
   // Chat is streamed now (server-sent events), so the stub has to answer in that
-  // shape — a JSON body with no `headers.get` is what a browser would never send.
+  // shape - a JSON body with no `headers.get` is what a browser would never send.
   const sseStub = (payload) => {
     const frames = payload && payload.ok === false
       ? [{ type: 'error', ...payload }]
@@ -229,7 +229,7 @@ globalThis.__mount = (route) => {
   win.console.error = (...a) => consoleErrors.push(a.map(String).join(' '));
 
   // A floor, not a guess. `ticks` keeps its original meaning (×25 ms), and if the
-  // DOM is still changing once that elapses the wait extends a little — because
+  // DOM is still changing once that elapses the wait extends a little - because
   // "the probe answered" takes as long as the endpoint takes, and a fixed sleep is
   // a coin flip on a cold runner. Short floors are left alone: several callers
   // deliberately assert on transient UI (a toast that auto-hides), and extending
@@ -248,7 +248,7 @@ globalThis.__mount = (route) => {
       await wait(25);
     }
   };
-  /** Poll the condition the assertion is actually about — the only wait that is
+  /** Poll the condition the assertion is actually about - the only wait that is
    *  right both when a provider answers in 40ms (a runner with egress) and when it
    *  is refused instantly (this sandbox). */
   const settleUntil = async (cond, maxMs = 20000) => {
@@ -272,7 +272,7 @@ globalThis.__mount = (route) => {
     return win.document.getElementById('root').textContent.replace(/\s+/g, ' ');
   };
 
-  console.log('\n— signed-in shell (the crash the user hit) —');
+  console.log('\n- signed-in shell (the crash the user hit) -');
   let chatText = await mountAt('/', { token: reg.token, user: reg.user });
   await settleUntil(() => (win.document.getElementById('root')?.textContent || '').includes('Mount Rail Chat'));
   chatText = win.document.getElementById('root').textContent.replace(/\s+/g, ' ');
@@ -287,9 +287,9 @@ globalThis.__mount = (route) => {
     ok('composer placeholder is intact', ta?.getAttribute('placeholder') === 'Ask anything', String(ta?.getAttribute('placeholder')));
   }
 
-  console.log('\n— the Codex workspace —');
+  console.log('\n- the Codex workspace -');
   // The page now lists a REAL folder (DATA/workspaces/<user id>) when the bridge
-  // runs locally — seed it the way a user with saved files would see it.
+  // runs locally - seed it the way a user with saved files would see it.
   const wsDir = path.join(DATA, 'workspaces', String(reg.user.id));
   fs.mkdirSync(path.join(wsDir, 'src'), { recursive: true });
   fs.writeFileSync(path.join(wsDir, 'ANTICODEX.md'), '# Project memory\n');
@@ -313,7 +313,7 @@ globalThis.__mount = (route) => {
   ok('editor textarea is wired to the file', (panes?.querySelector('.editor-pane textarea')?.value || '').includes('greet'), 'textarea=' + (panes?.querySelector('.editor-pane textarea')?.value || '(none)').slice(0, 80));
 
 
-  console.log('\n— the model picker (topbar, any provider, any id) —');
+  console.log('\n- the model picker (topbar, any provider, any id) -');
   await mountAt('/', { token: reg.token, user: reg.user });
   ok('the picker lives in the topbar', Boolean(q('#root .mp-trigger')), 'no .mp-trigger');
   ok('the old hardcoded select is gone', !q('#root .topbar select'), 'a <select> is still in the topbar');
@@ -352,7 +352,7 @@ globalThis.__mount = (route) => {
   await settle(3);
   ok('Esc closes it', !q('#root .mp-modal'));
 
-  console.log('\n— pasting a key in Settings is an account write —');
+  console.log('\n- pasting a key in Settings is an account write -');
   bridgeCalls.length = 0;
   await mountAt('/settings', { token: reg.token, user: reg.user });
   const cards = qa('#root .mcp-grid > *');
@@ -378,12 +378,12 @@ globalThis.__mount = (route) => {
     const stranger = await (await fetch(`${BASE}/api/bridge`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'register', email: `stranger${Date.now()}@gmail.com`, password: 'strangerpass1', name: 'Stranger' }) })).json();
     const otherCfg = await (await fetch(`${BASE}/api/bridge`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'config', token: stranger.token }) })).json();
     const p = (otherCfg.providers || []).find((x) => x.id === 'nvidia');
-    // 'shared' (the built-in default) is fine — what must never happen is the
+    // 'shared' (the built-in default) is fine - what must never happen is the
     // mount test's key showing up as somebody else's, or their view changing.
     return p?.key_owner !== 'you';
   })());
 
-  console.log('\n— a provider failure is explained, not swallowed —');
+  console.log('\n- a provider failure is explained, not swallowed -');
   await mountAt('/', { token: reg.token, user: reg.user });
   win.eval(`localStorage.setItem('acx_model', 'nvidia::moonshotai/kimi-k2')`);
   await mountAt('/', { token: reg.token, user: reg.user });
@@ -400,7 +400,7 @@ globalThis.__mount = (route) => {
   ok('a broken key says so instead of a bare error', /nvidia|API key|reach/i.test(last), last.slice(0, 160));
   ok('and points at the fix', Boolean(q('#root .msg-fix a[href="/settings"]')), q('#root .msg-fix')?.outerHTML?.slice(0, 160) || 'no .msg-fix row');
 
-  console.log('\n— a local agent that is not signed in says what to type —');
+  console.log('\n- a local agent that is not signed in says what to type -');
   // The Qoder CLI agent fails with a sentence ("run `qodercli login`"), not a
   // token like 'quota'. It used to fall through every branch of the fix row and
   // show an error with no way forward.
@@ -425,7 +425,7 @@ globalThis.__mount = (route) => {
   await fetch(`${BASE}/api/bridge`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ action: 'user_keys', op: 'delete', token: reg.token, key_env: 'NVIDIA_API_KEY' }) });
 
 
-  console.log('\n— the card proves the key, the picker proves the ids —');
+  console.log('\n- the card proves the key, the picker proves the ids -');
   bridgeCalls.length = 0;
   await mountAt('/settings', { token: reg.token, user: reg.user });
   {
@@ -437,7 +437,7 @@ globalThis.__mount = (route) => {
     // Wait for the probe to ANSWER, not for a number of milliseconds: whether the
     // provider is reachable depends on where the test runs, and the in-flight text
     // ("checking it against the provider…") is not a verdict. The line is queried
-    // through the card each poll — React creates the node, so holding a reference
+    // through the card each poll - React creates the node, so holding a reference
     // from before the click would pin a null forever.
     const verdictLine = () => nv.querySelector('.pc-verdict');
     await settleUntil(() => /[✓✗⚠]/.test(verdictLine()?.textContent || ''));
@@ -445,7 +445,7 @@ globalThis.__mount = (route) => {
     const order = bridgeCalls.map((c) => c.action);
     ok('saving a key immediately probes the provider', order.lastIndexOf('test_endpoint') > order.lastIndexOf('user_keys'), JSON.stringify(order));
     ok('the card reports a verdict, never a bare "saved"', Boolean(verdict) && !/key saved$/i.test(verdict.textContent || ''), verdict?.textContent || 'no .pc-verdict node');
-    // What must hold is that the sentence matches the class — not which one it ends
+    // What must hold is that the sentence matches the class - not which one it ends
     // up being. A sandbox with no outbound access proves "this server could not
     // reach the provider"; a runner with egress proves "the provider refused this
     // key". Both are honest verdicts; "✓ key saved" with either, or a network
@@ -464,12 +464,12 @@ globalThis.__mount = (route) => {
     }
     ok('the verdict line is colour-coded by what it proved', /net|bad|ok/.test([...(verdict?.classList || [])].join(' ')), [...(verdict?.classList || [])].join(' '));
     // This line comes from the config re-pull that follows a successful save, not
-    // from the probe itself — so it is its own condition, not a shared sleep.
+    // from the probe itself - so it is its own condition, not a shared sleep.
     await settleUntil(() => /ids from the built-in catalog|ids confirmed by the endpoint/.test(nv.textContent));
     ok('and the card states where its model ids came from', /ids from the built-in catalog|ids confirmed by the endpoint/.test(nv.textContent), nv.textContent.slice(-200));
   }
 
-  console.log('\n— a model list that says what is proven —');
+  console.log('\n- a model list that says what is proven -');
   modelsStub = {
     picker: {
       total_models: 2, configured: 1,
@@ -495,7 +495,7 @@ globalThis.__mount = (route) => {
   ok('the trigger names the model from the same index', /Nemotron Future 900B/.test(triggerText()), triggerText());
   modelsStub = null;
 
-  console.log('\n— when even the retry cannot help, the reply offers a way out —');
+  console.log('\n- when even the retry cannot help, the reply offers a way out -');
   win.eval('localStorage.removeItem("acx_model_index")');
   chatStub = {
     ok: false, fix: 'model', verdict: 'model', provider: 'nvidia', model: 'nvidia/some-2027-guess',
@@ -516,7 +516,7 @@ globalThis.__mount = (route) => {
   ok('the trigger follows the switch', /DeepSeek R1/.test(triggerText()), triggerText());
   // The index is a cache the app throws away on purpose (a rejected id clears it
   // so the menu re-reads). Losing it must not rename the model back to its raw id
-  // in the top bar — the reply already said what this id is called.
+  // in the top bar - the reply already said what this id is called.
   ok('the name it was given is remembered, not only the id',
     /DeepSeek R1/.test(String(win.eval('localStorage.getItem("acx_model_labels")||""'))),
     String(win.eval('localStorage.getItem("acx_model_labels")||""')).slice(0, 120));
@@ -525,7 +525,7 @@ globalThis.__mount = (route) => {
   ok('and survives the index cache being dropped', /DeepSeek R1/.test(triggerText()), triggerText());
   chatStub = null;
 
-  console.log('\n— model output cannot become markup —');
+  console.log('\n- model output cannot become markup -');
   {
     const { renderMarkdown } = await import('../web/src/lib/markdown.js');
     const html = (md) => renderMarkdown(md);
@@ -540,7 +540,7 @@ globalThis.__mount = (route) => {
     ok('a code block keeps its angle brackets as text', /&lt;div&gt;/.test(html('```\n<div>\n```')), html('```\n<div>\n```'));
   }
 
-  console.log('\n— the speed dial, and what the model thought —');
+  console.log('\n- the speed dial, and what the model thought -');
   {
     bridgeCalls.length = 0;
     chatStub = { ok: true, text: 'The answer.', model: 'nvidia/deepseek-r1', reasoning: 'First I read the question, then I answered it.', thinking_ms: 1200 };
@@ -568,7 +568,7 @@ globalThis.__mount = (route) => {
     chatStub = null;
   }
 
-  console.log('\n— the sandbox page —');
+  console.log('\n- the sandbox page -');
   {
     const text = await mountAt('/sandbox', { token: reg.token, user: reg.user });
     ok('the page renders', /Sandbox/.test(text) && /Run/.test(text), text.slice(0, 120));
@@ -588,7 +588,7 @@ globalThis.__mount = (route) => {
     ok('…and says where it is saved, without pretending to hold a key', /daytona\.json/.test(text2()) && /never a key or a token/.test(text2()));
   }
 
-  console.log('\n— the Qoder page —');
+  console.log('\n- the Qoder page -');
   {
     const text = await mountAt('/qoder', { token: reg.token, user: reg.user });
     ok('the page renders', /Qoder/.test(text) && /49 repositories/i.test(text), text.slice(0, 140));
@@ -597,9 +597,9 @@ globalThis.__mount = (route) => {
     ok('the local agent panel explains ACP', /qodercli --acp/.test(text), text.slice(-260));
   }
 
-  console.log('\n— the media studios and Library render real records —');
+  console.log('\n- the media studios and Library render real records -');
   {
-    // A 1×1 PNG — the same fixture the artifact suite uses.
+    // A 1×1 PNG - the same fixture the artifact suite uses.
     const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAFgwJ/lK3V9wAAAABJRU5ErkJggg==';
     const images = [
       {
@@ -623,7 +623,7 @@ globalThis.__mount = (route) => {
       {
         id: 'task_mount_2', prompt: 'Mount test storm ridge', status: 'demo', demo: true,
         model: 'MiniMax-Hailuo-2.3', duration: 6, resolution: '768P',
-        reason: 'MiniMax Hailuo is not configured here — MINIMAX_API_KEY is missing.',
+        reason: 'MiniMax Hailuo is not configured here - MINIMAX_API_KEY is missing.',
         created_at: '2026-11-16T13:00:00.000Z'
       }
     ];
@@ -669,7 +669,7 @@ globalThis.__mount = (route) => {
     ok('Settings provider rows use real brand marks', settingsLogos.length >= 3, `${settingsLogos.length} logo images`);
   }
 
-  console.log('\n— signed out —');
+  console.log('\n- signed out -');
   win.eval('localStorage.clear()');
   const loginText = await mountAt('/login');
   ok('login screen renders', loginText.includes('Sign in') || loginText.includes('Welcome'), loginText.slice(0, 120));
@@ -714,7 +714,7 @@ globalThis.__mount = (route) => {
   ok('local app opens chat, not the landing or login', /What can I do for you\?/.test(localHome), localHome.slice(0, 120));
   win.eval('delete window.anticodexLocal');
 
-  console.log('\n— workspace data is per account —');
+  console.log('\n- workspace data is per account -');
   win.eval('localStorage.clear()');
   const r2 = await (await fetch(`${BASE}/api/bridge`, {
     method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -733,7 +733,7 @@ globalThis.__mount = (route) => {
   ok("one account's chats do not leak into another's rail", !railOther.includes('Mount Rail Chat'), railOther.slice(0, 180));
 
 
-  console.log('\n— the new surfaces render with real data —');
+  console.log('\n- the new surfaces render with real data -');
   {
     // Each of these pages pulls from a bridge action added in 2026-11. A page that
     // builds but throws on mount is exactly the bug this suite exists for, so each
@@ -762,7 +762,7 @@ globalThis.__mount = (route) => {
     const sandboxText = await mountAt('/sandbox', { token: reg.token, user: reg.user });
     ok('the Sandbox page offers both targets', /This machine/.test(sandboxText) && /Daytona/.test(sandboxText), sandboxText.slice(-160));
     // The doctor is a button on the real page, and it has to survive being pressed
-    // with nothing configured — a crash here would take the whole Sandbox page down.
+    // with nothing configured - a crash here would take the whole Sandbox page down.
     const diagBtn = [...win.document.querySelectorAll('#root .main button')].find((b) => /Diagnose/.test(b.textContent));
     ok('the Sandbox page has a Diagnose button', Boolean(diagBtn));
     if (diagBtn) {
@@ -788,7 +788,7 @@ globalThis.__mount = (route) => {
   }
 
 
-  console.log('\n— the rail does what it says —');
+  console.log('\n- the rail does what it says -');
   {
     // A brand-new chat has to clear the thread. The rail routes to "/?new=…" and
     // renders the same page, so this is the difference between a working button and
@@ -844,7 +844,7 @@ globalThis.__mount = (route) => {
   }
 
 
-  console.log('\n— the phone can actually load the atlas —');
+  console.log('\n- the phone can actually load the atlas -');
   {
     // The skill atlas index is 2 MB of JSON. Serving it identity-encoded is ~7s on
     // a 3G phone; the Skills page cannot wait that long. Assert on the wire.
@@ -880,7 +880,7 @@ globalThis.__mount = (route) => {
   }
 
 
-  console.log('\n— the rail is the specified rail —');
+  console.log('\n- the rail is the specified rail -');
   {
     await mountAt('/', { token: reg.token, user: reg.user });
     // The visible label, not the tooltip: the tooltip is the description ("Flux
@@ -907,7 +907,7 @@ globalThis.__mount = (route) => {
   }
 
 
-  console.log('\n— diagnostics are demoted to Settings, not deleted —');
+  console.log('\n- diagnostics are demoted to Settings, not deleted -');
   {
     await mountAt('/', { token: reg.token, user: reg.user });
     const railLabels = [...win.document.querySelectorAll('#root .sidebar .nav-item')]
@@ -928,7 +928,7 @@ globalThis.__mount = (route) => {
     ok('the evidence route still renders', /Evidence/.test(evidenceText), evidenceText.slice(0, 120));
   }
 
-  console.log('\n— the agent and the catalogue render —');
+  console.log('\n- the agent and the catalogue render -');
   {
     const agentText = await mountAt('/agent', { token: reg.token, user: reg.user });
     ok('the Agent page renders', /Agent/.test(agentText), agentText.slice(0, 120));

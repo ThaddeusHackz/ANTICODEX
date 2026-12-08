@@ -132,7 +132,7 @@ export function Modal({ title, onClose, children, width }) {
   const boxRef = React.useRef(null);
   // Without role="dialog" this is just a div: a screen reader reads straight past
   // it into the page behind. Escape had no handler either, so the only way out was
-  // the ✕ — and the ✕ had no accessible name.
+  // the ✕ - and the ✕ had no accessible name.
   React.useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') onClose?.(); };
     document.addEventListener('keydown', onKey);
@@ -165,7 +165,7 @@ export function Modal({ title, onClose, children, width }) {
 }
 
 export function Switch({ on, onChange, label, ...rest }) {
-  // A switch announced without a name is useless ("switch, off" — of what?). Every
+  // A switch announced without a name is useless ("switch, off" - of what?). Every
   // call site now either passes a label or gets a prefixed one from the caller.
   return (
     <button
@@ -183,7 +183,7 @@ export function Switch({ on, onChange, label, ...rest }) {
 export function Field({ label, hint, children }) {
   // The bug this fixes: `<label>` with no `htmlFor` and a child input with no `id`
   // looks labelled and is not. Clicking the label did not focus the field, and a
-  // screen reader announced "edit text" — on 19 inputs across 19 pages, because
+  // screen reader announced "edit text" - on 19 inputs across 19 pages, because
   // every one of them went through this component. Wiring the id here fixes the
   // whole app at once and cannot be forgotten by the next page.
   const raw = React.useId();
@@ -236,7 +236,7 @@ export function Empty({ icon = '◇', title, children }) {
 
 
 // ---------------------------------------------------------------------------
-// Command palette — ⌘K. The rail is 20 destinations; a palette is how you reach
+// Command palette - ⌘K. The rail is 20 destinations; a palette is how you reach
 // the 21st without adding a 21st row. It also searches skills, because "find the
 // skill that does X" is the action people actually want most often.
 // ---------------------------------------------------------------------------
@@ -366,7 +366,7 @@ export function CommandPalette({ onClose, onNavigate }) {
   );
 }
 
-/** A row of key/value facts — the shape every evidence and status page uses. */
+/** A row of key/value facts - the shape every evidence and status page uses. */
 export function Facts({ items, cols }) {
   return (
     <div className="stat-row" style={cols ? { gridTemplateColumns: `repeat(${cols}, minmax(0,1fr))` } : undefined}>

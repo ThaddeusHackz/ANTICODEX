@@ -3,7 +3,7 @@ import { useApp } from '../lib/state.jsx';
 import * as api from '../lib/api.js';
 import { Facts, StatusPill, Modal } from '../ui.jsx';
 
-// Agent — the OpenCode-shaped loop, on the machine you point it at.
+// Agent - the OpenCode-shaped loop, on the machine you point it at.
 //
 // What this page guarantees, because a coding agent is only useful if you can
 // trust what it says it did:
@@ -14,7 +14,7 @@ import { Facts, StatusPill, Modal } from '../ui.jsx';
 //   * an `ask` permission stops the run and asks you, with the pattern it matched,
 //     so "allow always" means exactly that pattern and nothing wider;
 //   * Plan and Build are a switch you cannot forget (the read-only agent has no
-//     write tools at all — they are not offered, so they cannot be talked into
+//     write tools at all - they are not offered, so they cannot be talked into
 //     being used);
 //   * the target is on screen at all times: "Daytona · …" or "this machine".
 
@@ -89,7 +89,7 @@ export default function AgentPage() {
 
   const activeAgent = useMemo(() => (status?.agents || []).find((a) => a.id === agentId), [status, agentId]);
   const token = status?.daytona?.token;
-  const targetLabel = status?.target?.label || '—';
+  const targetLabel = status?.target?.label || '-';
 
   async function send() {
     const prompt = input.trim();
@@ -131,9 +131,9 @@ export default function AgentPage() {
             });
           }
           if (evt.type === 'todo') setTodos(evt.todos || []);
-          if (evt.type === 'step_limit') notify(`Step limit reached (${evt.steps}) — the agent was asked to answer.`);
+          if (evt.type === 'step_limit') notify(`Step limit reached (${evt.steps}) - the agent was asked to answer.`);
           if (evt.type === 'permission') {
-            setParts((p) => [...p, { key: `perm-${p.length}`, tool: evt.tool, args: evt.args, state: 'denied', decision: 'ask', reason: `${evt.reason} — auto-approve is off, so this was denied. Turn it on to let the agent run unattended on Daytona.`, target: evt.target }]);
+            setParts((p) => [...p, { key: `perm-${p.length}`, tool: evt.tool, args: evt.args, state: 'denied', decision: 'ask', reason: `${evt.reason} - auto-approve is off, so this was denied. Turn it on to let the agent run unattended on Daytona.`, target: evt.target }]);
           }
           if (evt.type === 'error') notify(evt.error);
         }
@@ -168,13 +168,13 @@ export default function AgentPage() {
         <div>
           <h1>Agent</h1>
           <p className="sub">
-            A coding agent with hands: it reads, writes, edits, greps and runs commands — on <b>{targetLabel}</b>, and
+            A coding agent with hands: it reads, writes, edits, greps and runs commands - on <b>{targetLabel}</b>, and
             every step below says which machine it touched. Plan mode has no write tools at all; Build asks before it changes anything.
           </p>
         </div>
         <div className="actions">
           <div className="chips">
-            <button className={`chip ${agentId === 'build' ? 'active' : ''}`} onClick={() => setAgentId('build')} title="Full access: read, write, edit, bash — asks before changes">Build</button>
+            <button className={`chip ${agentId === 'build' ? 'active' : ''}`} onClick={() => setAgentId('build')} title="Full access: read, write, edit, bash - asks before changes">Build</button>
             <button className={`chip ${agentId === 'plan' ? 'active' : ''}`} onClick={() => setAgentId('plan')} title="Read-only: no write, edit, patch or bash tools are even offered">Plan</button>
             <button className={`chip ${agentId === 'explore' ? 'active' : ''}`} onClick={() => setAgentId('explore')} title="Read-only and offline: fast codebase exploration">Explore</button>
           </div>
@@ -183,7 +183,7 @@ export default function AgentPage() {
 
       <Facts items={[
         { k: 'Target', v: status?.target?.mode === 'daytona' ? 'Daytona' : 'This machine', d: status?.target?.configured ? 'connected' : 'no workspace' },
-        { k: 'Token', v: token?.known ? `${token.hours_left}h left` : '—', d: token?.known ? token.note.slice(0, 60) : 'not tracked' },
+        { k: 'Token', v: token?.known ? `${token.hours_left}h left` : '-', d: token?.known ? token.note.slice(0, 60) : 'not tracked' },
         { k: 'Agent', v: activeAgent?.label || 'Build', d: `${activeAgent?.steps || 12} tool rounds max` },
         { k: 'Model', v: model || 'default', d: 'the same key as Chat' }
       ]} />
@@ -253,7 +253,7 @@ export default function AgentPage() {
               onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') send(); }}
               rows={4}
               placeholder={agentId === 'plan'
-                ? 'Ask for an analysis. Plan mode cannot change anything — it will answer with diffs instead.'
+                ? 'Ask for an analysis. Plan mode cannot change anything - it will answer with diffs instead.'
                 : 'Something to build or fix. e.g. "add a /health endpoint, run the tests, and report what failed"'}
               spellCheck={false}
               style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--text)', padding: 11, fontFamily: 'var(--mono)', fontSize: 12.8, lineHeight: 1.6, outline: 'none' }}
@@ -295,7 +295,7 @@ export default function AgentPage() {
             <div className="tiny" style={{ marginBottom: 6 }}>
               {agentId === 'build'
                 ? 'Build asks before writing, editing or running anything not on the safe list. Allowances you granted this session are below.'
-                : `${activeAgent?.label || 'This agent'} cannot write or run commands — those tools are not offered to the model at all.`}
+                : `${activeAgent?.label || 'This agent'} cannot write or run commands - those tools are not offered to the model at all.`}
             </div>
             {Object.keys(grants).length ? Object.entries(grants).map(([k, v]) => (
               <div key={k} className="row" style={{ gap: 6, fontSize: 12 }}>

@@ -61,12 +61,12 @@ const ok = (name, cond, detail = '') => {
     console.log(`  ✓ ${name}`);
   } else {
     failed += 1;
-    console.log(`  ✗ ${name}${detail ? ` — ${detail}` : ''}`);
+    console.log(`  ✗ ${name}${detail ? ` - ${detail}` : ''}`);
   }
 };
 const section = (name) => console.log(`\n${name}`);
 
-// A real 1×1 PNG (68 bytes) — the same fixture the shipped test suite uses.
+// A real 1×1 PNG (68 bytes) - the same fixture the shipped test suite uses.
 const PNG = Buffer.from(
   'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jRZkAAAAASUVORK5CYII=',
   'base64'
@@ -451,7 +451,7 @@ section('library record helpers');
   })());
 
   ok('bytes format in binary units', formatBytes(PNG.length) === '68 B' && formatBytes(1536) === '1.5 KB' && formatBytes(1048576) === '1 MB');
-  ok('an unknown size formats as an em dash', formatBytes(null) === '—' && formatBytes(-1) === '—');
+  ok('an unknown size formats as an em dash', formatBytes(null) === '-' && formatBytes(-1) === '-');
 
   const exported = recordExport({ ...image, kind: 'image', uid: 'image:1' }, { exportedAt: '2026-01-02T03:04:05.000Z' });
   const parsedExport = JSON.parse(exported.content);

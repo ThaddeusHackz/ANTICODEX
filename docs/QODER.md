@@ -30,7 +30,7 @@ managed  https://api.qoder.com/api/v1/cloud
 ```
 
 Auth is `Authorization: Bearer <token>`, from `QODER_PAT` (or `QODER_ACCESS_TOKEN`).
-The token is read **on the server** and never returned to the browser —
+The token is read **on the server** and never returned to the browser -
 `qoder op:"status"` reports which variable is in use and nothing more.
 
 Ops, all server-side:
@@ -47,7 +47,7 @@ Ops, all server-side:
 | `cloud.stream` | read the SSE feed for a bounded window (≤ 20 s, ≤ 200 frames) |
 
 `cloud.*` requires a signed-in user or a local install, and every id in a path is
-validated against `^[A-Za-z0-9_.:-]{1,128}$` before it is encoded — a request
+validated against `^[A-Za-z0-9_.:-]{1,128}$` before it is encoded - a request
 cannot address a host of its choosing.
 
 ### Getting a token
@@ -112,7 +112,7 @@ message, so:
 | --- | --- |
 | `agent_thought_chunk` | the collapsible reasoning panel (`thinking`) |
 | `agent_message_chunk` | streamed answer text (`delta`) |
-| `tool_call` | a tool chip with its status — never executed by this app |
+| `tool_call` | a tool chip with its status - never executed by this app |
 | `session/prompt` result | `done` with elapsed time, chars and `reasoning_chars` |
 
 Rules that do not bend:
@@ -125,7 +125,7 @@ Rules that do not bend:
 * **honest failures.** Not installed → the `npm i -g @qoder-ai/qodercli` line.
   Installed but signed out → *"run `qodercli login`"*. Both arrive as an `error`
   event with a `fix`, not as an empty answer.
-* **one turn, one process — with the conversation carried in.** Each message
+* **one turn, one process - with the conversation carried in.** Each message
   starts a fresh `qodercli` and closes it afterwards, so the earlier turns are
   folded into the prompt: a single question is sent verbatim, a longer thread
   becomes a `User:` / `Assistant:` transcript (last 12 turns, oldest dropped
@@ -149,7 +149,7 @@ built from the action's own inputs (`prompt`, `qoder_personal_access_token`,
 `qodercli_version`, `enable_qoder_github_mcp`, `flags`), for `pull_request`,
 `issue_comment` (`@qoder`) or `workflow_dispatch`. The prompt is emitted as a
 JSON-quoted scalar so a quote in the text cannot break the YAML, and the token is
-referenced through `${{ secrets.… }}` — never inline.
+referenced through `${{ secrets.… }}` - never inline.
 
 ```yaml
 - uses: qoderAI/qoder-action@v1
@@ -167,19 +167,19 @@ referenced through `${{ secrets.… }}` — never inline.
 | `better-harness` (2.4k★) | A platform in its own right. Its evidence-first loop is already the shape of REA's plan → apply → verify in this app; nothing was copied. |
 | `Qoderian` | An Obsidian plugin. Its value here is the embedding pattern, which the ACP client generalises. |
 | `qoder-cloud-agents-opc` (Operra) | A reference product on QCA. Patterns only. |
-| `cloud-agents-cookbook` | Recipes for webhooks, schedules and batches — documented, not yet wired. |
+| `cloud-agents-cookbook` | Recipes for webhooks, schedules and batches - documented, not yet wired. |
 | `qodercli-bench-qwen3.8` | An 868 MB benchmark corpus. Not cloned, not needed to run anything. |
 | 25 × `changelog-*` | Release notes with screenshots. |
 | 6 × empty | `skills`, `qoder-community`, `qoder-plugins-official`, `qoder-sdk-demos`, `cloud-agents-cli`, `cloud-agents-sdk-go`. |
 
 ## Tests
 
-`node tests/test-qoder.mjs` — 61 assertions, no network: the atlas (49 entries,
+`node tests/test-qoder.mjs` - 61 assertions, no network: the atlas (49 entries,
 unique, 7 integrated, empty ones labelled), the URL builder, token resolution
 (never echoing a token), request errors (no token / HTTP / network / timeout),
 the SSE parser across chunk boundaries, the workflow generator, ACP error
 translation, and a full ACP conversation against a fake peer that asks for
-permission mid-prompt — refused by default, selected only with `allow_tools`.
+permission mid-prompt - refused by default, selected only with `allow_tools`.
 
 Verified live on this machine: `qoder op:"acp.probe"` → `qoder-cli 1.1.78`,
 ACP 1, 2.7 s; `qoder op:"acp.prompt"` → the sign-in sentence above;

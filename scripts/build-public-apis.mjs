@@ -5,14 +5,14 @@
 // public-apis (MIT, 497k stars) is the same shelf for free: 2,300+ real endpoints
 // with their auth model, HTTPS support and CORS policy. Two things are produced:
 //
-//   lib/public-apis.json          — the machine-readable catalogue (the agent reads
+//   lib/public-apis.json          - the machine-readable catalogue (the agent reads
 //                                   this; `publicapi op=search` queries it)
-//   web/public/public-apis.json   — the same file for the browser, so the catalogue
+//   web/public/public-apis.json   - the same file for the browser, so the catalogue
 //                                   page works from a static deployment too
 //
 // The README is the only source of truth, and it is pinned by commit: a catalogue
 // that silently changes under the agent is worse than one that is a year old.
-// `scripts/README-DATA.md` documents the columns; nothing here guesses a URL —
+// `scripts/README-DATA.md` documents the columns; nothing here guesses a URL -
 // every row's href is exactly what upstream published.
 //
 // Run: node scripts/build-public-apis.mjs [--refresh]
@@ -32,7 +32,7 @@ const OUT_WEB = path.join(ROOT, 'web', 'public', 'public-apis.json');
 const SOURCE = {
   repo: 'public-apis/public-apis',
   path: 'README.md',
-  // The default branch is `master`. It said `main` and every fetch 404'd — which
+  // The default branch is `master`. It said `main` and every fetch 404'd - which
   // the pinned-copy path hid, so the catalogue built from a file nobody had
   // verified. A wrong branch is now a hard failure, not a silent fallback.
   branch: 'master',
@@ -77,7 +77,7 @@ function cell(raw) {
 }
 
 /** Pull the outbound href from the API-name cell. Only an absolute http(s) URL is
- *  accepted — a catalogue row with no reachable address is not callable, and the
+ *  accepted - a catalogue row with no reachable address is not callable, and the
  *  agent must not be handed a guess. */
 function href(raw) {
   const m = String(raw || '').match(/\[[^\]]*\]\((https?:\/\/[^)\s]+)\)/);
@@ -156,7 +156,7 @@ function parse(readme) {
   }
   // Promotion sections (the `### APIs Covered Under APILayer Suite!` block and the
   // `## MCP Servers` block) use the same table shape, so they parse as "categories"
-  // unless the run is ended. Everything before `## Index` is promotion, never data —
+  // unless the run is ended. Everything before `## Index` is promotion, never data -
   // and a customer list sold as a category is exactly the kind of thing the agent
   // must not treat as a free API.
   return rows.filter((r) => !/APILayer|MCP Server/i.test(r.category || ''));
@@ -179,7 +179,7 @@ if (!refresh && fs.existsSync(CACHE)) {
 
 const entries = parse(text);
 if (entries.length < 1000) {
-  console.error(`✗ only ${entries.length} entries parsed — the README layout changed. Refusing to write a catalogue this small.`);
+  console.error(`✗ only ${entries.length} entries parsed - the README layout changed. Refusing to write a catalogue this small.`);
   process.exit(1);
 }
 

@@ -3,7 +3,7 @@
 //
 // What this updates: stars, size, language, and the summary fallback (the
 // repository's own description). What it never touches: the curated `summary`
-// and `use` notes, and `integrated` — those are judgements about this app, not
+// and `use` notes, and `integrated` - those are judgements about this app, not
 // facts from the API, so a refresh cannot quietly rewrite them.
 //
 //   node scripts/sync-qoder-atlas.mjs            # update the file
@@ -107,7 +107,7 @@ export function atlasTally(repos = QODER_REPOS) {
 const next = header + footer;
 const current = fs.readFileSync(target, 'utf8');
 
-if (added.length) console.log(`new repositories: ${added.join(', ')} — add a note for each in this script's curated table`);
+if (added.length) console.log(`new repositories: ${added.join(', ')} - add a note for each in this script's curated table`);
 if (removed.length) console.log(`gone from GitHub: ${removed.join(', ')}`);
 
 if (check) {

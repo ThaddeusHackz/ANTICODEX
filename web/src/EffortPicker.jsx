@@ -9,9 +9,9 @@ import { useApp } from './lib/state.jsx';
 // the choice is per browser (localStorage) so it survives a reload without an
 // account.
 export const EFFORTS = [
-  { id: 'fast', label: 'Fast', title: 'Short answers, no deliberation — 512 tokens, temperature 0.3' },
-  { id: 'balanced', label: 'Balanced', title: 'The default — 1200 tokens, low reasoning effort' },
-  { id: 'max', label: 'Max', title: 'Long answers, full deliberation — 4096 tokens, high reasoning effort' }
+  { id: 'fast', label: 'Fast', title: 'Short answers, no deliberation - 512 tokens, temperature 0.3' },
+  { id: 'balanced', label: 'Balanced', title: 'The default - 1200 tokens, low reasoning effort' },
+  { id: 'max', label: 'Max', title: 'Long answers, full deliberation - 4096 tokens, high reasoning effort' }
 ];
 
 export function effortLabel(id) {

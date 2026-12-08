@@ -3,12 +3,12 @@
 // Three platforms, three completely different stories, and the UI is only allowed
 // to promise what the current one can actually do:
 //
-//   Chrome / Edge / Android — fires `beforeinstallprompt`; the app can show its own
+//   Chrome / Edge / Android - fires `beforeinstallprompt`; the app can show its own
 //     "Install" button and call prompt() later. The event must be captured at module
 //     load (it fires once, early, and is gone if nothing was listening).
-//   Safari on iOS — never fires anything. Installation is Share → Add to Home
+//   Safari on iOS - never fires anything. Installation is Share → Add to Home
 //     Screen, so the app can only explain the steps and then notice it worked.
-//   Firefox desktop, and any browser in a tab on iOS — cannot install at all. Saying
+//   Firefox desktop, and any browser in a tab on iOS - cannot install at all. Saying
 //     so is the honest answer, not a disabled button with no reason.
 //
 // Nothing here touches the network, and every failure path returns a value instead
@@ -102,14 +102,14 @@ export function onInstallState(fn) {
 }
 
 /** Show the browser's own install sheet. Returns what happened, so a caller can
- *  report it — `{ outcome: 'accepted' | 'dismissed' | 'unavailable', reason }`. */
+ *  report it - `{ outcome: 'accepted' | 'dismissed' | 'unavailable', reason }`. */
 export async function promptInstall() {
   if (!deferredPrompt) {
     const s = platformState();
     return {
       outcome: 'unavailable',
       reason: s.ios
-        ? 'iOS has no install prompt — use Share → Add to Home Screen.'
+        ? 'iOS has no install prompt - use Share → Add to Home Screen.'
         : 'This browser has not offered an install prompt (it may already be installed, or it does not support one).'
     };
   }
@@ -127,7 +127,7 @@ export async function promptInstall() {
   }
 }
 
-/** Call once, before React renders. Idempotent — StrictMode double-invocation and a
+/** Call once, before React renders. Idempotent - StrictMode double-invocation and a
  *  second call from a page both do nothing. */
 let wired = false;
 export function watchInstallability() {

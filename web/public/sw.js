@@ -1,4 +1,4 @@
-// ANTICODEX service worker — installs the app shell so an added-to-homescreen
+// ANTICODEX service worker - installs the app shell so an added-to-homescreen
 // device opens offline, and keeps same-origin static assets fresh in the
 // background. The /api/* bridge is live server traffic (provider calls, keys,
 // sessions) and must NEVER be proxied, cached or replayed by this worker.

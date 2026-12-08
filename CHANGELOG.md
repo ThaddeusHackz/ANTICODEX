@@ -13,7 +13,7 @@ invented values, keys never committed, registry-only local spawning, and
 
 ### Added
 - **v4 brand & motion kit.** The terminal-caret mark (`^_`, v3.2) is replaced by
-  the interlocking split-spine **a·c** monogram — two symmetric R=14/r=7 rings
+  the interlocking split-spine **a·c** monogram - two symmetric R=14/r=7 rings
   with uniform negative-space channels on a midnight-indigo squircle. Shipped
   everywhere, with motion: adaptive dark/light README header (`<picture>`);
   React `Logo`/`Brand` with hover-unlock, reveal and thinking states
@@ -49,23 +49,23 @@ invented values, keys never committed, registry-only local spawning, and
 - **Login brute-force lockout** (`lib/login-guard.js`): per-(email + IP) failure
   counter with cooldown, reset on success, for both user and admin sign-in. (#43)
 
-## [3.2.0] — 2026-12-06
+## [3.2.0] - 2026-12-06
 GROK BOT standalone messenger, a new terminal-caret mark, an account-free IDE,
 and a release pipeline that builds all five products. → [full note](docs/archive/releases/RELEASE-3.2.0.md)
 
-## [3.1.2] — 2026-12-06
+## [3.1.2] - 2026-12-06
 Removed the sign-in wall from the desktop app and IDE; local products open
 straight into the workspace. → [full note](docs/archive/releases/RELEASE-3.1.2.md)
 
-## [3.1.1] — 2026-12-06
+## [3.1.1] - 2026-12-06
 Fixed desktop email accounts: one account authority per attempt (online default,
 explicit device-only choice), no silent ledger fallback. → [full note](docs/archive/releases/RELEASE-3.1.1.md)
 
-## [3.1.0] — 2026-12-06
+## [3.1.0] - 2026-12-06
 Standalone ANTICODEX IDE app, the `anticodex grok` terminal companion, and
 downloads for every product. → [full note](docs/archive/releases/RELEASE-3.1.0.md)
 
-## [3.0.0] — 2026-12-05
+## [3.0.0] - 2026-12-05
 Agent Teams (read-only collaboration), Sites (validated static content), the
 editorial workspace UI, Monaco editor, and request-scoped MCP ownership isolation.
 → [full note](docs/archive/releases/RELEASE-3.0.0.md)
@@ -75,7 +75,7 @@ The Qoder ladder: four rungs closed, mapped against the public changelog.
 → [full note](docs/archive/releases/RELEASE-2.9.0.md)
 
 ## [2.8.0]
-Codex parity, tier 1 — rows move only when a resolver finds an implementation and
+Codex parity, tier 1 - rows move only when a resolver finds an implementation and
 a test pins it. → [full note](docs/archive/releases/RELEASE-2.8.0.md)
 
 ## [2.7.1]
@@ -94,8 +94,8 @@ Composio Connect, the CLI, UICore, and the skills ecosystem.
 Account-scoped search, Explore subagents, and atomic storage.
 → [full note](docs/archive/releases/RELEASE-2.5.0.md)
 
-## [2.0.0] — 2026-11-17
-The workspace baseline: website and packaged desktop app as one product — same
+## [2.0.0] - 2026-11-17
+The workspace baseline: website and packaged desktop app as one product - same
 renderer, same `api/bridge.js`, same version. → [full note](docs/archive/releases/RELEASE-2.0.0.md)
 
 [3.2.0]: https://github.com/ThaddeusHackz/ANTICODEX/releases/tag/v3.2.0

@@ -1,7 +1,7 @@
-/* Install page styles — imported ONLY by web/src/pages/Install.jsx.
+/* Install page styles - imported ONLY by web/src/pages/Install.jsx.
    Every selector is scoped under .install-page so nothing leaks into the app
    shell. Colors/spacing come from the real design tokens in styles.css
-   (--bg, --bg-elev, --border, --text, --muted, --accent, --radius, …) — no
+   (--bg, --bg-elev, --border, --text, --muted, --accent, --radius, …) - no
    invented palette. */
 
 .install-page {

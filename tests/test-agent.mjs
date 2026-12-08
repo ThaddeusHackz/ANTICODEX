@@ -22,7 +22,7 @@ const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
 let passed = 0; let failed = 0;
 function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); }
-  else { failed++; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed++; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 }
 
 // Everything that writes goes to a temp dir, never a real home.
@@ -31,7 +31,7 @@ process.env.ANTICODEX_DATA = path.join(TMP, 'data');
 process.env.ANTICODEX_DAYTONA_CONFIG = path.join(TMP, 'daytona.json');
 
 // ---------------------------------------------------------------------------
-console.log('\n— agents and their permissions —');
+console.log('\n- agents and their permissions -');
 {
   const { AGENTS, agentList, resolveAgent, decide, allowedTools, toolDefs } = await mod('lib/agent.js');
   ok('three primary agents exist', Object.keys(AGENTS).join(',') === 'build,plan,explore');
@@ -54,7 +54,7 @@ console.log('\n— agents and their permissions —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— permission decisions —');
+console.log('\n- permission decisions -');
 {
   const { decide, AGENTS } = await mod('lib/agent.js');
   const build = AGENTS.build;
@@ -74,7 +74,7 @@ console.log('\n— permission decisions —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— a full loop, with approvals —');
+console.log('\n- a full loop, with approvals -');
 {
   const { runAgent } = await mod('lib/agent.js');
   const script = [
@@ -110,7 +110,7 @@ console.log('\n— a full loop, with approvals —');
   const denied = [];
   const denyScript = [
     { content: '', tool_calls: [{ id: 'd1', function: { name: 'write', arguments: '{"file_path":"no.txt","content":"x"}' } }] },
-    { content: 'Understood — I will not write that file.', tool_calls: [] }
+    { content: 'Understood - I will not write that file.', tool_calls: [] }
   ];
   for await (const evt of runAgent({
     messages: [{ role: 'user', content: 'write it' }], agent: 'build', target: 'local', account: 'acct2',
@@ -133,7 +133,7 @@ console.log('\n— a full loop, with approvals —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— the step cap forces an answer —');
+console.log('\n- the step cap forces an answer -');
 {
   const { runAgent } = await mod('lib/agent.js');
   let calls = 0;
@@ -154,7 +154,7 @@ console.log('\n— the step cap forces an answer —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— diffs and patches —');
+console.log('\n- diffs and patches -');
 {
   const { unifiedDiff, parseUnifiedDiff, applyHunks } = await mod('lib/agent.js');
   const before = 'a\nb\nc\nd\n';
@@ -173,7 +173,7 @@ console.log('\n— diffs and patches —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— the tool executor —');
+console.log('\n- the tool executor -');
 {
   const { executeTool, resolveTarget } = await mod('lib/agent.js');
   const target = resolveTarget('local');
@@ -201,7 +201,7 @@ console.log('\n— the tool executor —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— the public-apis catalogue —');
+console.log('\n- the public-apis catalogue -');
 {
   const c = await mod('lib/publicapis.js');
   const stats = c.catalogueStats();
@@ -220,7 +220,7 @@ console.log('\n— the public-apis catalogue —');
   ok('an empty query is a browse, not an empty page', c.search('', { limit: 10 }).entries.length === 10);
   ok('an unknown id gets a suggestion instead of silence', (await c.callApi('currency-x')).did_you_mean !== undefined);
 
-  // Refusal policy — the part that makes this safe to hand a model.
+  // Refusal policy - the part that makes this safe to hand a model.
   ok('a key-auth API is refused with the reason', (await c.callApi(c.search('ipstack', { limit: 1 }).entries[0].id)).refused === 'auth_required');
   const refused = await c.callApi(c.loadCatalogue().entries.find((e) => e.auth === 'apiKey').id);
   ok('…and offers free alternatives in the same category', typeof refused.alternative === 'string' && refused.alternative.length > 10);
@@ -240,7 +240,7 @@ console.log('\n— the public-apis catalogue —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— the Daytona token: 1,440 minutes, rotatable —');
+console.log('\n- the Daytona token: 1,440 minutes, rotatable -');
 {
   const d = await mod('lib/daytona.js');
   ok('the default lifetime is 1,440 minutes', d.TOKEN_TTL_MINUTES === 1440);
@@ -283,7 +283,7 @@ console.log('\n— the Daytona token: 1,440 minutes, rotatable —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— the bridge and the UI are wired to all of it —');
+console.log('\n- the bridge and the UI are wired to all of it -');
 {
   const bridge = read('api/bridge.js');
   ok('the bridge exposes the agent', /case 'agent': return await handleAgent/.test(bridge));
@@ -312,7 +312,7 @@ console.log('\n— the bridge and the UI are wired to all of it —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— Glasser is gone —');
+console.log('\n- Glasser is gone -');
 {
   const offenders = [];
   for (const dir of ['web/src', 'lib', 'api', 'desktop', 'scripts']) {
@@ -339,13 +339,13 @@ console.log('\n— Glasser is gone —');
 
 
 // ---------------------------------------------------------------------------
-console.log('\n— the connection doctor —');
+console.log('\n- the connection doctor -');
 {
   const d = await mod('lib/daytona.js');
   ok('diagnose is exported', typeof d.diagnose === 'function');
 
   // A host that does not resolve must stop at dns, attempt no TCP, and name the
-  // host — "SSH failed" here would send the user to rotate a token for nothing.
+  // host - "SSH failed" here would send the user to rotate a token for nothing.
   d.saveDaytonaConfig({ user: 'abc1234def', host: 'no-such-workspace.invalid', port: 22 });
   const dnsFail = await d.diagnose({ timeoutMs: 2500 });
   ok('an unresolvable host stops at dns', dnsFail.ok === false && dnsFail.failed_at === 'dns', JSON.stringify(dnsFail.rows?.map((r) => r.layer)));
@@ -362,7 +362,7 @@ console.log('\n— the connection doctor —');
   ok('…and the hint says the network is fine', /network path is fine/i.test(refused.rows[1].hint), refused.rows[1]?.hint);
 
   // The live layers, with local fixtures. A test that needs the real
-  // ssh.app.daytona.io is a test that fails on a runner with different egress — it
+  // ssh.app.daytona.io is a test that fails on a runner with different egress - it
   // threw before asserting and turned into "exited 1, no ✗ lines listed". So the
   // three shapes the doctor must distinguish are produced here instead:
   //   1. a port that accepts and says nothing  → banner failure, "not a key problem"
@@ -401,7 +401,7 @@ console.log('\n— the connection doctor —');
 
 
 // ---------------------------------------------------------------------------
-console.log('\n— v2.5: compound commands cannot ride an allow glob —');
+console.log('\n- v2.5: compound commands cannot ride an allow glob -');
 {
   const { decide, AGENTS } = await mod('lib/agent.js');
   const build = AGENTS.build;
@@ -420,7 +420,7 @@ console.log('\n— v2.5: compound commands cannot ride an allow glob —');
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— v2.5: every tool call gets an answer, even past the round cap —');
+console.log('\n- v2.5: every tool call gets an answer, even past the round cap -');
 {
   const { runAgent } = await mod('lib/agent.js');
   const calls = Array.from({ length: 10 }, (_, i) => ({ id: `c${i}`, function: { name: 'list', arguments: JSON.stringify({ path: '.' }) } }));
@@ -443,7 +443,7 @@ console.log('\n— v2.5: every tool call gets an answer, even past the round cap
 }
 
 // ---------------------------------------------------------------------------
-console.log('\n— v2.5: task delegates to a read-only Explore subagent —');
+console.log('\n- v2.5: task delegates to a read-only Explore subagent -');
 {
   const { runAgent, AGENTS, toolDefs, allowedTools, AGENT_LIMITS } = await mod('lib/agent.js');
   const names = (a) => allowedTools(a, toolDefs(a, { includePublicApi: false })).map((d) => d.function.name);

@@ -1,4 +1,4 @@
-// Sandbox tests — the part that makes "here is the code" believable.
+// Sandbox tests - the part that makes "here is the code" believable.
 //
 // A code agent that only *describes* output is a storyteller. This suite pins the
 // things that make the output real: the process actually runs, the environment is
@@ -19,7 +19,7 @@ let passed = 0;
 let failed = 0;
 const ok = (name, cond, extra = '') => {
   if (cond) { passed += 1; console.log(`  ✓ ${name}`); }
-  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 const section = (n) => console.log(`\n${n}`);
 const have = (bin) => sb.sandboxStatus().languages.find((l) => l.id === bin)?.available;

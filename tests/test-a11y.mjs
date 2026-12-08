@@ -4,7 +4,7 @@
 // proves it is styled, and neither can see whether a screen reader has anything to
 // say. Two real bugs lived through both of them:
 //
-//   * `Field` rendered `<label>` with no `htmlFor` and a child with no `id` — 19
+//   * `Field` rendered `<label>` with no `htmlFor` and a child with no `id` - 19
 //     inputs across 19 pages looked labelled and were not;
 //   * `Modal` had no `role="dialog"`, no Escape handler, and a ✕ with no name.
 //
@@ -22,7 +22,7 @@ const src = path.join(root, 'web', 'src');
 let passed = 0; let failed = 0;
 const ok = (name, cond, extra = '') => {
   if (cond) { passed++; console.log(`  ✓ ${name}`); }
-  else { failed++; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed++; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 
 const files = [];
@@ -60,7 +60,7 @@ function unlabelledInputs() {
   return out;
 }
 
-console.log('\n— labels —');
+console.log('\n- labels -');
 {
   const bad = unlabelledInputs();
   ok('every input has an accessible name', bad.length === 0, bad.slice(0, 4).join(' | '));
@@ -75,7 +75,7 @@ console.log('\n— labels —');
   })());
 }
 
-console.log('\n— dialogs and live regions —');
+console.log('\n- dialogs and live regions -');
 {
   ok('Modal is a dialog', /role="dialog"/.test(ui) && /aria-modal="true"/.test(ui));
   ok('…named by its own title', /aria-labelledby=\{titleId\}/.test(ui) && /id=\{titleId\}/.test(ui));
@@ -87,7 +87,7 @@ console.log('\n— dialogs and live regions —');
   ok('decorative glyphs are hidden', /aria-hidden="true"/.test(ui));
 }
 
-console.log('\n— keyboard —');
+console.log('\n- keyboard -');
 {
   ok('there is a visible focus ring', /:focus-visible/.test(css));
   ok('…and it is offset so it does not sit on the border', /outline-offset/.test(css));
@@ -120,7 +120,7 @@ console.log('\n— keyboard —');
   ok('clickable divs are real controls (role + tabIndex)', clickDivs.length === 0, clickDivs.slice(0, 3).join(' | '));
 }
 
-console.log('\n— semantics that were missing —');
+console.log('\n- semantics that were missing -');
 {
   // A data table without <thead>/scope is a grid of text: a screen reader reads
   // each cell with no idea what column it belongs to.
@@ -136,7 +136,7 @@ console.log('\n— semantics that were missing —');
   ok('data tables have a header row (or explicit scope)', headless.length === 0, [...new Set(headless)].join(' '));
 
   // Images need alt text, and an empty alt is a deliberate choice ("decorative"),
-  // not an omission — so the attribute must be present either way.
+  // not an omission - so the attribute must be present either way.
   const noAlt = [];
   for (const { name, text } of all) {
     // Strip comments first: an `<img>` shown as an example inside a comment is not
@@ -148,7 +148,7 @@ console.log('\n— semantics that were missing —');
 }
 
 
-console.log('\n— ⌕Search spans every corpus —');
+console.log('\n- ⌕Search spans every corpus -');
 {
   const { searchEverything } = await import('../lib/search.js');
 
@@ -198,7 +198,7 @@ console.log('\n— ⌕Search spans every corpus —');
 }
 
 
-console.log('\n— MCP permissions are enforced, not decorative —');
+console.log('\n- MCP permissions are enforced, not decorative -');
 {
   const { toolAllowedByPermissions } = await import('../lib/mcp.js');
   const ro = { id: 'rea', name: 'rea', permissions: { tools: true, read: true, write: false } };
@@ -221,10 +221,10 @@ console.log('\n— MCP permissions are enforced, not decorative —');
 }
 
 
-console.log('\n— every test suite actually runs in CI —');
+console.log('\n- every test suite actually runs in CI -');
 {
   // Why this exists: `a11y) f=tests/test-a11y.mjs ;;` was added to the workflow's
-  // case statement, but the suite was never added to the matrix — so that branch
+  // case statement, but the suite was never added to the matrix - so that branch
   // was dead code and the suite never ran in CI at all. A case arm with no matching
   // matrix entry is invisible: nothing fails, nothing runs.
   const wf = fs.readFileSync(path.join(root, '.github', 'workflows', 'release.yml'), 'utf8');

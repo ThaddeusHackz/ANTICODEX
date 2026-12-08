@@ -1,4 +1,4 @@
-// Brute-force lockout — ported from security draft #11. main had timing-safe
+// Brute-force lockout - ported from security draft #11. main had timing-safe
 // credentials but no throttle on repeated wrong passwords. This pins the
 // per-(email+IP) failure counter, the cooldown lockout, reset-on-success, and
 // that the bridge actually wires it for both user and admin sign-in.
@@ -19,7 +19,7 @@ function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name} ${extra}`); }
 }
 
-console.log('— the failure counter locks and resets —');
+console.log('- the failure counter locks and resets -');
 {
   resetLoginGuard();
   const k = loginKey('User@Example.com', '203.0.113.9');
@@ -50,7 +50,7 @@ console.log('— the failure counter locks and resets —');
   resetLoginGuard();
 }
 
-console.log('— the bridge wires the guard for user and admin sign-in —');
+console.log('- the bridge wires the guard for user and admin sign-in -');
 {
   const bridge = read('api/bridge.js');
   ok('user login checks the gate before authenticating', /case 'login':[\s\S]{0,400}checkLogin\(key\)/.test(bridge));
@@ -69,7 +69,7 @@ function freePort() {
     probe.listen(0, '127.0.0.1', () => { const p = probe.address().port; probe.close(() => resolve(p)); });
   });
 }
-console.log('— a real server refuses a password grind —');
+console.log('- a real server refuses a password grind -');
 {
   const port = await freePort();
   const data = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-lock-'));

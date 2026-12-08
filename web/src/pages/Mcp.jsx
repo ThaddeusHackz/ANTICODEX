@@ -20,7 +20,7 @@ function GatewayCard({ g, notify }) {
       <div className="row" style={{ marginTop: 4 }}>
         <button className="btn primary" onClick={() => {
           window.open(g.gateway, '_blank', 'noopener');
-          notify('Sign-in page opened — connect your apps there, then paste your MCP endpoint URL below');
+          notify('Sign-in page opened - connect your apps there, then paste your MCP endpoint URL below');
         }}>Open connect page</button>
         <span className="tiny">sign in → pick apps → copy endpoint</span>
       </div>
@@ -62,7 +62,7 @@ function CatalogCard({ item, onConnect, status }) {
       </div>
       {cfg && (
         <div className="tiny" style={{ color: 'var(--text-2)', borderTop: '1px dashed var(--border)', paddingTop: 8 }}>
-          <strong style={{ color: 'var(--text)' }}>Not connectable yet — needs {cfg.label || cfg.field}.</strong>{' '}
+          <strong style={{ color: 'var(--text)' }}>Not connectable yet - needs {cfg.label || cfg.field}.</strong>{' '}
           {cfg.why}
           {cfg.example && <div style={{ marginTop: 4 }}>Required value: <span className="kbd">{cfg.example}</span></div>}
           {cfg.command && <div style={{ marginTop: 4 }}>Launch command: <span className="mono">{cfg.command}</span></div>}
@@ -92,7 +92,7 @@ export default function McpPage() {
   };
   useEffect(() => { refresh(); }, []);
 
-  // /mcp/callback?code=...&state=... — finish the OAuth dance
+  // /mcp/callback?code=...&state=... - finish the OAuth dance
   useEffect(() => {
     const q = new URLSearchParams(window.location.search);
     const code = q.get('code'); const state = q.get('state');
@@ -114,18 +114,18 @@ export default function McpPage() {
     }
     // A local server is a child process of the machine the bridge runs on. On the
     // hosted site that is not this machine, so do not fire a handshake that can
-    // only be refused — say where it does work.
+    // only be refused - say where it does work.
     const onOwnMachine = Boolean(window.anticodexDesktop)
       || /^(localhost|127\.0\.0\.1|\[::1\]|::1)$/.test(window.location.hostname);
     if (item.local && !onOwnMachine) {
-      notify('This server runs on your machine — connect it from the desktop app or a local `npm start`, not from the hosted site.');
+      notify('This server runs on your machine - connect it from the desktop app or a local `npm start`, not from the hosted site.');
       return;
     }
     setBusy(item.id);
     setProbeOut(null);
     try {
       if (item.url?.startsWith('REPLACE') || item.url?.includes('YOUR-')) {
-        notify('This one needs your personal endpoint URL — open its gateway page first, then paste the URL below');
+        notify('This one needs your personal endpoint URL - open its gateway page first, then paste the URL below');
         window.open(item.gateway || item.url, '_blank', 'noopener');
         return;
       }
@@ -136,9 +136,9 @@ export default function McpPage() {
       });
       if (r.authorize_url) {
         window.open(r.authorize_url, '_blank', 'noopener');
-        notify('Sign-in page opened in a new tab — approve access and you will be connected');
+        notify('Sign-in page opened in a new tab - approve access and you will be connected');
       } else if (r.connected) {
-        notify(`Connected ${r.connection?.name} — ${r.connection?.tools?.length || 0} tools available`);
+        notify(`Connected ${r.connection?.name} - ${r.connection?.tools?.length || 0} tools available`);
       } else {
         notify(r.message || r.error || 'Connection needs extra setup');
         if (r.fix) notify(r.fix, 'info');
@@ -163,9 +163,9 @@ export default function McpPage() {
         });
         if (r.authorize_url) {
           window.open(r.authorize_url, '_blank', 'noopener');
-          notify('Server found — complete sign-in in the opened tab');
+          notify('Server found - complete sign-in in the opened tab');
         } else if (r.connected) {
-          notify(`Connected — ${probe.tools?.length || 0} tools found`);
+          notify(`Connected - ${probe.tools?.length || 0} tools found`);
         } else notify(r.message || r.error || 'Added');
         await refresh();
       } else {
@@ -179,7 +179,7 @@ export default function McpPage() {
     setBusy('test-' + id);
     try {
       const r = await api.mcp.test(id);
-      if (r.ok) notify(`✓ ${r.server?.name || 'server'} — ${r.tools?.length || 0} tools (${r.transport})`);
+      if (r.ok) notify(`✓ ${r.server?.name || 'server'} - ${r.tools?.length || 0} tools (${r.transport})`);
       else notify('✗ ' + (r.error || 'failed'));
       setProbeOut(r);
       await refresh();
@@ -231,7 +231,7 @@ export default function McpPage() {
 
       <h3>One sign-in → connect Google Drive, Gmail, GitHub, Slack…</h3>
       <p className="small" style={{ color: 'var(--text-2)' }}>
-        These free hosted gateways are the “connect your Google or GitHub account” website — the sign-in and permission
+        These free hosted gateways are the “connect your Google or GitHub account” website - the sign-in and permission
         editor opens in your browser, and you get a personal MCP endpoint URL to paste below.
       </p>
       <div className="mcp-grid" style={{ marginBottom: 22 }}>
@@ -254,7 +254,7 @@ export default function McpPage() {
           {busy === 'custom' ? 'Handshaking…' : 'Probe & Connect'}
         </button>
         <div className="tiny" style={{ marginTop: 8 }}>
-          Also works with any server from <a href="https://mcpservers.org" target="_blank" rel="noreferrer">mcpservers.org</a> —
+          Also works with any server from <a href="https://mcpservers.org" target="_blank" rel="noreferrer">mcpservers.org</a> -
           paste its HTTP/SSE URL and ANTICODEX runs the full initialize → tools/list → tools/call handshake.
         </div>
       </div>

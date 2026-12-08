@@ -3,7 +3,7 @@ import * as api from '../lib/api.js';
 import { Facts, CopyField } from '../ui.jsx';
 
 // The evidence record. Two kinds of rows, deliberately separated:
-//   [seen]     read from an artifact — a package manifest, a crate's source, a
+//   [seen]     read from an artifact - a package manifest, a crate's source, a
 //              live API response, this machine's own filesystem.
 //   [inferred] reasoned from what was seen, or from how the product behaves.
 // Anything in the second column is a hypothesis and is labelled as one, because a
@@ -12,17 +12,17 @@ import { Facts, CopyField } from '../ui.jsx';
 const SEEN = [
   {
     what: 'Codex desktop package (Windows MSIX)',
-    where: 'AppxManifest.xml — OpenAI.Codex 26.1013.4894.0',
+    where: 'AppxManifest.xml - OpenAI.Codex 26.1013.4894.0',
     detail: 'ChatGPT.exe shell + bundled codex.exe, codex-command-runner.exe, a localSystem sandbox service, Chrome native-messaging host, codex:// protocol, .skill file association, screen-capture capabilities.'
   },
   {
     what: 'Codex runtime state',
-    where: '~/.codex — 65 entries',
+    where: '~/.codex - 65 entries',
     detail: 'thread_history_1.sqlite (WAL), session_index.jsonl, memories/, goals_1.sqlite, queue_1.sqlite, mcp-oauth-locks/, app-server-daemon/, browser/, computer-use/, skills/, plugins/.'
   },
   {
     what: 'Claude desktop package',
-    where: 'AppxManifest.xml — AnthropicPBC.Claude 2.42304.0.0',
+    where: 'AppxManifest.xml - AnthropicPBC.Claude 2.42304.0.0',
     detail: 'CoworkVMServiceStore named-pipe VM service, browser-bridge native messaging across 9 browsers, Office add-in catalog, claude:// protocol.'
   },
   {
@@ -32,7 +32,7 @@ const SEEN = [
   },
   {
     what: 'Qoder repositories',
-    where: 'github.com/qoderAI — all 49 surveyed',
+    where: 'github.com/qoderAI - all 49 surveyed',
     detail: 'Seven carry a machine-readable contract (cloud-agents SDKs ×4, acp-demos, qoder-action, forward-quickstart); the rest are release notes or placeholders and are labelled as such.'
   },
   {
@@ -53,7 +53,7 @@ const SEEN = [
 ];
 
 const INFERRED = [
-  { what: 'Codex shell is a custom Chromium wrapper', why: 'chrome.dll ≈ 330 MB, v8_context_snapshot.bin and owl-shell-runtime.json next to a 4.8 MB launcher — Electron-like but not Electron.' },
+  { what: 'Codex shell is a custom Chromium wrapper', why: 'chrome.dll ≈ 330 MB, v8_context_snapshot.bin and owl-shell-runtime.json next to a 4.8 MB launcher - Electron-like but not Electron.' },
   { what: 'Sandboxing is a kernel boundary upstream', why: 'bwrap on Linux, windows-sandbox-rs + a localSystem service on Windows; this app\'s local runner is a process boundary, which is why Daytona exists here.' },
   { what: 'Qoder\'s skill catalog is not published', why: 'No repository lists it; ~/.qoder/skills is the only inspectable surface, so this app indexes what is installed rather than claiming a copy.' },
   { what: 'Artifact templates come from a picker MCP server', why: 'Template directories carry artifact-template.json + assets/reference.* validated the way the picker would have to validate them.' }
@@ -91,7 +91,7 @@ export default function EvidencePage() {
       )}
 
       <div className="section">
-        <h2>[seen] — read from an artifact</h2>
+        <h2>[seen] - read from an artifact</h2>
         <table className="tbl">
           <thead><tr><th style={{ width: '24%' }}>What</th><th style={{ width: '26%' }}>Where</th><th>What it showed</th></tr></thead>
           <tbody>
@@ -107,7 +107,7 @@ export default function EvidencePage() {
       </div>
 
       <div className="section">
-        <h2>[inferred] — hypothesis, with its basis</h2>
+        <h2>[inferred] - hypothesis, with its basis</h2>
         <table className="tbl">
           <thead><tr><th style={{ width: '34%' }}>Claim</th><th>Basis</th></tr></thead>
           <tbody>
@@ -144,7 +144,7 @@ export default function EvidencePage() {
           <div className="tiny">Every number on this page comes from a script in the repository, not from notes. Run these and diff the output.</div>
           <CopyField label="Sweep openai/codex into lib/codex-repos.js" value="node scripts/rea-codex-sweep.mjs" />
           <CopyField label="Rebuild the skill atlas (core + Qoder merge, pinned)" value="node scripts/build-skill-atlas.mjs && node scripts/merge-qoder-atlas.mjs" />
-          <CopyField label="The parity table resolves against the filesystem — delete a file and it reports missing" value={`node -e "import('./lib/codex-map.js').then(m=>console.log(m.codexParity().tally))"`} />
+          <CopyField label="The parity table resolves against the filesystem - delete a file and it reports missing" value={`node -e "import('./lib/codex-map.js').then(m=>console.log(m.codexParity().tally))"`} />
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-// Workspace tests — AGENTS.md discovery and the Codex sandbox/approval model.
+// Workspace tests - AGENTS.md discovery and the Codex sandbox/approval model.
 //
 // Expected behaviour is taken from `openai/codex` (Apache-2.0) as cloned on
 // 2026-10-24: `codex-rs/protocol/src/protocol.rs` for the two enums and

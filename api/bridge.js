@@ -104,7 +104,7 @@ export default async function handler(req, res) {
   const pathOnly = raw.split('?')[0];
   const qs = new URLSearchParams(raw.slice(pathOnly.length + 1));
   const action = body.action || qs.get('action') || pathOnly.split('/').pop();
-  // Where this request is being served from — used to build OAuth callbacks so
+  // Where this request is being served from - used to build OAuth callbacks so
   // preview deployments and the desktop app work without extra env vars.
   const origin = requestOrigin(req);
   const actor = await currentUser(req, body).catch(() => null);
@@ -167,7 +167,7 @@ export default async function handler(req, res) {
         // This writes SERVER-WIDE config, so it belongs to the admin console
         // only. Users put keys in Settings → Providers (per account), which is
         // what chat/search/image/video actually resolve against.
-        if (!await isAdmin(req, body)) return json(res, 401, { error: 'Global keys are admin-only. Save yours in Settings → Providers — your own key replaces the default for your account.', sign_in: '/login' });
+        if (!await isAdmin(req, body)) return json(res, 401, { error: 'Global keys are admin-only. Save yours in Settings → Providers - your own key replaces the default for your account.', sign_in: '/login' });
         if (!body.key_env || typeof body.key_env !== 'string') return json(res, 400, { error: 'key_env required' });
         if (!/^[A-Z][A-Z0-9_]{2,60}$/.test(body.key_env)) return json(res, 400, { error: 'key_env must look like an env var name (e.g. NVIDIA_API_KEY)' });
         if (!allKeyEnvs().includes(body.key_env)) return json(res, 400, { error: `${body.key_env} is not a managed key slot`, allowed: allKeyEnvs().slice(0, 40) });
@@ -179,12 +179,12 @@ export default async function handler(req, res) {
           // instance instead of pretending the save happened.
           process.env[body.key_env] = patch[body.key_env];
         }
-        return json(res, 200, { ok: true, key_env: body.key_env, persisted, message: persisted ? 'Saved to server config.' : 'This server is read-only, so the key lives in memory for now — restart and it is gone.' });
+        return json(res, 200, { ok: true, key_env: body.key_env, persisted, message: persisted ? 'Saved to server config.' : 'This server is read-only, so the key lives in memory for now - restart and it is gone.' });
       }
       case 'test_endpoint': {
         // An open "fetch this URL for me" endpoint is an SSRF relay, so two things
         // must be true: the caller is accountable (a signed-in account, or this
-        // machine's own desktop instance — a per-install secret that only a loopback
+        // machine's own desktop instance - a per-install secret that only a loopback
         // peer can present, and any proxied request carries x-forwarded-for, so a
         // forwarded "127.0.0.1" is never believed), and the address itself is not
         // private unless the caller IS the machine behind that address.
@@ -198,7 +198,7 @@ export default async function handler(req, res) {
       // Media actions answer 200 with `{ok:false,error,fix}` on provider failure:
       // the old throw became a generic 500 and the page's toast disappeared with
       // the real reason. A labelled demo result (provider:'demo', demo:true) is
-      // not a failure — it is a preview, and the page says exactly that.
+      // not a failure - it is a preview, and the page says exactly that.
       //
       // ⌕Search has to find more than chats: the sidebar box searches the API
       // catalogue, the skill atlas and this machine's connectors too, or people
@@ -222,7 +222,7 @@ export default async function handler(req, res) {
         }
         // The atlas is a build artifact: 2,208 skills, loaded lazily and cached by
         // the module. `loadAtlas()` throws if the artifact is missing, which is a
-        // normal state on a fresh checkout — so a missing atlas must not break chat
+        // normal state on a fresh checkout - so a missing atlas must not break chat
         // search, it just contributes no group.
         let skills = null;
         try { skills = loadAtlas(); } catch { skills = null; }
@@ -272,7 +272,7 @@ export default async function handler(req, res) {
       }
       case 'video_status': {
         try {
-          // Status needs the same account/device keys that started the job —
+          // Status needs the same account/device keys that started the job -
           // without this, a valid account key queued a render and every poll
           // read "no key" (or returned a simulated success).
           return json(res, 200, await queryVideo(body.id, { keys: await mergedKeys(req, body) }));
@@ -352,8 +352,8 @@ export default async function handler(req, res) {
     // Never forward internals (auth provider / DB chatter) to the browser.
     const detail = String(e?.message || e);
     const msg = process.env.NODE_ENV === 'production'
-      ? 'Something went wrong on our side — try again.'
-      : `Something went wrong on our side — ${detail.slice(0, 160)}`;
+      ? 'Something went wrong on our side - try again.'
+      : `Something went wrong on our side - ${detail.slice(0, 160)}`;
     return json(res, 500, { error: authx.humanize(detail, msg) });
   }
   }));
@@ -375,7 +375,7 @@ function requestOrigin(req) {
 
 /** The packaged .exe runs this same bridge in-process on 127.0.0.1 and mints a
  *  per-install secret (memory only, never written to disk) to hand to it. That is
- *  how an offline desktop — signed out, or signed in to a site it cannot reach —
+ *  how an offline desktop - signed out, or signed in to a site it cannot reach -
  *  can still test endpoints, sync model lists and use a gateway on its own LAN,
  *  while a public deployment (which never sets this env var) keeps every gate. */
 function isDesktopLocal(req) {
@@ -407,9 +407,9 @@ function isLoopback(req) {
 async function safeAuth(run) {
   try {
     const out = await run();
-    return out || { ok: false, error: 'No response from the auth service — try again.' };
+    return out || { ok: false, error: 'No response from the auth service - try again.' };
   } catch (e) {
-    return { ok: false, error: authx.humanize(String(e?.message || e), 'Sign-in is temporarily unavailable — try again in a moment.') };
+    return { ok: false, error: authx.humanize(String(e?.message || e), 'Sign-in is temporarily unavailable - try again in a moment.') };
   }
 }
 
@@ -482,7 +482,7 @@ function credentialSource(name, keys, accountEnvs) {
 
 /** Report the same credential resolution the media generators use. The old
  *  `flux_configured` asked only getKey(), so it said "preview" for a working
- *  account key and "live" for a stale server key — both wrong. `verified` is
+ *  account key and "live" for a stale server key - both wrong. `verified` is
  *  deliberately absent: only a real render/job can prove the key. */
 function mediaCredentials(envs, keys, accountEnvs, label) {
   const sources = {};
@@ -497,7 +497,7 @@ function mediaCredentials(envs, keys, accountEnvs, label) {
   const source = !configured ? null : found.length > 1 ? 'mixed' : found[0];
   const where = { account: 'your account', device: 'this device', server: 'the server', mixed: 'a mix of account/device/server settings' }[source] || 'the configured credentials';
   const reason = configured
-    ? `${envs.join(' + ')} found in ${where} — not verified until ${label} accepts a real request.`
+    ? `${envs.join(' + ')} found in ${where} - not verified until ${label} accepts a real request.`
     : `Missing ${missing.join(' + ')}. Add ${missing.length === 1 ? 'it' : 'both'} in Settings → Media, or set the same env var${missing.length === 1 ? '' : 's'} on the server.`;
   return { configured, missing, source, sources, reason };
 }
@@ -537,8 +537,8 @@ async function publicConfig(keys = {}, opts = {}) {
     },
     // `configured` must reflect the ACCOUNT's keys, and each entry carries the
     // model list + key slot, otherwise the topbar menu could only ever send
-    // "<provider>::default" — which every real provider rejects.
-    // `key_owner` tells the UI "this is YOUR key" from "the shared default" —
+    // "<provider>::default" - which every real provider rejects.
+    // `key_owner` tells the UI "this is YOUR key" from "the shared default" -
     // the difference between a card that means 'ready' and one that lies.
     providers: listProviders(keys).map((p) => ({
       id: p.id, name: p.name, configured: p.configured, kind: p.kind,
@@ -577,7 +577,7 @@ async function publicConfig(keys = {}, opts = {}) {
       flux_models: FLUX_MODELS,
       video_models: CATALOG.minimax.models
     },
-    // Key material never leaves the server — not even which optional
+    // Key material never leaves the server - not even which optional
     // infrastructure is wired up; nothing in the client read these flags.
     account_keys: (opts.accountEnvs && [...opts.accountEnvs]) || [],
     ...(opts.defsNote ? { provider_defs_note: opts.defsNote } : {}),
@@ -596,12 +596,12 @@ async function mergedKeys(req, body) {
   const uKeys = user ? await userKeyMap(user.email) : {};
   const keys = { ...uKeys, ...(body?.provider_keys || {}) };
   // Gateways this device knows about (Ollama/LM Studio/vLLM on the LAN). Private
-  // addresses are only honoured for the local desktop instance — see above.
+  // addresses are only honoured for the local desktop instance - see above.
   const { defs, dropped, dropped_ids } = normalizeProviderDefs(body?.provider_defs, { allowPrivate: isDesktopLocal(req) });
   if (defs.length) keys[PROVIDER_DEFS_KEY] = defs;
   if (dropped) keys.__provider_defs_dropped__ = dropped;
   // A gateway this device named but that had to be ignored must never be answered
-  // with a silent swap to the demo engine — "the model menu lists your gateway" and
+  // with a silent swap to the demo engine - "the model menu lists your gateway" and
   // then Demo Core replies is exactly the betrayal this whole path exists to end.
   if (dropped_ids?.length) keys.__provider_defs_dropped_ids__ = dropped_ids;
   return keys;
@@ -610,7 +610,7 @@ async function mergedKeys(req, body) {
 function privateEndpointRefusal(res) {
   return json(res, 403, {
     ok: false, verdict: 'blocked',
-    error: 'That address is private or on a local network, so this server will not open a connection to it — a public multi-tenant host must not become a relay into someone\'s LAN or its cloud metadata service.',
+    error: 'That address is private or on a local network, so this server will not open a connection to it - a public multi-tenant host must not become a relay into someone\'s LAN or its cloud metadata service.',
     fix: 'desktop',
     hint: 'ANTICODEX Desktop runs the same bridge on your own machine and will happily dial 127.0.0.1 or your LAN: install it and add the gateway in Settings → Providers.'
   });
@@ -619,12 +619,12 @@ function privateEndpointRefusal(res) {
 /** One line of honesty for the UI when a device's own gateway had to be ignored. */
 function defsNote(keys) {
   return keys?.__provider_defs_dropped__
-    ? `${keys.__provider_defs_dropped__} custom gateway(s) point at a private/LAN address, which this server will not dial for a browser. The desktop app can — install it for Ollama, LM Studio or a LAN box.`
+    ? `${keys.__provider_defs_dropped__} custom gateway(s) point at a private/LAN address, which this server will not dial for a browser. The desktop app can - install it for Ollama, LM Studio or a LAN box.`
     : null;
 }
 
 // Which key slots the ACCOUNT itself supplied (as opposed to the shared
-// server defaults). Display metadata only — resolution order is unchanged.
+// server defaults). Display metadata only - resolution order is unchanged.
 async function accountKeyEnvs(req, body) {
   const auth = (req?.headers?.authorization || '').replace(/^Bearer\s+/i, '') || body?.token;
   const user = auth ? await authx.findByToken(auth) : null;
@@ -690,7 +690,7 @@ function withTemplate(system, template) {
 //   * retrieval looks at the user's last message, not the whole thread;
 //   * budgets are hard (`max_skills`, per-skill chars, total chars) and cut text is
 //     replaced with a `skill_get` pointer rather than silently dropped;
-//   * `skills_mode: "auto" | "manual" | "off"` — a caller that wants the old
+//   * `skills_mode: "auto" | "manual" | "off"` - a caller that wants the old
 //     behaviour (no injection) just says so.
 //
 // A failing skill subsystem must never take a chat down: any error degrades to
@@ -734,7 +734,7 @@ async function handleChat(body, res, req) {
   if (provider && (keys.__provider_defs_dropped_ids__ || []).includes(provider)) {
     return json(res, 200, {
       ok: false, provider, model: model || null, verdict: 'blocked', fix: 'desktop',
-      error: `"${provider}" points at a private or local-network address, so this server will not connect to it — and it will not answer you with a different model behind your back.`,
+      error: `"${provider}" points at a private or local-network address, so this server will not connect to it - and it will not answer you with a different model behind your back.`,
       hint: 'ANTICODEX Desktop runs this same bridge on your machine, where a gateway on 127.0.0.1 or your LAN is just your own server. Open Settings → Providers there and the same gateway works, keys and all.',
       settings_link: '/settings'
     });
@@ -752,7 +752,7 @@ async function handleChat(body, res, req) {
         try {
           out = await chat({ messages: msgs, model, system: systemPrompt, temperature, max_tokens, provider, keys, tools, effort });
         } catch (e) { return json(res, 200, (await describeChatFailure(e, provider, model, keys)).payload); }
-        // Tool-call loop (max 4 rounds) — the assistant can drive connected MCPs.
+        // Tool-call loop (max 4 rounds) - the assistant can drive connected MCPs.
         let rounds = 0;
         while (out.tool_calls?.length && rounds < 4) {
           rounds++;
@@ -789,10 +789,10 @@ async function handleChat(body, res, req) {
       try {
         const again = await chat({ messages: msgs, model: retry_with, system: systemPrompt, temperature, max_tokens, provider, keys });
         // Honest about what happened: the model you asked for does not exist
-        // there, so this answered instead — and the picker now knows the list.
+        // there, so this answered instead - and the picker now knows the list.
         return json(res, 200, {
           ...again, model: retry_with, retried_with: retry_with, asked_for: payload.model,
-          note: `${provider || 'that provider'} has no model called "${payload.model}" — answered with "${retry_with}" from its live list instead.`
+          note: `${provider || 'that provider'} has no model called "${payload.model}" - answered with "${retry_with}" from its live list instead.`
         });
       } catch (e2) {
         const second = await describeChatFailure(e2, provider, retry_with, keys);
@@ -805,14 +805,14 @@ async function handleChat(body, res, req) {
 
 /** Provider failures used to arrive as an unhandled throw (a bare 500 on Vercel)
  *  or a raw "NVIDIA NIM returned 400: {...}". Turn them into one sentence plus
- *  the thing that fixes it — and when the *model* was the problem, look up an id
+ *  the thing that fixes it - and when the *model* was the problem, look up an id
  *  the endpoint actually serves and offer it (retrying once ourselves below),
  *  because a catalog guess + a working key used to read as a broken key. */
 async function describeChatFailure(e, provider, model, keys) {
   const ref = provider ? `${provider}::${model}` : String(model || '');
   let shown = ref.includes('::') ? ref.split('::').slice(1).join('::') : ref;
   const pid = provider || (ref.includes('::') ? ref.split('::')[0] : null);
-  // Name the id that was really sent, not the "default" the client asked with —
+  // Name the id that was really sent, not the "default" the client asked with -
   // otherwise the sentence and the retry both talk about the wrong model.
   try {
     const eff = resolveModelRef(ref, keys);
@@ -828,7 +828,7 @@ async function describeChatFailure(e, provider, model, keys) {
   if (fix === 'model' && pid && pid !== 'demo') {
     retry_with = pickLiveModel(pid, shown);
     if (!retry_with) {
-      // Nothing cached for this provider — go ask it, then decide again.
+      // Nothing cached for this provider - go ask it, then decide again.
       const synced = await syncModels({ provider: pid, keys });
       if (synced && synced.ok) retry_with = pickLiveModel(pid, shown);
     }
@@ -854,7 +854,7 @@ async function handleMe(req, body, res) {
   const auth = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || body.token;
   if (!auth) return json(res, 401, { error: 'not authenticated', sign_in: '/login' });
   const user = await authx.findByToken(auth) || await findOne('users', (u) => u.id === auth);
-  if (!user) return json(res, 401, { error: 'Your session expired — sign in again.', sign_in: '/login' });
+  if (!user) return json(res, 401, { error: 'Your session expired - sign in again.', sign_in: '/login' });
   return json(res, 200, { user: authx.sanitizeUser(user), ok: true });
 }
 
@@ -927,7 +927,7 @@ function noLocalMcpServer(why) {
   }
   return {
     ok: false,
-    error: 'This MCP server runs on your machine, so it needs the ANTICODEX desktop app (or a self-hosted `npm start`) — a serverless deployment cannot spawn a local process, and a remote caller is never allowed to run your commands.',
+    error: 'This MCP server runs on your machine, so it needs the ANTICODEX desktop app (or a self-hosted `npm start`) - a serverless deployment cannot spawn a local process, and a remote caller is never allowed to run your commands.',
     fix: 'Open ANTICODEX desktop, or run the app locally, then connect REA again.',
     local_capable: false, blocked_by: 'environment'
   };
@@ -987,7 +987,7 @@ async function handleMcp(body, res, req) {
   }
 
   if (op === 'probe') {
-    // Live handshake — initialize + tools/list against the real server.
+    // Live handshake - initialize + tools/list against the real server.
     if (isLocalMcp(body.url)) {
       const why = await localRefusal(req);
       if (why) return json(res, 200, noLocalMcpServer(why));
@@ -1041,7 +1041,7 @@ async function handleMcp(body, res, req) {
       if (!clientId) {
         return json(res, 200, {
           ok: true, needs_key: true,
-          message: 'This server needs OAuth. Its authorization server has no dynamic registration — paste a client id from the provider’s developer page, or use the managed gateway link.'
+          message: 'This server needs OAuth. Its authorization server has no dynamic registration - paste a client id from the provider’s developer page, or use the managed gateway link.'
         });
       }
       await insert('sessions', {
@@ -1055,7 +1055,7 @@ async function handleMcp(body, res, req) {
       });
       return json(res, 200, { ok: true, authorize_url, state, requires_browser: true });
     }
-    // Public / tokenless server — connect directly.
+    // Public / tokenless server - connect directly.
     try {
       const probe = await probeServer(url, body.connection_token);
       const row = {
@@ -1073,7 +1073,7 @@ async function handleMcp(body, res, req) {
 
   if (op === 'connect_callback') {
     const s = await claimMcpOAuth(body.state);
-    if (!s) return json(res, 404, { error: 'unknown OAuth state — start Connect again' });
+    if (!s) return json(res, 404, { error: 'unknown OAuth state - start Connect again' });
     const tokens = await exchangeCode(s.meta, {
       code: body.code, redirectUri: s.redirect_uri,
       codeVerifier: s.verifier, clientId: s.client_id, clientSecret: s.client_secret
@@ -1190,12 +1190,12 @@ async function handleChatStream(req, res, body) {
   }
 
   // A local agent instead of an HTTP model. Same SSE frames, so Chat renders it
-  // exactly like any other answer — including the reasoning panel.
+  // exactly like any other answer - including the reasoning panel.
   if (isAgentRef(model)) {
     const t0 = Date.now();
     const local = canSpawnLocalMcp() && isLoopback(req);
     if (!local) {
-      stream.send({ type: 'error', state: 'local', error: 'The Qoder CLI agent runs on the machine you are using — open the desktop app, or run this server locally.' });
+      stream.send({ type: 'error', state: 'local', error: 'The Qoder CLI agent runs on the machine you are using - open the desktop app, or run this server locally.' });
       return stream.end();
     }
     const cli = await refreshQoderCli().catch(() => null);
@@ -1272,7 +1272,7 @@ async function handleChatStream(req, res, body) {
         tools = [...builtins, ...listed.tools].slice(0, 40);
         // Cold cache: say so once, so "why did the tool not run this time" has an
         // answer that is not a guess.
-        if (listed.warming) stream.send({ type: 'phase', phase: 'tools-warming', detail: 'reading MCP tool lists in the background — this answer goes without them' });
+        if (listed.warming) stream.send({ type: 'phase', phase: 'tools-warming', detail: 'reading MCP tool lists in the background - this answer goes without them' });
       }
     } catch { tools = []; }
   }
@@ -1344,7 +1344,7 @@ async function handleSandbox(req, body, res) {
     return json(res, 403, {
       ok: false, fix: 'desktop', verdict: 'blocked',
       error: 'Running generated code happens on the machine that owns it, so a remote request cannot do it here.',
-      hint: 'Install ANTICODEX Desktop (or run this server yourself) — the same Sandbox page then compiles and runs on your own machine, with your own Node and Python.',
+      hint: 'Install ANTICODEX Desktop (or run this server yourself) - the same Sandbox page then compiles and runs on your own machine, with your own Node and Python.',
       settings_link: '/sandbox'
     });
   }
@@ -1408,7 +1408,7 @@ async function handleSandbox(req, body, res) {
 // --- real workspace (the Codex page's folder on disk) ------------------------
 
 /**
- * The gap this closes: the sidebar's approval mode used to be a label —
+ * The gap this closes: the sidebar's approval mode used to be a label -
  * decideApproval was computed for display only. Here the same engine gates
  * every operation server-side before any filesystem or process is touched:
  *
@@ -1486,7 +1486,7 @@ async function handleWorkspaceFs(req, body, res) {
     return json(res, 200, {
       ok: false, needs_local: ro || undefined,
       error: ro
-        ? "This server's disk is read-only, so it cannot keep a workspace folder. The desktop app can — same page, real files."
+        ? "This server's disk is read-only, so it cannot keep a workspace folder. The desktop app can - same page, real files."
         : `Workspace failed: ${String((e && e.message) || e).slice(0, 200)}`
     });
   }
@@ -1514,7 +1514,7 @@ async function handleModelHealth(req, body, res) {
     return json(res, 200, { ok: true, cleared: body.ref || 'all', summary: healthSummary() });
   }
   if (op === 'probe') {
-    // A real eight-token call per model — the only honest answer to "does this
+    // A real eight-token call per model - the only honest answer to "does this
     // one work?". Bounded: at most eight models per request.
     if (!canSpawnLocalMcp() && !process.env.ALLOW_REMOTE_PROBE) {
       return json(res, 200, { ok: false, error: 'Probing models spends tokens, so it only runs on the desktop app or a local server.' });
@@ -1579,8 +1579,8 @@ async function handleRea(req, body, res) {
   if (op === 'engines') {
     // REA ships no decompiler. `doctor` is the honest answer to "will it actually
     // take a binary apart?", so it is asked directly instead of being guessed at
-    // from the plan — the plan says nothing about engines.
-    if (!local) return needsLocal(res, 'Engine checks run REA on this machine — open the desktop app or run this server locally.');
+    // from the plan - the plan says nothing about engines.
+    if (!local) return needsLocal(res, 'Engine checks run REA on this machine - open the desktop app or run this server locally.');
     const run = await runRea(reaDoctorArgs(), { timeoutMs: Number(body.timeout_ms) || 120000 });
     const report = parseDoctorOutput(run.stdout || run.stderr);
     const missing = missingEngines(report);
@@ -1607,13 +1607,13 @@ async function handleRea(req, body, res) {
       // "all configured" never means "the half we could check".
       optional: envOnlyEngines(),
       note: missing.length
-        ? `${missing.length} analysis engine${missing.length === 1 ? '' : 's'} not configured — REA's file inspectors still work, but it cannot decompile without one.`
+        ? `${missing.length} analysis engine${missing.length === 1 ? '' : 's'} not configured - REA's file inspectors still work, but it cannot decompile without one.`
         : 'Every analysis engine REA knows about is configured on this machine.',
       parse_error: report.parse_error
     });
   }
 
-  if (!local) return needsLocal(res, 'REA setup and its MCP server are local processes — open the desktop app or run this server on your own machine.');
+  if (!local) return needsLocal(res, 'REA setup and its MCP server are local processes - open the desktop app or run this server on your own machine.');
 
   if (op === 'plan') {
     const node = reaNodeStatus();
@@ -1655,11 +1655,11 @@ async function handleRea(req, body, res) {
     }
     const cached = reaPlans.get(String(body.plan_id || ''));
     if (!cached) {
-      return json(res, 409, { ok: false, error: 'Unknown or expired plan — fetch the plan again and show it before applying.' });
+      return json(res, 409, { ok: false, error: 'Unknown or expired plan - fetch the plan again and show it before applying.' });
     }
     if (Date.now() - cached.at > 30 * 60 * 1000) {
       reaPlans.delete(String(body.plan_id));
-      return json(res, 409, { ok: false, error: 'That plan is more than 30 minutes old — fetch it again so you approve what is on disk now.' });
+      return json(res, 409, { ok: false, error: 'That plan is more than 30 minutes old - fetch it again so you approve what is on disk now.' });
     }
     // Re-plan first: the fingerprint must still match what the user approved.
     const fresh = await runRea(reaArgs('plan', { client: cached.client, skill: true }), { timeoutMs: 120000 });
@@ -1668,7 +1668,7 @@ async function handleRea(req, body, res) {
     if (freshId !== String(body.plan_id)) {
       return json(res, 409, {
         ok: false, changed: true, plan_id: freshId,
-        error: 'The plan changed since it was shown — nothing was written. Review the new plan and approve it again.',
+        error: 'The plan changed since it was shown - nothing was written. Review the new plan and approve it again.',
         actions: freshPlan.planned.map((a) => ({ ...a, summary: describeReaAction(a) }))
       });
     }
@@ -1735,7 +1735,7 @@ async function handleRea(req, body, res) {
       const existing = await findOne('mcp_connections', (x) => x.id === row.id);
       if (existing) await update('mcp_connections', (x) => x.id === row.id, row);
       // REA edits the app it is analysing, so its own registration needs write. The
-      // gate that matters is `permissions` on the row — and it is enforced now
+      // gate that matters is `permissions` on the row - and it is enforced now
       // (`toolAllowedByPermissions`), not decorative.
       else Object.assign(row, await insert('mcp_connections', { ...row, permissions: { tools: true, resources: true, prompts: true, read: true, write: true } }));
       forgetTools();
@@ -1776,7 +1776,7 @@ async function handleRea(req, body, res) {
 
 // --- Qoder -----------------------------------------------------------------
 //
-// Two integrations behind one action, because they answer the same question —
+// Two integrations behind one action, because they answer the same question -
 // "what of Qoder can this app actually do?":
 //
 //   cloud.*   the Cloud Agents APIs (Forward + Managed), driven from the server
@@ -1844,7 +1844,7 @@ async function handleQoder(req, body, res) {
 
   // --- local ACP agent ------------------------------------------------------
   if (op === 'acp.probe') {
-    if (!local) return needsLocal(res, 'qodercli is a local process — open the desktop app or run this server on your machine.');
+    if (!local) return needsLocal(res, 'qodercli is a local process - open the desktop app or run this server on your machine.');
     const started = Date.now();
     const client = createAcpClient({ cwd: os.tmpdir(), allowTools: false });
     try {
@@ -1866,7 +1866,7 @@ async function handleQoder(req, body, res) {
   }
 
   if (op === 'acp.prompt') {
-    if (!local) return needsLocal(res, 'qodercli is a local process — open the desktop app or run this server on your machine.');
+    if (!local) return needsLocal(res, 'qodercli is a local process - open the desktop app or run this server on your machine.');
     const text = String(body.text || '').trim();
     if (!text) return json(res, 400, { ok: false, error: 'text is required' });
     const allowTools = body.allow_tools === true;
@@ -2053,7 +2053,7 @@ async function egressOp(req, body, res) {
       url: egressProxy ? egressProxy.url : null,
       env: egressProxy ? egressProxy.env : egressEnv(0),
       ...(egressProxy ? egressProxy.stats() : { policy: normalizeEgressPolicy({ mode: 'off' }), allowed: 0, denied: 0, open_tunnels: 0, last: [] }),
-      note: local ? null : 'Starting an egress proxy listens on the machine that runs the app — open the desktop build or a local `npm start`.'
+      note: local ? null : 'Starting an egress proxy listens on the machine that runs the app - open the desktop build or a local `npm start`.'
     });
   }
 
@@ -2098,7 +2098,7 @@ async function egressOp(req, body, res) {
 // grid built from templates on disk (openai_artifact_template_picker). The same
 // grid here offers whatever templates are installed in the ChatGPT/Codex home,
 // checked by lib/artifacts.js before a single byte of preview reaches the page.
-// Reading that home only happens for a local caller — a hosted deployment has no
+// Reading that home only happens for a local caller - a hosted deployment has no
 // templates, and says so rather than showing an empty grid.
 
 async function handleArtifacts(req, body, res) {
@@ -2119,7 +2119,7 @@ async function handleArtifacts(req, body, res) {
       local: false,
       cards: [],
       count: 0,
-      note: 'Artifact templates live in the ChatGPT/Codex home on this machine — open the desktop app or a local `npm start`.'
+      note: 'Artifact templates live in the ChatGPT/Codex home on this machine - open the desktop app or a local `npm start`.'
     });
   }
 
@@ -2153,7 +2153,7 @@ async function handleArtifacts(req, body, res) {
 //
 // The repository's own `skills/` is part of the deployment, so it is readable
 // anywhere. This machine's `~/.codex` and `~/.claude` are a filesystem read on
-// the host, so — like AGENTS.md — they are only included for a loopback caller.
+// the host, so - like AGENTS.md - they are only included for a loopback caller.
 
 const REPO_ROOT = path.dirname(path.dirname(fileURLToPath(import.meta.url)));
 
@@ -2199,7 +2199,7 @@ async function handleSkills(req, body, res) {
       errors: loaded.errors,
       duplicates: loaded.duplicates,
       roots: loaded.roots,
-      note: local ? null : 'Only the bundled repository skills are visible here — open the desktop app (or run locally) to see this machine\'s ~/.codex, ~/.claude and ~/.qoder skills.'
+      note: local ? null : 'Only the bundled repository skills are visible here - open the desktop app (or run locally) to see this machine\'s ~/.codex, ~/.claude and ~/.qoder skills.'
     });
   }
 
@@ -2283,7 +2283,7 @@ async function handleWorkspace(req, body, res) {
     if (!canSpawnLocalMcp() || !isLoopback(req)) {
       return json(res, 200, {
         ok: false, needs_local: true,
-        error: 'Reading AGENTS.md is a filesystem read on your machine — it needs the desktop app or a local `npm start`.',
+        error: 'Reading AGENTS.md is a filesystem read on your machine - it needs the desktop app or a local `npm start`.',
         sandbox_modes: SANDBOX_MODES, approval_modes: APPROVAL_MODES
       });
     }
@@ -2361,7 +2361,7 @@ async function handlePolicy(req, body, res) {
       signed_in: Boolean(user),
       policy,
       flags: POLICY_FLAGS,
-      note: user ? null : 'Showing the defaults — sign in to save your own policy.'
+      note: user ? null : 'Showing the defaults - sign in to save your own policy.'
     });
   }
   if (op === 'set') {
@@ -2423,7 +2423,7 @@ async function handleImportConfig(req, body, res) {
   for (const c of rows.connections) {
     const spawnable = Boolean(c.stdio);
     if (spawnable && (await localRefusal(req, c))) {
-      skipped.push({ id: c.id, reason: 'this server needs a command to run on your machine — open ANTICODEX desktop to use it' });
+      skipped.push({ id: c.id, reason: 'this server needs a command to run on your machine - open ANTICODEX desktop to use it' });
       continue;
     }
     const existing = await findOne('mcp_connections', (x) => x.id === c.id);
@@ -2441,7 +2441,7 @@ async function handleImportConfig(req, body, res) {
 
   return json(res, 200, {
     ...out, mode: 'applied', applied, skipped,
-    note: 'Providers and model aliases are returned for this device to add — they are not stored on your account.'
+    note: 'Providers and model aliases are returned for this device to add - they are not stored on your account.'
   });
 }
 
@@ -2605,13 +2605,13 @@ async function handleUpdateCheck(body, res) {
 // --- skills engine (skillkit) -------------------------------------------------
 //
 // The atlas is a build artifact (2,208 pinned skills), so listing and resolving it
-// is pure CPU and safe anywhere. Anything that *writes* — exporting a skill into
-// this machine's ~/.qoder/skills, reading a local skill root — is loopback-only,
+// is pure CPU and safe anywhere. Anything that *writes* - exporting a skill into
+// this machine's ~/.qoder/skills, reading a local skill root - is loopback-only,
 // exactly like the existing skills ops.
 //
 // The two ops that matter for an agent:
-//   resolve  — "which skills are being asked for?" (hybrid retrieval, scores, why)
-//   ground   — the prompt block itself, with budgets and a pointer to fetch more
+//   resolve  - "which skills are being asked for?" (hybrid retrieval, scores, why)
+//   ground   - the prompt block itself, with budgets and a pointer to fetch more
 // Both are deterministic given the atlas, so a test can pin the behaviour.
 
 async function handleSkillKit(req, body, res) {
@@ -2659,7 +2659,7 @@ async function handleSkillKit(req, body, res) {
     });
   }
   if (op === 'export') {
-    if (!local) return needsLocal(res, 'Exporting a skill writes to this machine — open the desktop app or run `npm start` locally.');
+    if (!local) return needsLocal(res, 'Exporting a skill writes to this machine - open the desktop app or run `npm start` locally.');
     const slug = String(body.slug || '');
     const destByTarget = {
       qoder: path.join(os.homedir(), '.qoder', 'skills'),
@@ -2698,11 +2698,11 @@ async function handleSkillKit(req, body, res) {
 // a chosen machine. Two shapes:
 //
 //   op=run      POST, answers once (a script, a test, a caller without SSE)
-//   op=stream   SSE, one frame per step — the shape the UI renders
+//   op=stream   SSE, one frame per step - the shape the UI renders
 //
 // The model is whatever this session already uses: the same keys, the same
 // provider resolution, the same `chat()` the rest of the app calls. That is the
-// point — the agent is not a second product with a second key.
+// point - the agent is not a second product with a second key.
 
 async function handleAgent(req, body, res) {
   const op = body.op || 'status';
@@ -2764,7 +2764,7 @@ async function handleAgent(req, body, res) {
 
   // SSE is one-way, so an `ask` cannot be answered mid-stream. Two honest answers:
   //   * `auto_approve` is a switch the user flipped on the page, which is consent
-  //     for this turn — and the grant is recorded so the transcript shows it;
+  //     for this turn - and the grant is recorded so the transcript shows it;
   //   * otherwise the call is denied and the model is told, rather than the turn
   //     hanging forever on a question nobody can hear.
   const makeAsker = () => async (request) => {
@@ -2824,7 +2824,7 @@ async function handleAgent(req, body, res) {
 
 // --- public-apis ---------------------------------------------------------------
 // Glasser's replacement: a catalogue the agent can search, and one GET it can make.
-// Reads are pure CPU; a `call` reaches the internet, so it is loopback-only — a
+// Reads are pure CPU; a `call` reaches the internet, so it is loopback-only - a
 // hosted deployment must not become an open proxy for arbitrary hosts.
 
 async function handlePublicApi(req, body, res) {
@@ -2862,7 +2862,7 @@ async function handleDaytona(req, body, res) {
     return json(res, 200, { ...status, local, recipe: setupRecipe(), config: daytonaConfig(), session_token: status.token });
   }
   if (op === 'config') {
-    // Saving a connection writes ~/.qoder/daytona.json, which is a local file — a
+    // Saving a connection writes ~/.qoder/daytona.json, which is a local file - a
     // hosted caller must not be able to aim this machine's SSH somewhere else.
     if (!local) return needsLocal(res, 'Saving a Daytona connection writes a file on this machine.');
     if (body.set) {
@@ -2890,7 +2890,7 @@ async function handleDaytona(req, body, res) {
     return json(res, 200, { ...k, note: 'Add this public key to the Daytona workspace once; then SSH works with no password.' });
   }
   if (!local) {
-    return needsLocal(res, 'Running commands over SSH is a local operation — the desktop app, or `npm start` on this machine.');
+    return needsLocal(res, 'Running commands over SSH is a local operation - the desktop app, or `npm start` on this machine.');
   }
   if (op === 'probe') {
     const out = await sshProbe();
@@ -2954,7 +2954,7 @@ async function sshSandboxes() {
     ok: true,
     source: 'ssh',
     sandboxes: [],
-    note: `${r.error} SSH still works for exec/files — only listing and creating need an API key.`
+    note: `${r.error} SSH still works for exec/files - only listing and creating need an API key.`
   };
 }
 
@@ -3002,13 +3002,13 @@ async function accountKeyFor(req, body) {
 
 // --- GROK BOT -----------------------------------------------------------------
 // The ANTICODEX GROK BOT app talks to this same bridge (one bridge, every
-// product). Sessions are files on this machine (lib/grok.js — the CLI's
+// product). Sessions are files on this machine (lib/grok.js - the CLI's
 // `anticodex grok` reads and writes the very same store), so every op is
 // loopback-only: a hosted deployment must never read or write this machine's
 // conversations, and a key save here is the machine owner configuring their
 // own install, exactly like the other local ops.
 async function handleGrokBot(req, body, res) {
-  if (!isLoopback(req)) return needsLocal(res, 'The Grok bot keeps its sessions on your machine — open the ANTICODEX GROK BOT app, or run `npm start` locally.');
+  if (!isLoopback(req)) return needsLocal(res, 'The Grok bot keeps its sessions on your machine - open the ANTICODEX GROK BOT app, or run `npm start` locally.');
   const op = body.op || 'state';
   const idOk = (id) => /^[a-zA-Z0-9_-]{1,64}$/.test(String(id || ''));
 
@@ -3073,7 +3073,7 @@ async function handleGrokBot(req, body, res) {
       const provider = out?.provider || target.provider;
       return json(res, 200, { ok: true, text, session_id: sessionId, name, target: target.ref, provider, model: out?.model || target.model, source: target.source, demo: provider === 'demo' });
     } catch (e) {
-      // A failed turn is not saved — the session survives, exactly like the REPL.
+      // A failed turn is not saved - the session survives, exactly like the REPL.
       return json(res, 200, { ok: false, error: String(e?.message || e), session_id: sessionId, target: target.ref, fix: 'Check the key and model in the bot panel, or pick another model.' });
     }
   }

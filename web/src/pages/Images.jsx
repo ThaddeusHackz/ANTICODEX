@@ -50,7 +50,7 @@ function UnsplashSearch() {
           pressing Search just flashed a toast. Say what is missing, in place. */}
       {err && (
         <div className="tiny" style={{ color: 'var(--warn)', marginBottom: 8 }}>
-          {err} — add <code className="code-inline">UNSPLASH_ACCESS_KEY</code> in Settings, or on the server.
+          {err} - add <code className="code-inline">UNSPLASH_ACCESS_KEY</code> in Settings, or on the server.
         </div>
       )}
       <div className="row">
@@ -183,7 +183,7 @@ export default function ImagesPage() {
         } else {
           notify(created.some((r) => !r.demo)
             ? `Generated ${created.length} image${created.length === 1 ? '' : 's'} with Cloudflare Flux`
-            : 'Preview only — Cloudflare Flux keys are missing');
+            : 'Preview only - Cloudflare Flux keys are missing');
         }
       }
 
@@ -237,7 +237,7 @@ export default function ImagesPage() {
         <div className="studio-head-main">
           <h2 className="studio-title">Image Studio</h2>
           <p className="muted studio-sub">
-            <b>Cloudflare Workers AI · Flux</b> — schnell for speed, dev for a custom canvas.
+            <b>Cloudflare Workers AI · Flux</b> - schnell for speed, dev for a custom canvas.
             Results and their prompt/seed metadata are stored in this browser; Library reads the same list.
           </p>
         </div>
@@ -291,7 +291,7 @@ export default function ImagesPage() {
           ))}
         </div>
         <Field label="Negative prompt (optional)"
-          hint="Flux has no separate negative-prompt parameter. This is appended to the prompt as an “Avoid: …” list — it is text, not a hidden setting.">
+          hint="Flux has no separate negative-prompt parameter. This is appended to the prompt as an “Avoid: …” list - it is text, not a hidden setting.">
           <input value={negative} onChange={(e) => setNegative(e.target.value)}
             placeholder="washed-out colours, text, watermark, distorted hands…" />
         </Field>

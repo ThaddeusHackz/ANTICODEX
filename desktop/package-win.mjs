@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // Packages ANTICODEX for Windows as a runnable portable folder with
 // ANTICODEX.exe, then zips that folder. It uses electron-packager (downloads the
-// official Electron win32 x64 build from GitHub Releases — no wine required).
+// official Electron win32 x64 build from GitHub Releases - no wine required).
 //
 // What actually ships is the PORTABLE ZIP, and that is what the release workflow
 // attaches and what the updater downloads and extracts over the install folder.
@@ -28,7 +28,7 @@ if (!skipBuild) {
   const r = spawnSync('npm', ['run', 'build'], { cwd: path.join(root, 'web'), stdio: 'inherit', shell: process.platform === 'win32' });
   if (r.status !== 0) process.exit(r.status);
 } else if (!fs.existsSync(path.join(root, 'web', 'dist', 'index.html'))) {
-  console.error('✗ --skip-build but web/dist is missing — run `npm run build --prefix web` first.');
+  console.error('✗ --skip-build but web/dist is missing - run `npm run build --prefix web` first.');
   process.exit(1);
 }
 
@@ -59,7 +59,7 @@ const args = [
   '--asar',
   `--app-version=${appVersion}`,
   // The skill atlas (45,762 indexed skills) lives in web/dist/skills-atlas and the
-  // Skills page browses it offline in the .exe — do not prune it with the rest of
+  // Skills page browses it offline in the .exe - do not prune it with the rest of
   // public/.
   '--ignore=node_modules/electron($|/)',
   '--ignore=node_modules/electron-packager($|/)',
@@ -97,9 +97,9 @@ if (zip.status !== 0) {
 }
 // A release without its zip is a release the updater cannot install. Logging a
 // soft notice and exiting 0 is how v3.1.2 shipped with missing assets, so a
-// failed zip fails the build — the folder alone is only useful for local runs.
+// failed zip fails the build - the folder alone is only useful for local runs.
 if (zip.status !== 0 || !fs.existsSync(zipPath)) {
-  console.error(`✗ zip creation failed for ${zipPath} — install Info-ZIP ('zip') or bsdtar and re-run.`);
+  console.error(`✗ zip creation failed for ${zipPath} - install Info-ZIP ('zip') or bsdtar and re-run.`);
   process.exit(1);
 }
 console.log(`✓ Portable zip: ${zipPath}`);

@@ -1,4 +1,4 @@
-// ANTICODEX API integration tests — spins the real server and exercises every
+// ANTICODEX API integration tests - spins the real server and exercises every
 // critical flow: health, models, chat, auth, reset codes, MCP, admin, media.
 
 import { spawn, execFileSync } from 'node:child_process';
@@ -70,7 +70,7 @@ const UPSTREAM = await new Promise((resolve) => {
         if (!LIVE.includes(String(body.model || '')) && body.model !== SOLO) {
           return res.end(JSON.stringify({ error: { message: `The model \`${body.model}\` does not exist or you do not have access to it` } }));
         }
-        // listed but not callable — the honest "your key cannot use this one" case
+        // listed but not callable - the honest "your key cannot use this one" case
         if (body.model === SOLO) {
           return res.end(JSON.stringify({ error: { message: `The model \`${SOLO}\` is not available for this key (model_not_found)` } }));
         }
@@ -132,7 +132,7 @@ async function main() {
   }
   assert(up, 'server did not start');
 
-  console.log('\n— core —');
+  console.log('\n- core -');
   let r = await api('health');
   ok('health', r.status === 200 && r.data.ok === true && r.data.name === 'ANTICODEX');
 
@@ -142,7 +142,7 @@ async function main() {
   r = await api('models');
   ok('models lists nvidia + demo', r.status === 200 && r.data.providers.some((p) => p.id === 'nvidia') && r.data.providers.some((p) => p.id === 'demo'));
 
-  console.log('— provider directory (2026-10-18 catalog) —');
+  console.log('- provider directory (2026-10-18 catalog) -');
   r = await api('models');
   const dir = r.data.directory || [];
   ok('directory has 25+ providers', dir.length >= 25, `got ${dir.length}`);
@@ -166,7 +166,7 @@ async function main() {
   r = await api('chat', { messages: [{ role: 'user', content: 'hi' }], model: 'anticodex/demo-core', provider: 'nvidia', provider_keys: {} });
   ok('provider routing falls back to demo without key', r.status === 200 && r.data.provider === 'demo');
 
-  console.log('— search & media (demo fallbacks) —');
+  console.log('- search & media (demo fallbacks) -');
   r = await api('search', { query: 'what is ANTICODEX' });
   ok('search returns results', r.status === 200 && Array.isArray(r.data.results) && r.data.results.length > 0);
 
@@ -179,7 +179,7 @@ async function main() {
   r = await api('video_status', { id: jobId });
   ok('video status polled', r.status === 200 && r.data.status);
 
-  console.log('— auth flows —');
+  console.log('- auth flows -');
   const email = `tester${Date.now()}@anticodex.dev`;
   r = await api('register', { email, password: 'secret123', name: 'Test User' });
   ok('register creates the account and signs in', r.status === 200 && r.data.ok && r.data.token && r.data.user.email === email);
@@ -249,7 +249,7 @@ async function main() {
   r = await api('login', { email, password: 'weak' });
   ok('account cannot be created with junk name', (await api('register', { email: 'x@y.zz', password: 'password1', name: '<script>' })).data.ok === false);
 
-  console.log('— mcp —');
+  console.log('- mcp -');
   r = await api('mcp', { op: 'catalog' });
   ok('mcp catalog', r.status === 200 && r.data.catalog.length >= 15 && r.data.catalog.some((c) => c.id === 'github'));
   ok('mcp gateways present', r.data.gateways?.some((g) => g.id === 'zapier'));
@@ -276,7 +276,7 @@ async function main() {
   r = await mcpRequest({ op: 'delete', id: mcpId });
   ok('mcp delete', r.status === 200 && !(await mcpRequest({ op: 'list' })).data.connections.some((c) => c.id === mcpId));
 
-  console.log('— admin —');
+  console.log('- admin -');
   r = await api('admin', { op: 'login', username: AUTH_FIXTURE.ADMIN_USERNAME, password: 'wrong' });
   ok('admin wrong creds rejected', r.status === 401);
   r = await api('admin', { op: 'login', username: AUTH_FIXTURE.ADMIN_USERNAME, password: AUTH_FIXTURE.ADMIN_PASSWORD });
@@ -324,7 +324,7 @@ async function main() {
   r = await api('admin', { op: 'stats', token: 'bad' });
   ok('admin bad token rejected', r.status === 401);
 
-  console.log('— owner account (second admin: app sign-in, not the console) —');
+  console.log('- owner account (second admin: app sign-in, not the console) -');
   r = await api('login', { email: AUTH_FIXTURE.OWNER_EMAIL, password: AUTH_FIXTURE.ADMIN_PASSWORD });
   ok('owner signs in to the app', r.status === 200 && r.data.ok && r.data.token);
   ok('owner is flagged admin', r.data.user?.role === 'admin' && r.data.role === 'admin');
@@ -345,7 +345,7 @@ async function main() {
   r = await api('user_keys', { op: 'get', token: tokenLive });
   ok('the new session works', r.status === 200 && r.data.ok);
 
-  console.log('— per-user API keys (replace built-ins per account) —');
+  console.log('- per-user API keys (replace built-ins per account) -');
   r = await api('user_keys', { op: 'get' });
   ok('user_keys requires login', r.status === 401);
   r = await api('user_keys', { op: 'get', token: tokenLive });
@@ -364,7 +364,7 @@ async function main() {
   ok('cleanup', r.data.ok);
 
 
-  console.log('— your key + the model picker (end to end, against a real upstream) —');
+  console.log('- your key + the model picker (end to end, against a real upstream) -');
   const mk = 'Bearer-mock-key-for-tests';
   const LIVE2 = ['mock/big-model', 'mock/tiny-model', 'mock/brand-new-2027'];
   r = await api('config');
@@ -444,7 +444,7 @@ async function main() {
   ok('and the refusal does not stop the list from syncing', r.data.ok === true && r.data.models[0].live === true, JSON.stringify(r.data).slice(0, 200));
   await api('user_keys', { op: 'delete', token: tokenLive, key_env: 'LOCALMOCK_API_KEY' });
 
-  console.log('— GitHub OAuth + desktop pairing —');
+  console.log('- GitHub OAuth + desktop pairing -');
   r = await api('admin', { op: 'set_keys', token: at, GITHUB_CLIENT_ID: 'Iv1.testclient', GITHUB_CLIENT_SECRET: 'testsecret' });
   ok('github keys saved', r.status === 200 && r.data.ok);
   r = await api('github_login', {});
@@ -463,7 +463,7 @@ async function main() {
   r = await api('admin', { op: 'set_keys', token: at, GITHUB_CLIENT_ID: '', GITHUB_CLIENT_SECRET: '' });
   ok('github keys cleared', r.status === 200 && r.data.ok);
 
-  console.log('— pairing & updates —');
+  console.log('- pairing & updates -');
   r = await api('pair', { op: 'create' });
   ok('pair code', r.status === 200 && r.data.code?.length === 6);
   const pairCode = r.data.code;
@@ -481,7 +481,7 @@ async function main() {
   r = await api('update_check');
   ok('update check runs', r.status === 200);
 
-  console.log('— test_endpoint —');
+  console.log('- test_endpoint -');
   r = await api('test_endpoint', { endpoint: 'https://integrate.api.nvidia.com/v1', api_key: 'bad', type: 'openai' });
   ok('endpoint test needs a session (it is an SSRF relay)', r.status === 401 && r.data.sign_in === '/login');
   r = await api('test_endpoint', { endpoint: 'https://integrate.api.nvidia.com/v1', api_key: 'bad', type: 'openai', token: tokenLive });
@@ -507,11 +507,11 @@ async function main() {
   r = await api('sync_models', { provider: 'deepseek' });
   ok('sync_models returns keyed error gracefully', r.status === 200 && r.data.ok === false);
 
-  console.log('— gateways a device brings with it —');
+  console.log('- gateways a device brings with it -');
   // Settings → Providers can hold a gateway this server knows nothing about. The
   // definition travels with the request; a private address is dropped here (the
   // desktop suite proves it is honoured there), and a key is never accepted in the
-  // definition — only a key_env name, resolved from that account's own store.
+  // definition - only a key_env name, resolved from that account's own store.
   r = await api('models', {
     provider_defs: [
       { id: 'custom_lan', name: 'LAN vLLM', type: 'openai', endpoint: 'http://192.168.0.7:8000/v1', api_key: 'sk-should-be-ignored' },
@@ -537,10 +537,10 @@ async function main() {
   });
   // The address is public, so it is honoured: the failure must read as "could not
   // reach it", never as "I have never heard of that provider" (the desktop suite
-  // proves the other half — that the key comes from the account, not the payload).
+  // proves the other half - that the key comes from the account, not the payload).
   ok('a public gateway is honoured, not called unknown', r.data.ok !== true && !/unknown provider/i.test(r.data.error || '') && !/Demo Core/i.test(r.data.text || ''), JSON.stringify(r.data).slice(0, 140));
 
-  console.log('— extras (voice/search/data services) —');
+  console.log('- extras (voice/search/data services) -');
   r = await api('extras', { op: 'status' });
   ok('extras status lists services', r.status === 200 && r.data.ok && 'tavily' in r.data.services && 'elevenlabs' in r.data.services);
   r = await api('extras', { op: 'image_search', query: 'test' });
@@ -550,7 +550,7 @@ async function main() {
   r = await api('extras', { op: 'nope' });
   ok('unknown extras op rejected', r.data.ok === false);
 
-  console.log('— full provider catalog (28 providers / 471 OpenRouter ids) —');
+  console.log('- full provider catalog (28 providers / 471 OpenRouter ids) -');
   const { PROVIDER_DIRECTORY, OPENROUTER_EXTRA_MODELS } = await import('../lib/catalog.js');
   const { resolveModelRef } = await import('../lib/providers.js');
   ok('28 directory providers', PROVIDER_DIRECTORY.length === 28);

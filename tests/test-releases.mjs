@@ -1,4 +1,4 @@
-// Release integrity tests — one matcher, one publisher, no silent packaging.
+// Release integrity tests - one matcher, one publisher, no silent packaging.
 //
 // v3.2.0 ships 17 assets across three Electron products plus two tarballs.
 // Two real bugs are pinned here:
@@ -24,7 +24,7 @@ function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); } else { failed++; console.log(`  ✗ ${name} ${extra}`); }
 }
 
-// The REAL v3.2.0 feed order (GROKBOT zips first — exactly the order that broke
+// The REAL v3.2.0 feed order (GROKBOT zips first - exactly the order that broke
 // the old matcher), captured from api.github.com/repos/.../releases/latest.
 const V = '3.2.0';
 const FEED_NAMES = [
@@ -48,7 +48,7 @@ const FEED_NAMES = [
 ];
 const FEED = FEED_NAMES.map((name) => ({ name, size: 100, url: `https://example.invalid/${name}` }));
 
-console.log('— asset identity is parsed, never guessed —');
+console.log('- asset identity is parsed, never guessed -');
 {
   const d = parseAssetName('ANTICODEX-3.2.0-win32-x64.zip');
   ok('a desktop zip parses to desktop/win32/x64', d?.product === 'desktop' && d.platform === 'win32' && d.arch === 'x64' && d.version === '3.2.0', JSON.stringify(d));
@@ -65,7 +65,7 @@ console.log('— asset identity is parsed, never guessed —');
   ok('the expected set is exactly the 17 real assets', JSON.stringify([...expectedReleaseAssets(V)].sort()) === JSON.stringify([...FEED_NAMES].sort()), JSON.stringify(expectedReleaseAssets(V)));
 }
 
-console.log('— the 17-asset multi-product feed never crosses products —');
+console.log('- the 17-asset multi-product feed never crosses products -');
 {
   const cases = [
     ['desktop', 'win32', 'x64', 'ANTICODEX-3.2.0-win32-x64.zip'],
@@ -95,7 +95,7 @@ console.log('— the 17-asset multi-product feed never crosses products —');
   ok('…but never an IDE fallback', genericIde.asset === null);
 }
 
-console.log('— the download matrix groups every real artifact —');
+console.log('- the download matrix groups every real artifact -');
 {
   const m = downloadsForRelease(FEED);
   ok('desktop has all 5 platform/arch builds', Object.values(m.desktop).flatMap((p) => Object.keys(p)).length === 5);
@@ -107,7 +107,7 @@ console.log('— the download matrix groups every real artifact —');
   ok('a missing combination stays absent, never a dead link', partial.desktop.darwin.arm64 === undefined);
 }
 
-console.log('— the updater picks its own product from the real feed —');
+console.log('- the updater picks its own product from the real feed -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-rel-upd-'));
   const feed = async () => ({ ok: true, json: async () => ({ tag_name: `v${V}`, body: '', published_at: '', assets: FEED.map((a) => ({ name: a.name, size: a.size, browser_download_url: a.url })) }) });
@@ -135,7 +135,7 @@ console.log('— the updater picks its own product from the real feed —');
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('— the publish gate refuses a partial or mislabelled release —');
+console.log('- the publish gate refuses a partial or mislabelled release -');
 {
   const mk = () => {
     const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-rel-gate-'));
@@ -182,7 +182,7 @@ console.log('— the publish gate refuses a partial or mislabelled release —')
   for (const d of [good, missing, wrongVer, empty, stray]) fs.rmSync(d, { recursive: true, force: true });
 }
 
-console.log('— packaging fails loudly; the workflow publishes exactly once —');
+console.log('- packaging fails loudly; the workflow publishes exactly once -');
 {
   for (const f of ['desktop/package-win.mjs', 'desktop/package-linux.mjs', 'ide/package-ide.mjs', 'grokbot/package-grokbot.mjs']) {
     const src = read(f);
@@ -201,7 +201,7 @@ console.log('— packaging fails loudly; the workflow publishes exactly once —
   ok('this suite runs in CI', /test-releases\.mjs/.test(yml) && /test-releases\.mjs/.test(read('package.json')));
 }
 
-console.log('— the Install page uses the same matcher, not loose regexes —');
+console.log('- the Install page uses the same matcher, not loose regexes -');
 {
   const src = read('web/src/pages/Install.jsx');
   ok('Install imports the shared release matcher', /release-assets\.js/.test(src));

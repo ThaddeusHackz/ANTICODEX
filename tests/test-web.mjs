@@ -12,7 +12,7 @@ function ok(name, cond) {
   else { failed++; console.log(`  ✗ ${name}`); }
 }
 
-console.log('\n— web bundle —');
+console.log('\n- web bundle -');
 ok('dist/index.html exists', fs.existsSync(path.join(dist, 'index.html')),
   ' → run `npm run build --prefix web` first: this suite asserts on what ships, not on the source');
 const assets = path.join(dist, 'assets');
@@ -24,7 +24,7 @@ const readAll = (ext) => {
 const js = readAll('.js');
 const css = readAll('.css');
 if (!js) {
-  ok('a built bundle is present to assert on', false, `no .js under ${assets} — run \`npm run build --prefix web\` and re-run`);
+  ok('a built bundle is present to assert on', false, `no .js under ${assets} - run \`npm run build --prefix web\` and re-run`);
   console.log('\n  (the remaining bundle checks need that build, so they are not run)');
   process.exit(1);
 }
@@ -59,10 +59,10 @@ for (const needle of ['ANTICODEX', 'MCP', 'Codex', 'Flux', 'Hailuo', 'Computer U
 
 // --- design discipline -----------------------------------------------------
 // "It looks AI-generated" has a mechanical cause: the same four tricks used
-// everywhere — gradient text, glow shadows, hard-coded colours that ignore the
+// everywhere - gradient text, glow shadows, hard-coded colours that ignore the
 // theme, and invented class names with no rule behind them. Each is cheap to
 // spot in source, so it is checked here rather than left to opinion.
-console.log('\n— design discipline —');
+console.log('\n- design discipline -');
 {
   const walk = (dir, out = []) => {
     for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
@@ -130,7 +130,7 @@ console.log('\n— design discipline —');
   }
   ok('var() in JSX is always a quoted string', unquoted.length === 0, unquoted.slice(0, 3).join(' | '));
 
-  // 4. Class names invented in JSX with no rule behind them render as nothing —
+  // 4. Class names invented in JSX with no rule behind them render as nothing -
   //    the page looks half-styled and nobody can see why. Every static class must exist.
   const defined = new Set();
   for (const m of cssSrc.matchAll(/\.(-?[_a-zA-Z][\w-]*)/g)) defined.add(m[1]);
@@ -161,7 +161,7 @@ console.log('\n— design discipline —');
   ok('there is a global :focus-visible ring', /:focus-visible/.test(cssSrc));
   // 7. Reduced motion is a preference, and it must be honoured in CSS, not in JS.
   ok('prefers-reduced-motion is honoured', /prefers-reduced-motion/.test(cssSrc));
-  // 8. Mobile: 100vh under a phone browser's chrome is a clipped layout — dvh is
+  // 8. Mobile: 100vh under a phone browser's chrome is a clipped layout - dvh is
   //    the fix, and safe-area insets keep content off the notch.
   ok('viewport height uses dvh', /100dvh/.test(cssSrc));
   ok('safe-area insets are respected', /env\(safe-area-inset/.test(cssSrc));
@@ -188,7 +188,7 @@ ok('markdown sanitizer is an allowlist, not a blocklist',
 ok('…and it shipped in the bundle', js.includes('mailto:'));
 ok('css has prism design tokens', css.includes('--accent-grad') && css.includes('.composer'));
 
-console.log('\n— page layout coverage (the "blank workspace" class of bug) —');
+console.log('\n- page layout coverage (the "blank workspace" class of bug) -');
 const srcRoot = path.join(root, 'web', 'src');
 const jsxFiles = [];
 (function walk(d) {
@@ -281,7 +281,7 @@ for (const f of jsxFiles) {
 ok('every named import resolves to a real export', brokenImports.length === 0);
 if (brokenImports.length) console.log('      ' + brokenImports.join(', '));
 
-console.log('\n— repo integrity —');
+console.log('\n- repo integrity -');
 for (const f of ['api/bridge.js', 'server.mjs', 'supabase/schema.sql', 'skills/leanrea/SKILL.md',
   'skills/reverse-engineer-anything/SKILL.md', 'docs/archive/FORENSIC-REPORT.md', 'desktop/main.mjs', 'desktop/package.json']) {
   ok(`${f} exists`, fs.existsSync(path.join(root, f)));

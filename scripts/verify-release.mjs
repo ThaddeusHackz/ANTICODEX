@@ -5,7 +5,7 @@
 //   1. all six package.json versions must equal the git tag;
 //   2. all 17 expected assets must exist and be non-empty (lib/release-assets.js
 //      is the single source of truth for the naming);
-//   3. every zip in the folder must parse to a known product at this version —
+//   3. every zip in the folder must parse to a known product at this version -
 //      a stray or renamed artifact is an error, not a silent extra;
 //   4. SHA256SUMS.txt is generated over the verified set.
 //

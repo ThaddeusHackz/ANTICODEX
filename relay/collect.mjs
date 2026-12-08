@@ -1,7 +1,7 @@
 // Relay: fetch what this sandbox cannot reach, from a GitHub runner that can.
 //
 // The workspace egress policy allows npm/PyPI/GitHub only, so chatgpt.com,
-// claude.ai, Drive and the vendors' CDNs are unreachable from the agent — and the
+// claude.ai, Drive and the vendors' CDNs are unreachable from the agent - and the
 // Drive connector refuses files over 100 MiB (the ChatGPT app.asar is 582 MB, the
 // two Electron shells are 245/341 MB). A runner has open egress, so the same
 // artifacts are fetched there, measured, and reduced to facts. Only the facts come
@@ -22,7 +22,7 @@ fs.mkdirSync(WORK, { recursive: true });
 
 function readIf(file) { try { return fs.readFileSync(file, 'utf8').trim(); } catch { return ''; } }
 // A run's stage list can come from the dispatch input, the environment, or a
-// tracked one-liner — the tracked file is how a plain push selects a stage.
+// tracked one-liner - the tracked file is how a plain push selects a stage.
 const only = (process.env.RELAY_ONLY || readIf('relay/only.txt') || '').split(',').filter(Boolean);
 const wants = (k) => only.length === 0 || only.includes(k);
 const say = (...a) => console.log('[relay]', ...a);
@@ -184,7 +184,7 @@ function unpackAsar(file, dest) {
     const unpacked = [];
     const invalid = [];
     // Files marked `unpacked` in the header live beside the archive in
-    // `app.asar.unpacked/` and carry no offset — the ChatGPT app has plenty of
+    // `app.asar.unpacked/` and carry no offset - the ChatGPT app has plenty of
     // them, and treating a missing offset as a number is what produced
     // `position ... Received NaN` and lost the whole target.
     const unpackedRoot = `${file}.unpacked`;
@@ -420,7 +420,7 @@ function extractMeta(html) {
 
 function reaEvidence(dir, label) {
   // `--filter-output` keeps the answer small: evidence id, subject digest, the
-  // summary counters and the declared limitations — no source, no graph.
+  // summary counters and the declared limitations - no source, no graph.
   const args = [
     '-y', 'rea-agents@latest', 'analyze-javascript-application', dir,
     '--format', 'json',

@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Build the ANTICODEX skill atlas — one searchable index of every SKILL.md we
+// Build the ANTICODEX skill atlas - one searchable index of every SKILL.md we
 // can legally ship, from a fixed allowlist of permissively licensed sources.
 //
 // Why a build script and not a live feed: a skill is instructions an agent will
@@ -54,7 +54,7 @@ const MAX_TOTAL = 64 * 1024 * 1024;
 const log = (...a) => console.error(...a);
 
 // ---------------------------------------------------------------------------
-// frontmatter — the same subset `lib/skills.js` parses, so what we index here is
+// frontmatter - the same subset `lib/skills.js` parses, so what we index here is
 // what the runtime will accept.
 // ---------------------------------------------------------------------------
 
@@ -75,7 +75,7 @@ export function parseYamlLite(yaml) {
   for (let i = 0; i < lines.length; i++) {
     const raw = lines[i];
     if (!raw.trim() || raw.trim().startsWith('#')) continue;
-    if (/^\s/.test(raw)) continue;                       // nested — handled by the parent
+    if (/^\s/.test(raw)) continue;                       // nested - handled by the parent
     const m = raw.match(/^([A-Za-z0-9_.-]+)\s*:\s*(.*)$/);
     if (!m) continue;
     const key = m[1];
@@ -90,7 +90,7 @@ export function parseYamlLite(yaml) {
       value = folded || (value === '' ? '' : value);
       if (!value && /^[|>]/.test(m[2])) value = '';
       if (!value) {
-        // an empty value may introduce a mapping — keep the raw children too
+        // an empty value may introduce a mapping - keep the raw children too
         out[key] = {};
         continue;
       }
@@ -101,7 +101,7 @@ export function parseYamlLite(yaml) {
   return out;
 }
 
-/** 26 shards, by first letter of the slug — stable, cheap, no manifest needed. */
+/** 26 shards, by first letter of the slug - stable, cheap, no manifest needed. */
 export const shardOf = (slug) => (/^[a-z]/.test(slug) ? slug[0] : '_');
 
 const oneLine = (s) => String(s ?? '').replace(/\s+/g, ' ').trim();
@@ -118,7 +118,7 @@ export function slugify(raw, fallback = 'skill') {
 }
 
 // ---------------------------------------------------------------------------
-// safety scan — flags, never silently drops, and never executes anything.
+// safety scan - flags, never silently drops, and never executes anything.
 // ---------------------------------------------------------------------------
 
 const RISKY = [

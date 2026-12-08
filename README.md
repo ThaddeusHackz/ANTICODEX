@@ -34,7 +34,7 @@ One workspace for every way you work with AI, running on **your** model keys acr
 **New in v3.2.0**
 
 - **ANTICODEX GROK BOT**: a standalone messenger app where every chat is a real AI bot on your key: its own personality, persistent memory and an animated mascot ("Grokkit"). Local-first, no account, Windows/macOS/Linux. Design language after the open-source [openmausbot](https://github.com/milind-soni/openmausbot) project (Apache-2.0); the mascot and name are original ANTICODEX work.
-- **A new mark**: the ANTICODEX logo is the interlocking split-spine **a·c** monogram — two concentric rings with a uniform negative-space channel on a midnight-indigo squircle — applied across the web app, PWA icons, desktop, IDE, GROK BOT and the CLI banner, including a real Windows `.ico` (the apps no longer ship the default Electron icon). It animates: a boot reveal on open, a hover spine-unlock in the header, and a thinking loop while the agent streams.
+- **A new mark**: the ANTICODEX logo is the interlocking split-spine **a·c** monogram - two concentric rings with a uniform negative-space channel on a midnight-indigo squircle - applied across the web app, PWA icons, desktop, IDE, GROK BOT and the CLI banner, including a real Windows `.ico` (the apps no longer ship the default Electron icon). It animates: a boot reveal on open, a hover spine-unlock in the header, and a thinking loop while the agent streams.
 - **Account-free IDE**: sign-in is removed from the IDE entirely (not just optional). The shell remembers its window size/position and zoom, opens folders natively, and locks to a single instance.
 - **Honest release pipeline**: CI now builds the IDE and GROK BOT apps for all five targets and packs the CLI/SDK tarballs: the assets the README promises are produced by the workflow, not uploaded by hand.
 
@@ -193,7 +193,7 @@ The v4 identity (the interlocking `a·c` monogram) ships as vectors, raster icon
 
 | Asset | Where |
 |---|---|
-| `web/public/brand/` (17 SVGs) | mark, lockups (static/animated), wordmark, stacked, mono — dark `dark`/`paper`, light `ink` |
+| `web/public/brand/` (17 SVGs) | mark, lockups (static/animated), wordmark, stacked, mono - dark `dark`/`paper`, light `ink` |
 | `web/public/favicon.svg`, `icon-192/512`, `icon-maskable-512`, `apple-touch-icon` | browser tab, PWA + iOS home screen |
 | `desktop/icons/icon.png/.ico/.icns` | Electron/IDE/GROK BOT window + installer icons (16→1024) |
 | `web/src/logo-motion.css` + `Logo` component | hover unlock, reveal, thinking states (honors `prefers-reduced-motion`) |

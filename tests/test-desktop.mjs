@@ -1,4 +1,4 @@
-// Desktop parity tests — the .exe is a second product, and every fix that only
+// Desktop parity tests - the .exe is a second product, and every fix that only
 // lives in the web path is a fix the packaged app never got. This suite pins the
 // things that make the desktop copy actually equal to the website: the same
 // bridge in-process (so live model ids, verify-on-save and the retry apply),
@@ -68,7 +68,7 @@ async function bootServer({ local }) {
   const data = fs.mkdtempSync(path.join(os.tmpdir(), `acx-desktop-${local ? 'local' : 'pub'}-`));
   const env = {
     ...process.env, PORT: String(port), HOST: '127.0.0.1', ANTICODEX_DATA: data,
-    // exactly what main.mjs does for the in-process bridge — and nothing else
+    // exactly what main.mjs does for the in-process bridge - and nothing else
     // ever sets it
     ...(local ? { ANTICODEX_LOCAL_TOKEN: LOCAL_TOKEN } : {})
   };
@@ -95,7 +95,7 @@ async function call(base, action, payload = {}, headers = {}) {
 const DESKTOP_DEF = {
   id: 'custom_desktop', name: 'Ollama (this machine)', type: 'openai',
   endpoint: UP, key_env: 'CUSTOM_DESKTOP_API_KEY',
-  // A key inside a gateway row is never honoured — only the key_env name is, and
+  // A key inside a gateway row is never honoured - only the key_env name is, and
   // the value comes from the account / the machine's own keychain.
   api_key: 'LEAKED-FROM-PAYLOAD',
   default_model: 'mock/stale-catalog', models: [{ id: 'mock/stale-catalog', label: 'Stale Guess' }]
@@ -103,7 +103,7 @@ const DESKTOP_DEF = {
 const LOCAL_HDR = { 'x-anticodex-local': LOCAL_TOKEN };
 
 // ===========================================================================
-console.log('— the sources the .exe is built from —');
+console.log('- the sources the .exe is built from -');
 for (const f of ['desktop/main.mjs', 'desktop/preload.mjs', 'desktop/updater.mjs', 'desktop/keychain.mjs', 'desktop/computer-use.mjs', 'desktop/package-win.mjs']) {
   let parses = true;
   try { execFileSync(process.execPath, ['--check', f], { cwd: ROOT }); } catch { parses = false; }
@@ -169,7 +169,7 @@ ok('desktop main loads the same bridge the website runs', /api\/bridge\.js|'brid
 }
 
 // ===========================================================================
-console.log('— mac packaging never logs notarization credentials —');
+console.log('- mac packaging never logs notarization credentials -');
 {
   const source = read('desktop/package-mac.mjs');
   const runSource = source.slice(source.indexOf('const run ='), source.indexOf('const capture ='));
@@ -204,7 +204,7 @@ console.log('— mac packaging never logs notarization credentials —');
 }
 
 // ===========================================================================
-console.log('— desktop static paths are refused before a file is read —');
+console.log('- desktop static paths are refused before a file is read -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-static-'));
   const dist = path.join(tmp, 'dist');
@@ -260,7 +260,7 @@ console.log('— desktop static paths are refused before a file is read —');
 }
 
 // ===========================================================================
-console.log('— the updater can only help if the version moved —');
+console.log('- the updater can only help if the version moved -');
 {
   const realFetch = globalThis.fetch;
   const release = (tag) => { globalThis.fetch = async () => ({ ok: true, json: async () => ({ tag_name: tag, body: 'notes', published_at: '2026-10-19T00:00:00Z', assets: [{ name: 'ANTICODEX.zip', size: 10, browser_download_url: 'https://example.invalid/a.zip' }] }) }); };
@@ -278,7 +278,7 @@ console.log('— the updater can only help if the version moved —');
 }
 
 // ===========================================================================
-console.log('— keys on this machine are protected where the OS allows it —');
+console.log('- keys on this machine are protected where the OS allows it -');
 {
   const fakeSafe = {
     isEncryptionAvailable: () => true,
@@ -334,7 +334,7 @@ console.log('— keys on this machine are protected where the OS allows it —')
 const local = await bootServer({ local: true });
 const pub = await bootServer({ local: false });
 try {
-  console.log('— an offline desktop still proves the key it just saved —');
+  console.log('- an offline desktop still proves the key it just saved -');
   {
     const r = await call(local.base, 'test_endpoint', { provider: 'custom_desktop', provider_defs: [DESKTOP_DEF] }, LOCAL_HDR);
     ok('test_endpoint answers with no web session at all', r.status === 200 && r.data.ok === true, JSON.stringify(r.data).slice(0, 200));
@@ -382,7 +382,7 @@ try {
     ok('the desktop build reports its version', cfg.data.version === DESKTOP_PKG.version, JSON.stringify(cfg.data.version));
   }
 
-  console.log('— the same server without that trust —');
+  console.log('- the same server without that trust -');
   {
     const r = await call(pub.base, 'test_endpoint', { endpoint: UP, api_key: 'x' });
     ok('a public instance will not dial a loopback address', r.status === 401 || r.status === 403, JSON.stringify(r.data).slice(0, 140));
@@ -394,7 +394,7 @@ try {
     ok('and it refuses that chat rather than answering from another model', chat.data.ok === false && chat.data.verdict === 'blocked' && !/Demo Core/.test(chat.data.text || ''), JSON.stringify(chat.data).slice(0, 160));
   }
 
-  console.log('— a website in the user’s browser is not "this machine" —');
+  console.log('- a website in the user’s browser is not "this machine" -');
   {
     // The loopback socket alone used to be the whole gate: any site the user
     // visits could POST a simple request (no preflight) and run code here.
@@ -430,7 +430,7 @@ try {
     ok('…and no raw-key channel exists in preload or main', !/acx:getKeys/.test(read('desktop/preload.mjs')) && !/acx:getKeys/.test(read('desktop/main.mjs')));
   }
 
-  console.log('— the web UI still matches the packaged one —');
+  console.log('- the web UI still matches the packaged one -');
   {
     const settings = read('web/src/pages/Settings.jsx');
     ok('Settings reads the gateway list from the app, not only localStorage', /desktop\?\.getCustoms/.test(settings));
@@ -443,7 +443,7 @@ try {
     const client = read('web/src/lib/api.js');
     ok('the browser sends its own gateways on the actions that need them', /GATEWAY_ACTIONS[\s\S]{0,400}provider_defs/.test(client));
   }
-  console.log('\n— the desktop app reads this machine\'s skill registry —');
+  console.log('\n- the desktop app reads this machine\'s skill registry -');
   {
     const localSkills = await call(local.base, 'skills', { op: 'list' });
     const pubSkills = await call(pub.base, 'skills', { op: 'list' });
@@ -458,7 +458,7 @@ try {
     ok('the page reaches the registry through the same bridge action', /api\('skills'/.test(read('web/src/lib/api.js')));
 
     // Network policy is a running proxy, so it has to work through the same
-    // in-process bridge the packaged app uses — and stop cleanly.
+    // in-process bridge the packaged app uses - and stop cleanly.
     const started = await call(local.base, 'egress', { op: 'start', mode: 'allowlist', allow: ['api.openai.com'] });
     ok('the desktop bridge starts an egress proxy', started.status === 200 && started.data.port > 0);
     ok('…and returns the environment a child process needs', started.data.env?.HTTPS_PROXY === started.data.url);
@@ -473,7 +473,7 @@ try {
     ok('the network switch drives the proxy, not a label', /toggleNet[\s\S]{0,400}egressApi\.start/.test(read('web/src/pages/Codex.jsx')));
 
     // Artifact templates: the packaged app is the only place a template grid can
-    // be read from the ChatGPT home, so prove the in-process bridge serves it —
+    // be read from the ChatGPT home, so prove the in-process bridge serves it -
     // and that the checks from lib/artifacts.js are the ones doing the filtering.
     const fixture = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-tpl-'));
     const templateDir = path.join(fixture, 'skills', 'remote-skills', 'skill-personal');
@@ -558,7 +558,7 @@ try {
 
     // --- the Qoder CLI agent, from Chat --------------------------------------
     // The agent is a provider row with no key, and its answer travels the same
-    // SSE frames as a model's — that is what makes it render in the same view.
+    // SSE frames as a model's - that is what makes it render in the same view.
     const bridgeSrc = read('api/bridge.js');
     const provSrc = read('lib/providers.js');
     ok('a local agent is offered as a pickable provider', /agentProviderDef\(qoderCliCached\(\)\)/.test(provSrc));
@@ -619,7 +619,7 @@ try {
 // logic (extraction staging, the dismissed gate, the state file, the detached
 // helper written before quit) without a network, a Windows box or an .exe.
 // ===========================================================================
-console.log('\n— the updater actually applies the release it downloads —');
+console.log('\n- the updater actually applies the release it downloads -');
 {
   // A fake extractor: returns a child whose 'close' fires on the next tick, and
   // simulates the portable zip layout by creating ANTICODEX-win32-x64/ANTICODEX.exe
@@ -681,7 +681,7 @@ console.log('\n— the updater actually applies the release it downloads —');
   for (const d of [tmp, tmp2]) fs.rmSync(d, { recursive: true, force: true });
 }
 
-console.log('\n— a dismissed update is only nagged about when it actually changes —');
+console.log('\n- a dismissed update is only nagged about when it actually changes -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-gate-'));
   const release = (tag) => async (url) => ({ ok: true, json: async () => ({ tag_name: tag, body: '', html_url: '', published_at: '', assets: [{ name: `a-${tag}.zip`, browser_download_url: `https://e/${tag}.zip` }] }) });
@@ -700,7 +700,7 @@ console.log('\n— a dismissed update is only nagged about when it actually chan
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('\n— the state file round-trips and is honest about what happened —');
+console.log('\n- the state file round-trips and is honest about what happened -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-state-'));
   const up = createUpdater('1.0.0', { fs, userData: () => tmp });
@@ -718,7 +718,7 @@ console.log('\n— the state file round-trips and is honest about what happened 
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('\n— apply writes a detached helper and quits only after it is running —');
+console.log('\n- apply writes a detached helper and quits only after it is running -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-apply-'));
   const stagedDir = path.join(tmp, 'pending-update', 'ANTICODEX-win32-x64');
@@ -761,7 +761,7 @@ console.log('\n— apply writes a detached helper and quits only after it is run
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('\n— the updater downloads the build for THIS machine, not the first zip —');
+console.log('\n- the updater downloads the build for THIS machine, not the first zip -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-pick-'));
   const assets = [
@@ -787,7 +787,7 @@ console.log('\n— the updater downloads the build for THIS machine, not the fir
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('\n— a multi-product release never hands Desktop another app’s zip —');
+console.log('\n- a multi-product release never hands Desktop another app’s zip -');
 {
   // The real v3.2.0 feed shape: 15 Electron zips across three products, GROK BOT
   // listed FIRST. The old OS/arch-only matcher picked GROKBOT/IDE zips for
@@ -816,7 +816,7 @@ console.log('\n— a multi-product release never hands Desktop another app’s z
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('\n— a helper that fails to spawn never takes the app down with it —');
+console.log('\n- a helper that fails to spawn never takes the app down with it -');
 {
   const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-upd-fail-'));
   const stagedDir = path.join(tmp, 'pending-update', 'ANTICODEX-win32-x64');
@@ -846,7 +846,7 @@ console.log('\n— a helper that fails to spawn never takes the app down with it
   fs.rmSync(tmp, { recursive: true, force: true });
 }
 
-console.log('\n— the one bridge, the preload and the page all agree on the flow —');
+console.log('\n- the one bridge, the preload and the page all agree on the flow -');
 {
   const mainSrc = read('desktop/main.mjs');
   const preloadSrc = read('desktop/preload.mjs');

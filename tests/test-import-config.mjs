@@ -1,4 +1,4 @@
-// "Bring your setup" tests — the parser and the mapping, without a server.
+// "Bring your setup" tests - the parser and the mapping, without a server.
 //
 // The fixtures are the *shape* recovered from two shipped desktop apps:
 // a Codex `~/.codex/config.toml` and a Claude `.claude/settings.json` +
@@ -21,7 +21,7 @@ function throws(fn, re, name) {
 }
 
 const CODEX = `
-# recovered shape — comments, arrays, inline tables, a quoted dotted key
+# recovered shape - comments, arrays, inline tables, a quoted dotted key
 model = "gpt-6-luna"
 model_provider = "omniroute"
 model_reasoning_effort = "xhigh"
