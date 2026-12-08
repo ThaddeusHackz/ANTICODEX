@@ -390,10 +390,14 @@ async function main() {
   ].join('\n');
   await fsp.writeFile(path.join(OUT, 'README.md'), md);
 
-  const bytes = fs.statSync(path.join(OUT, 'index.json')).size;
-  log(`  index ${(bytes / 1024 / 1024).toFixed(2)} MB · bodies ${(bodiesBytes / 1024 / 1024).toFixed(2)} MB in ${Object.keys(shards).length} shards`);
-  log(`\n✓ ${index.count} skills · ${(bytes / 1024 / 1024).toFixed(2)} MB index · ${index.duplicates} duplicates merged`);
-  log(`  ${OUT}/index.json`);
+  // No single file above the 25 MB package limit: the 45k-row index becomes a
+  // small manifest plus index-parts/*.json (lib/skillkit.js reassembles it).
+  const { splitSkillAtlas } = await import('./split-skill-atlas.mjs');
+  const split = splitSkillAtlas({ log: (m) => log(`  ${m}`) });
+
+  const partsMB = (split.maxPartBytes / 1024 / 1024).toFixed(2);
+  log(`\n✓ ${index.count} skills · ${(split.indexBytes / 1024 / 1024).toFixed(2)} MB index manifest + ${split.parts} index parts (largest ${partsMB} MB) · ${index.duplicates} duplicates merged`);
+  log(`  ${OUT}/index.json + ${OUT}/index-parts/`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {

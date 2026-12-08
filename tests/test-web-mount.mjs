@@ -860,9 +860,14 @@ globalThis.__mount = (route) => {
       });
       r.on('error', reject); r.end();
     });
-    const raw = await get('/skills-atlas/index.json', {});
-    const gz = await get('/skills-atlas/index.json', { 'accept-encoding': 'gzip' });
-    const br = await get('/skills-atlas/index.json', { 'accept-encoding': 'br' });
+    // A large real artifact, not a synthetic fixture: the atlas ships as a small
+    // manifest (index.json, ~2 KB) plus index-parts/*.json (~6 MB each, rows for
+    // 6k skills) so no single file crosses the 25 MB package limit. The parts
+    // are what exercise gzip/br meaningfully.
+    const BIG = '/skills-atlas/index-parts/index-skills-00.json';
+    const raw = await get(BIG, {});
+    const gz = await get(BIG, { 'accept-encoding': 'gzip' });
+    const br = await get(BIG, { 'accept-encoding': 'br' });
     ok('the atlas index is served', raw.bytes > 1e6, `${raw.bytes} bytes`);
     ok('…gzipped when the client asks', gz.headers['content-encoding'] === 'gzip' && gz.bytes < raw.bytes / 4, `${gz.bytes} vs ${raw.bytes}`);
     ok('…and brotli when it can', br.headers['content-encoding'] === 'br' && br.bytes <= gz.bytes, `${br.bytes} vs ${gz.bytes}`);
@@ -871,6 +876,10 @@ globalThis.__mount = (route) => {
     })());
     ok('…without corrupting it for clients that do not compress', (() => {
       try { return JSON.parse(String(raw.body)).skills.length > 2000; } catch { return false; }
+    })());
+    const manifest = await get('/skills-atlas/index.json', {});
+    ok('the atlas manifest is served as valid JSON', (() => {
+      try { return manifest.bytes > 100 && JSON.parse(String(manifest.body)).skill_shards.length > 0; } catch { return false; }
     })());
     ok('a compressed response varies by encoding (no cache poisoning)', /accept-encoding/i.test(String(raw.headers.vary || gz.headers.vary)));
     const small = await get('/manifest.webmanifest', { 'accept-encoding': 'gzip' });
