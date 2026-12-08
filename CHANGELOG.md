@@ -28,6 +28,21 @@ invented values, keys never committed, registry-only local spawning, and
   reveal and seamless icon loop as MP4 + GIF, dark and light.
 
 ### Fixed
+- **Packaged Daytona handler (desktop).** `acx:daytona` in `desktop/main.mjs`
+  imported `lib/daytona.js` through `__dirname/../lib`, which resolves *inside*
+  `app.asar` in a packaged build - `import()` cannot read the archive, so every
+  Daytona call (status, config, SSH) died in the shipped app while working in
+  dev. It now resolves through the same `libURL()` helper the skill handlers
+  use (resources/lib, outside the ASAR). The packaged `--smoke-test` now also
+  imports every module main reaches through `libURL`, so this class of bug
+  fails CI instead of shipping; static pins were added to
+  `tests/test-desktop.mjs`.
+- **Visible startup failure.** A failed loopback bind inside
+  `startLocalServer()` never settled its promise, leaving `whenReady` hung with
+  no window and no dialog. The listen promise now settles on error, the failure
+  is written to `userData/startup-log.json` together with the bridge import
+  status, a native error dialog offers the fix steps, and the app exits
+  non-zero instead of hanging.
 - **Product-matched releases.** The auto-updater and Install page now match the
   product prefix (Desktop / IDE / GROK BOT) before platform/arch, so a Desktop
   install can never download another product's zip. One shared matcher:
