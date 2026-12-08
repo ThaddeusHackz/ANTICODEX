@@ -1,8 +1,8 @@
 {
   "name": "anticodex",
-  "version": "3.2.0",
+  "version": "3.2.1",
   "private": true,
-  "description": "ANTICODEX \u2014 universal AI workspace: chat, code agents, MCP connectors, image/video generation, computer-use. Chat-class UI with Claude-class agents.",
+  "description": "ANTICODEX — universal AI workspace: chat, code agents, MCP connectors, image/video generation, computer-use. Chat-class UI with Claude-class agents.",
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",

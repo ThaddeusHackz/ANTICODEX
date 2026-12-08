@@ -13,6 +13,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeRuntimeManifest, ensureExecBits } from '../scripts/pack-common.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -55,12 +56,12 @@ if (!wineOk) console.log('! wine absent: Windows builds will not carry the versi
 
 for (const target of targets) {
   const [platform, arch] = target.split('-');
-  const name = `ANTICODEX-IDE-${target}`;
+  const name = `ANTICODEX-V3CODE-${target}`;
   console.log(`→ packaging ${name}…`);
   const args = [
     path.join(__dirname, 'node_modules', 'electron-packager', 'bin', 'electron-packager.js'),
     __dirname,
-    'ANTICODEX-IDE',
+    'ANTICODEX-V3CODE',
     `--platform=${platform}`,
     `--arch=${arch}`,
     `--out=${out}`,
@@ -88,8 +89,13 @@ for (const target of targets) {
   if (res.status !== 0) { console.error(`packaging ${target} failed`); process.exit(res.status || 1); }
 
   // electron-packager names the folder <productName>-<platform>-<arch>.
-  const dirName = `ANTICODEX-IDE-${platform}-${arch}`;
-  const zipPath = path.join(out, `ANTICODEX-IDE-${version}-${target}.zip`);
+  const dirName = `ANTICODEX-V3CODE-${platform}-${arch}`;
+  // ESM runtime manifest + exec bits: without the manifest the packaged bridge
+  // import throws "Cannot use import statement outside a module".
+  const appDir = path.join(out, dirName);
+  writeRuntimeManifest(appDir);
+  ensureExecBits(appDir, 'ANTICODEX-V3CODE');
+  const zipPath = path.join(out, `ANTICODEX-V3CODE-${version}-${target}.zip`);
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
   let zip = spawnSync('zip', ['-qry', zipPath, dirName], { cwd: out, stdio: 'inherit' });
   // bsdtar (Windows/macOS) writes real zips via -a; GNU tar on Linux does NOT -

@@ -12,6 +12,7 @@ import { spawnSync } from 'node:child_process';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { writeRuntimeManifest, ensureExecBits } from '../scripts/pack-common.mjs';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.resolve(__dirname, '..');
@@ -38,7 +39,7 @@ if (!fs.existsSync(path.join(__dirname, 'node_modules', 'electron-packager'))) {
   if (r.status !== 0) process.exit(r.status);
 }
 
-console.log('→ packaging ANTICODEX win32-x64…');
+console.log('→ packaging ANTICODEX Harness win32-x64…');
 // Same single source of truth the app and the updater use: a stale hardcoded
 // --app-version is how a packaged .exe ends up "newer" than the release that
 // carries the actual fix.
@@ -51,7 +52,7 @@ const appVersion = (() => {
 const args = [
   path.join(__dirname, 'node_modules', 'electron-packager', 'bin', 'electron-packager.js'),
   __dirname,
-  'ANTICODEX',
+  'ANTICODEX-HARNESS',
   '--platform=win32',
   '--arch=x64',
   `--out=${out}`,
@@ -82,18 +83,22 @@ if (res.status !== 0) {
   process.exit(res.status || 1);
 }
 
-const appDir = path.join(out, 'ANTICODEX-win32-x64');
+const appDir = path.join(out, 'ANTICODEX-HARNESS-win32-x64');
+// ESM runtime manifest: without resources/package.json {"type":"module"} the
+// packaged bridge import throws and the app boots into a dead UI.
+writeRuntimeManifest(appDir);
+ensureExecBits(appDir, 'ANTICODEX-HARNESS');
 console.log(`\n✓ Windows app: ${appDir}`);
-console.log(`  Run with:    ${path.join(appDir, 'ANTICODEX.exe')}`);
+console.log(`  Run with:    ${path.join(appDir, 'ANTICODEX-HARNESS.exe')}`);
 
 // Zip it as the portable release asset. Info-ZIP first (Linux/macOS); Windows
 // runners fall back to bsdtar, whose -a understands .zip. GNU tar does NOT
 // write zip, so `tar -a` alone on Linux silently produces a tar named .zip.
-const zipPath = path.join(out, `ANTICODEX-${appVersion}-win32-x64.zip`);
+const zipPath = path.join(out, `ANTICODEX-HARNESS-${appVersion}-win32-x64.zip`);
 if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
-let zip = spawnSync('zip', ['-qry', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit' });
+let zip = spawnSync('zip', ['-qry', zipPath, 'ANTICODEX-HARNESS-win32-x64'], { cwd: out, stdio: 'inherit' });
 if (zip.status !== 0) {
-  zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, 'ANTICODEX-win32-x64'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
+  zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, 'ANTICODEX-HARNESS-win32-x64'], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
 }
 // A release without its zip is a release the updater cannot install. Logging a
 // soft notice and exiting 0 is how v3.1.2 shipped with missing assets, so a
@@ -102,4 +107,10 @@ if (zip.status !== 0 || !fs.existsSync(zipPath)) {
   console.error(`✗ zip creation failed for ${zipPath} - install Info-ZIP ('zip') or bsdtar and re-run.`);
   process.exit(1);
 }
+// Legacy-name alias: desktop installs older than v3.2.1 carry an updater whose
+// asset matcher only knows the bare ANTICODEX-<version>-<os>-<arch> name. The
+// alias is a byte-identical copy, so either name installs the same fix.
+const legacyZip = path.join(out, `ANTICODEX-${appVersion}-win32-x64.zip`);
+fs.copyFileSync(zipPath, legacyZip);
 console.log(`✓ Portable zip: ${zipPath}`);
+console.log(`  Legacy alias: ${legacyZip}`);
