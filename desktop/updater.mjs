@@ -1,19 +1,19 @@
-// Auto-updater — polls the GitHub Releases feed of ThaddeusHackz/ANTICODEX.
+// Auto-updater - polls the GitHub Releases feed of ThaddeusHackz/ANTICODEX.
 //
 // The state machine, stated honestly (this file used to claim more than it did):
 //
-//   check()          — ask GitHub what the latest release is. Also reads/writes
+//   check()          - ask GitHub what the latest release is. Also reads/writes
 //                      the persisted update state, so a version the user already
 //                      dismissed is not nagged about again.
-//   download()       — only reached after the user ACCEPTS. Downloads the release
+//   download()       - only reached after the user ACCEPTS. Downloads the release
 //                      asset for THIS product and platform (never another
-//                      product's or OS's zip — see lib/release-assets.js), EXTRACTS
+//                      product's or OS's zip - see lib/release-assets.js), EXTRACTS
 //                      it into userData/pending-update with a real extractor, and
 //                      records that a staged update is ready.
 //                      (The old code stopped at the download and its comment lied
-//                      about applying on restart — nothing was ever extracted or
+//                      about applying on restart - nothing was ever extracted or
 //                      applied.)
-//   apply(quit)      — spawns a DETACHED node helper that waits for this app's
+//   apply(quit)      - spawns a DETACHED node helper that waits for this app's
 //                      process to exit, copies the staged files over the install
 //                      folder and relaunches ANTICODEX.exe. The app only quits
 //                      after the helper is confirmed running, otherwise the swap
@@ -35,7 +35,7 @@ import { pathToFileURL } from 'node:url';
 
 // The shared asset matcher (lib/release-assets.js) is the one rule for which
 // zip belongs to which product. In the repo it sits one level up; in the
-// packaged app, lib/ ships as an extra-resource under process.resourcesPath —
+// packaged app, lib/ ships as an extra-resource under process.resourcesPath -
 // the same two-place lookup desktop/main.mjs uses for the bridge.
 const MATCHER_CANDIDATES = [
   new URL('../lib/release-assets.js', import.meta.url).href,
@@ -87,11 +87,11 @@ function findStagedRoot(fsx, pendingDir) {
 }
 
 // The helper runs in bare Electron/node (ELECTRON_RUN_AS_NODE), so CommonJS is the
-// safe module format regardless of the app's "type":"module" — userData has no
+// safe module format regardless of the app's "type":"module" - userData has no
 // package.json of its own and .cjs is unambiguous.
 function helperScript() {
   return [
-    '// ANTICODEX update helper — written by the updater, run DETACHED so it',
+    '// ANTICODEX update helper - written by the updater, run DETACHED so it',
     '// outlives the app it is replacing. Waits for the running ANTICODEX process',
     '// to exit (its files are locked while it runs), copies the staged release',
     '// over the install folder, then relaunches the app.',
@@ -158,7 +158,7 @@ export function createUpdater(currentVersion, opts = {}) {
     const version = (rel.tag_name || '').replace(/^v/, '');
     const assets = (rel.assets || []).map((a) => ({ name: a.name, size: a.size, url: a.browser_download_url }));
     const matcher = await loadMatcher();
-    if (!matcher) return { ok: false, error: 'release asset matcher missing from this install', fix: 'Reinstall ANTICODEX — lib/release-assets.js did not ship with the app.' };
+    if (!matcher) return { ok: false, error: 'release asset matcher missing from this install', fix: 'Reinstall ANTICODEX - lib/release-assets.js did not ship with the app.' };
     const { asset, format } = matcher.pickAsset(assets, platform, arch, product);
 
     const state = readState();
@@ -219,7 +219,7 @@ export function createUpdater(currentVersion, opts = {}) {
     if (!lastInfo || !lastInfo.ok) { const c = await check(); if (!c.ok) return c; }
     const info = lastInfo;
     if (!info.available) return { ok: false, error: 'no update available', fix: 'This build is already the latest.' };
-    if (!info.assetUrl) return { ok: false, error: `no installable asset for ${platform} in release`, fix: `Release v${info.version} ships no ${platform} build — see ${info.url || 'the releases page'} for what is available.` };
+    if (!info.assetUrl) return { ok: false, error: `no installable asset for ${platform} in release`, fix: `Release v${info.version} ships no ${platform} build - see ${info.url || 'the releases page'} for what is available.` };
 
     const pending = PENDING_DIR();
     try { fsx.rmSync(pending, { recursive: true, force: true }); } catch { /* ignore */ }
@@ -245,10 +245,10 @@ export function createUpdater(currentVersion, opts = {}) {
     const stagedDir = findStagedRoot(fsx, pending);
     if (!stagedDir) return { ok: false, error: 'extracted archive has no app folder', fix: 'The release zip layout is unexpected; report the asset name.' };
     writeState({ staged_version: info.version, staged_at: new Date().toISOString(), staged_dir: stagedDir });
-    return { ok: true, stage: 'ready', version: info.version, stagedDir, zipPath, extractor: spec.label, message: `Update v${info.version} downloaded and staged — accept to apply on restart.` };
+    return { ok: true, stage: 'ready', version: info.version, stagedDir, zipPath, extractor: spec.label, message: `Update v${info.version} downloaded and staged - accept to apply on restart.` };
   }
 
-  // Stage the update onto disk with a detached helper, then quit — the helper does
+  // Stage the update onto disk with a detached helper, then quit - the helper does
   // the file swap once this process is gone. quit() only runs after the helper
   // child emits 'spawn'; a failed spawn keeps the staged update retryable instead
   // of quitting into a swap that will never happen.
@@ -271,7 +271,7 @@ export function createUpdater(currentVersion, opts = {}) {
       return Promise.resolve({ ok: false, error: `could not write updater helper: ${e && e.message || e}`, fix: 'Check write permission in the app data folder.' });
     }
     return new Promise((resolve) => {
-      const fail = (msg) => resolve({ ok: false, error: `could not launch updater helper: ${msg}`, fix: 'The staged update is kept — press Apply again, or restart ANTICODEX and retry.' });
+      const fail = (msg) => resolve({ ok: false, error: `could not launch updater helper: ${msg}`, fix: 'The staged update is kept - press Apply again, or restart ANTICODEX and retry.' });
       let child;
       try {
         child = spawn(execPath, [helper, JSON.stringify(cfg)], {
@@ -296,7 +296,7 @@ export function createUpdater(currentVersion, opts = {}) {
         // The helper is confirmed running; only now is it safe to shut down.
         writeState({ applying_version: state.staged_version, last_applied_at: new Date().toISOString() });
         if (typeof quit === 'function') { try { quit(); } catch { /* the window may already be closing */ } }
-        resolve({ ok: true, stage: 'applying', version: state.staged_version, helper, message: 'The updater is running — ANTICODEX reopens itself once the files are swapped.' });
+        resolve({ ok: true, stage: 'applying', version: state.staged_version, helper, message: 'The updater is running - ANTICODEX reopens itself once the files are swapped.' });
       });
     });
   }

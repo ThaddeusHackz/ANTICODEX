@@ -47,8 +47,8 @@ export default function ParityPage() {
           <p className="sub">
             The claim is “an exact clone of Codex”. This page is how that claim is checked: every surface this app ships, the upstream
             crates that implement the same job in <a href={map.source.url} target="_blank" rel="noreferrer">openai/codex</a> at{' '}
-            <code className="code-inline">{String(map.source.commit).slice(0, 10)}</code>, the file here that reimplements it, and — in
-            the same row — what is still different. If the file is missing, the row says so.
+            <code className="code-inline">{String(map.source.commit).slice(0, 10)}</code>, the file here that reimplements it, and - in
+            the same row - what is still different. If the file is missing, the row says so.
           </p>
         </div>
       </div>
@@ -112,7 +112,7 @@ export default function ParityPage() {
                 <td><span className="pill">{c.kind}</span></td>
                 <td className="num">{c.source_files}</td>
                 <td className="num">{c.kb.toLocaleString()} KB</td>
-                <td className="tiny">{c.modules ? `${c.modules} modules` : '—'}</td>
+                <td className="tiny">{c.modules ? `${c.modules} modules` : '-'}</td>
               </tr>
             ))}
           </tbody>
@@ -147,14 +147,14 @@ export default function ParityPage() {
                 </>
               ) : null}
               <h3 style={{ fontSize: 13, marginTop: 14 }}>Surfaces here that claim it</h3>
-              {crate.surfaces.length === 0 ? <div className="tiny">None — this crate has no equivalent in the map.</div> : (
+              {crate.surfaces.length === 0 ? <div className="tiny">None - this crate has no equivalent in the map.</div> : (
                 <table className="tbl">
                   <tbody>
                     {crate.surfaces.map((s) => (
                       <tr key={s.id}>
                         <th scope="row" style={{ textAlign: 'left', fontWeight: 400 }}><b>{s.label}</b></th>
                         <td><StatusPill status={s.status} /></td>
-                        <td className="mono tiny">{s.present.join(', ') || '—'}</td>
+                        <td className="mono tiny">{s.present.join(', ') || '-'}</td>
                       </tr>
                     ))}
                   </tbody>

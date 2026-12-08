@@ -74,7 +74,7 @@ export default function SkillsPage() {
         <div>
           <h1>Skills</h1>
           <p className="sub">
-            Instructions a model can follow, not prompt snippets. {stats ? stats.count.toLocaleString() : '—'} skills are pinned from
+            Instructions a model can follow, not prompt snippets. {stats ? stats.count.toLocaleString() : '-'} skills are pinned from
             seven permissively licensed sources, retrievable by meaning, budgeted into the prompt of whichever model you have
             connected, and installable into <code className="code-inline">~/.qoder/skills</code> in one click.
           </p>
@@ -152,7 +152,7 @@ export default function SkillsPage() {
             </div>
 
             {list && list.skills?.length === 0 && !loading && (
-              <div className="empty">No skill matches that. Try a broader word — the corpus is prose, so “test”, “design”, “report” all work.</div>
+              <div className="empty">No skill matches that. Try a broader word - the corpus is prose, so “test”, “design”, “report” all work.</div>
             )}
 
             {list && list.pages > 1 && (
@@ -244,7 +244,7 @@ function SkillDetail({ skill, onNotify, signedIn }) {
               <span className="pill">{ground.chars} chars</span>
             </div>
             <pre style={{ maxHeight: 220, overflowY: 'auto' }}>{ground.text}</pre>
-            <div className="tiny">This is exactly the injected block — budgets applied, excerpt markers included.</div>
+            <div className="tiny">This is exactly the injected block - budgets applied, excerpt markers included.</div>
           </div>
         )}
         {skill.source?.url && (
@@ -316,7 +316,7 @@ function RetrievalPanel({ onNotify, onOpen }) {
               ))}
             </tbody>
           </table>
-          {result.matched.length === 0 && <div className="empty">Nothing cleared the score floor — a turn with this text injects no skills, which is the correct answer for “hello”.</div>}
+          {result.matched.length === 0 && <div className="empty">Nothing cleared the score floor - a turn with this text injects no skills, which is the correct answer for “hello”.</div>}
         </div>
       )}
     </div>
@@ -377,7 +377,7 @@ function ScanPanel({ onNotify }) {
               { k: 'Language', v: result.language }
             ]} />
             <div className="card" style={{ marginTop: 10, padding: 0 }}>
-              {result.findings.length === 0 && <div className="empty">No findings. That is not a proof of safety — it means no rule matched.</div>}
+              {result.findings.length === 0 && <div className="empty">No findings. That is not a proof of safety - it means no rule matched.</div>}
               {result.findings.map((f, i) => (
                 <div key={`${f.id}-${f.line}-${i}`} style={{ padding: '10px 12px', borderBottom: '1px solid var(--border)' }}>
                   <div className="row" style={{ gap: 8 }}>
@@ -437,7 +437,7 @@ function InstalledPanel({ onNotify }) {
         <p className="tiny" style={{ marginTop: 0 }}>
           Read live from <code className="code-inline">~/.qoder/skills</code>, <code className="code-inline">~/.codex/skills</code> and{' '}
           <code className="code-inline">~/.claude/skills</code>. Anything installed by Qoder itself shows up here and is resolvable by the
-          same retrieval engine as the pinned corpus — that is how “whatever model is connected can use the skills” covers skills this
+          same retrieval engine as the pinned corpus - that is how “whatever model is connected can use the skills” covers skills this
           app did not ship. A skill that the runtime would reject is listed under <b>Refused</b> with the reason, instead of looking
           installed but silently never loading.
         </p>
@@ -474,7 +474,7 @@ function InstalledPanel({ onNotify }) {
           </tbody>
         </table>
       ) : (
-        <div className="empty">{busy ? 'Reading skill roots…' : 'No skills installed under those roots yet — install one from Browse.'}</div>
+        <div className="empty">{busy ? 'Reading skill roots…' : 'No skills installed under those roots yet - install one from Browse.'}</div>
       )}
 
       {data?.refused?.length ? (
@@ -488,7 +488,7 @@ function InstalledPanel({ onNotify }) {
             <tbody>
               {data.refused.map((r) => (
                 <tr key={r.path}>
-                  <td><b>{r.name || '—'}</b><div className="tiny mono">{r.path}</div></td>
+                  <td><b>{r.name || '-'}</b><div className="tiny mono">{r.path}</div></td>
                   <td><span className="pill">{r.root}</span></td>
                   <td className="tiny">{r.reason}</td>
                 </tr>

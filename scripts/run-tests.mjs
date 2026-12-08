@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// ANTICODEX test runner — replaces the 40-command `&&` chain with one process
+// ANTICODEX test runner - replaces the 40-command `&&` chain with one process
 // that groups suites, times them, and prints a clean summary.
 //
 //   node scripts/run-tests.mjs tests/test-api.mjs tests/test-auth.mjs ...
@@ -12,7 +12,7 @@
 //
 // Rules carried over from the old chain:
 //   * a suite that exits non-zero fails the run;
-//   * a suite that prints "Skipping." fails the run — a skip is not a pass;
+//   * a suite that prints "Skipping." fails the run - a skip is not a pass;
 //   * the first failure does not hide the rest (every suite still runs).
 
 import { spawn } from 'node:child_process';

@@ -3,12 +3,12 @@
 Two platforms, two completely different amounts of what a build script can do for
 you. This document is the honest split.
 
-## macOS — `node desktop/package-mac.mjs`
+## macOS - `node desktop/package-mac.mjs`
 
 | Step | Runs anywhere? | Produces |
 | --- | --- | --- |
 | Rebuild `web/dist` | yes | a current renderer (a stale bundle is how a UI fix never ships) |
-| `electron-packager --platform=darwin` | yes | `desktop/release/ANTICODEX-darwin-<arch>/ANTICODEX.app` — **unsigned** |
+| `electron-packager --platform=darwin` | yes | `desktop/release/ANTICODEX-darwin-<arch>/ANTICODEX.app` - **unsigned** |
 | `codesign --options runtime` | macOS only | a signed bundle |
 | `xcrun notarytool submit` + `stapler` | macOS only | a notarised bundle (no Gatekeeper warning) |
 | `ditto -c -k` | macOS only | `ANTICODEX-darwin-<arch>.zip` |
@@ -25,7 +25,7 @@ node desktop/package-mac.mjs --arch arm64 --release --sign
 ```
 
 The script prints which of the two it produced. It never writes "signed" over an
-unsigned bundle — an unsigned app that claims to be signed is how people learn to
+unsigned bundle - an unsigned app that claims to be signed is how people learn to
 click through Gatekeeper, which is worse than the warning.
 
 **First launch of an unsigned build:** right-click → Open, once. After that macOS
@@ -35,17 +35,17 @@ remembers it.
 executables, or add `--arch=universal` to a fork of the packager call. Two artifacts
 is the simpler release story, so that is the default here.
 
-## iOS — `node scripts/build-ios.mjs`
+## iOS - `node scripts/build-ios.mjs`
 
 There is no "installer" for iOS in the desktop sense. Three levels, pick by what you
 have:
 
-### 1. Home-screen web app — nothing needed, works today
+### 1. Home-screen web app - nothing needed, works today
 
 The site is already a PWA: `manifest.webmanifest`, a service worker, `apple-touch-icon`,
 `apple-mobile-web-app-capable` and a black-translucent status bar. On an iPhone:
 
-1. open the site in **Safari** (Apple only allows Safari to install web apps — Chrome
+1. open the site in **Safari** (Apple only allows Safari to install web apps - Chrome
    on iOS is a WebKit wrapper and cannot add to the home screen);
 2. Share → **Add to Home Screen**;
 3. name it, Add.
@@ -56,10 +56,10 @@ icons exist.
 
 What you get: full-screen, no browser chrome, session persisted, offline shell.
 What you do not get: filesystem access, an SSH socket, or a background process. The
-phone is a remote control for work happening on your machine or your server — that
+phone is a remote control for work happening on your machine or your server - that
 is the platform, not a missing feature (`/install` has the same table).
 
-### 2. Capacitor shell — Mac + Xcode
+### 2. Capacitor shell - Mac + Xcode
 
 ```
 node scripts/build-ios.mjs --team YOURTEAMID
@@ -74,7 +74,7 @@ a second product to keep in sync.
 Signing happens in Xcode → target **App** → *Signing & Capabilities* → your team.
 `DEVELOPMENT_TEAM` in `config.xml` is a hint for tooling; Xcode's pane is what signs.
 
-### 3. Archive for TestFlight / the App Store — Mac + Xcode + Apple Developer
+### 3. Archive for TestFlight / the App Store - Mac + Xcode + Apple Developer
 
 ```
 node scripts/build-ios.mjs --team YOURTEAMID --archive

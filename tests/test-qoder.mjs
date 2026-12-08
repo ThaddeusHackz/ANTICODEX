@@ -5,7 +5,7 @@
 // `qoder-acp-demos` for `qodercli --acp`) are read by this app without their
 // packages, so the reading itself has to be tested.
 //
-//   * the atlas is a survey — counts, uniqueness, and no invented integration;
+//   * the atlas is a survey - counts, uniqueness, and no invented integration;
 //   * the SSE parser survives frames split across chunks (the classic bug);
 //   * the QCA error surface is honest (no token, HTTP error, timeout);
 //   * the ACP client really drives a real NDJSON JSON-RPC peer, including a
@@ -25,7 +25,7 @@ let passed = 0;
 let failed = 0;
 const ok = (name, cond, extra = '') => {
   if (cond) { passed += 1; console.log(`  ✓ ${name}`); }
-  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 const section = (n) => console.log(`\n${n}`);
 

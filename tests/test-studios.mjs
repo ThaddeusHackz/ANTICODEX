@@ -1,4 +1,4 @@
-// Media studio contract — Flux images and MiniMax Hailuo video.
+// Media studio contract - Flux images and MiniMax Hailuo video.
 //
 // The failures this suite exists to prevent, all of which shipped at some point:
 //   • a keyless "generation" presented as a real render;
@@ -36,12 +36,12 @@ let passed = 0;
 let failed = 0;
 const ok = (name, cond, detail = '') => {
   if (cond) { passed += 1; console.log(`  ✓ ${name}`); }
-  else { failed += 1; console.log(`  ✗ ${name}${detail ? ` — ${detail}` : ''}`); }
+  else { failed += 1; console.log(`  ✗ ${name}${detail ? ` - ${detail}` : ''}`); }
 };
 const section = (name) => console.log(`\n${name}`);
 
 // ---------------------------------------------------------------------------
-section('Flux — credentials and the honest preview');
+section('Flux - credentials and the honest preview');
 {
   const creds = fluxCredentials({});
   ok('no CF_ACCOUNT_ID / CF_API_TOKEN means not configured',
@@ -87,7 +87,7 @@ section('the preview SVG is inert');
 }
 
 // ---------------------------------------------------------------------------
-section('MiniMax — queueing, status words and the download step');
+section('MiniMax - queueing, status words and the download step');
 {
   ok('the queue endpoint is the catalog endpoint', CATALOG.minimax.video === 'https://api.minimax.io/v1/video_generation');
   ok('the query endpoint is the catalog endpoint', CATALOG.minimax.query === 'https://api.minimax.io/v1/query/video_generation');

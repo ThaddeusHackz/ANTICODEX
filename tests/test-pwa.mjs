@@ -1,7 +1,7 @@
 // PWA / iOS-installability contract: manifest, meta tags, real icon files with
 // verified IHDR dimensions, the service worker's /api/* exclusion, and the
 // conditional registration in the web entry. Asserts on real files in
-// web/public and the built web/dist — a stale bundle fails here on purpose.
+// web/public and the built web/dist - a stale bundle fails here on purpose.
 //
 // Run: node tests/test-pwa.mjs   (needs `npm run build` first for the dist section)
 
@@ -15,12 +15,12 @@ let passed = 0, failed = 0;
 
 function ok(name, cond, extra = '') {
   if (cond) { passed++; console.log(`  ✓ ${name}`); }
-  else { failed++; console.log(`  ✗ ${name}${extra ? ' — ' + extra : ''}`); }
+  else { failed++; console.log(`  ✗ ${name}${extra ? ' - ' + extra : ''}`); }
 }
 const read = (p) => fs.readFileSync(p, 'utf8');
 const exists = (p) => fs.existsSync(p);
 
-// Read width/height straight from the PNG IHDR chunk — never trust a filename.
+// Read width/height straight from the PNG IHDR chunk - never trust a filename.
 function pngDims(file) {
   const buf = fs.readFileSync(file);
   if (buf.length < 24) return null;
@@ -29,7 +29,7 @@ function pngDims(file) {
   return { w: buf.readUInt32BE(16), h: buf.readUInt32BE(20) };
 }
 
-console.log('\n— manifest.webmanifest (web/public) —');
+console.log('\n- manifest.webmanifest (web/public) -');
 const manifestPath = path.join(pub, 'manifest.webmanifest');
 ok('manifest exists', exists(manifestPath));
 let m = null;
@@ -69,7 +69,7 @@ if (m) {
     icons.length > 0 && icons.every((i) => i.src.startsWith('/') && exists(path.join(pub, i.src))));
 }
 
-console.log('\n— index.html installability tags (source and built) —');
+console.log('\n- index.html installability tags (source and built) -');
 for (const [label, file] of [['web/index.html', path.join(root, 'web', 'index.html')],
                              ['dist/index.html', path.join(dist, 'index.html')]]) {
   if (!exists(file)) { ok(`${label} exists (run \`npm run build\`)`, false); continue; }
@@ -83,7 +83,7 @@ for (const [label, file] of [['web/index.html', path.join(root, 'web', 'index.ht
   ok(`${label}: viewport-fit=cover`, /name="viewport"[^>]*viewport-fit=cover/.test(html));
 }
 
-console.log('\n— icon files with verified IHDR dimensions (public and dist) —');
+console.log('\n- icon files with verified IHDR dimensions (public and dist) -');
 const EXPECT = {
   'icon-192.png': [192, 192],
   'icon-512.png': [512, 512],
@@ -99,7 +99,7 @@ for (const [dirLabel, dir] of [['web/public', pub], ['web/dist', dist]]) {
   }
 }
 
-console.log('\n— service worker (web/public/sw.js and dist) —');
+console.log('\n- service worker (web/public/sw.js and dist) -');
 for (const [label, file] of [['public/sw.js', path.join(pub, 'sw.js')], ['dist/sw.js', path.join(dist, 'sw.js')]]) {
   if (!exists(file)) { ok(`${label} exists${label.startsWith('dist') ? ' (run \`npm run build\`)' : ''}`, false); continue; }
   const sw = read(file);
@@ -112,7 +112,7 @@ for (const [label, file] of [['public/sw.js', path.join(pub, 'sw.js')], ['dist/s
   ok(`${label}: activate cleans old caches`, /caches\.delete\(/.test(sw) && /k !== CACHE/.test(sw));
 }
 
-console.log('\n— registration is conditional (entry source + built bundle) —');
+console.log('\n- registration is conditional (entry source + built bundle) -');
 const entry = read(path.join(root, 'web', 'src', 'main.jsx'));
 ok('registers /sw.js', /serviceWorker\.register\('\/sw\.js'\)/.test(entry));
 ok('only in production builds (import.meta.env.PROD)', entry.includes('import.meta.env.PROD'));
@@ -135,7 +135,7 @@ if (exists(path.join(dist, 'assets'))) {
 // lib/pwa.js decides what the Install page is allowed to promise, and every branch
 // depends on the user agent plus whether the browser fired `beforeinstallprompt`.
 // It is pure enough to exercise directly, with a stubbed window.
-console.log('\n— lib/pwa.js across browsers —');
+console.log('\n- lib/pwa.js across browsers -');
 {
   const { pathToFileURL } = await import('node:url');
   const store = new Map();
@@ -153,7 +153,7 @@ console.log('\n— lib/pwa.js across browsers —');
   const load = async ({ ua, standalone, touch, search }) => {
     const { win, listeners } = makeWin({ ua, standalone, touch, search });
     // The module reads window/navigator/document/localStorage at call time, so a
-    // rebuild of the globals between cases is enough — no module cache reset needed.
+    // rebuild of the globals between cases is enough - no module cache reset needed.
     // Node exposes `navigator` as a getter-only global, so it is redefined rather
     // than assigned. The module reads it through `navigator` at call time.
     Object.defineProperty(globalThis, 'window', { value: win, configurable: true, writable: true });

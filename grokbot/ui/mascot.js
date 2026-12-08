@@ -1,4 +1,4 @@
-/* ANTICODEX GROK BOT mascot — "Grokkit", an original chip-bot character.
+/* ANTICODEX GROK BOT mascot - "Grokkit", an original chip-bot character.
  *
  * A rounded-hexagon chip with a caret antenna (a nod to the ANTICODEX caret "A"),
  * LED visor eyes that track the pointer and blink, and a mouth that changes with
@@ -16,7 +16,7 @@
 
   var REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  // Identity palette — each bot gets a stable color from its session id.
+  // Identity palette - each bot gets a stable color from its session id.
   var COLORS = ['#6c8cff', '#22d3ee', '#34d399', '#fbbf24', '#f87171', '#a78bfa',
                 '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc', '#2dd4bf'];
 

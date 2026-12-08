@@ -4,7 +4,7 @@ Instructions for coding agents working in this repository. Read this before you 
 
 ## What this is
 
-ANTICODEX — a universal AI workspace. React + Vite SPA (`web/`), one Node bridge
+ANTICODEX - a universal AI workspace. React + Vite SPA (`web/`), one Node bridge
 (`api/bridge.js`) that also runs inside Electron (`desktop/`), JSON/Supabase storage
 (`lib/store.js`), and a provider layer covering 28 endpoints (`lib/catalog.js`).
 
@@ -49,4 +49,4 @@ docs/             architecture/setup guides (see docs/README.md); CHANGELOG.md a
 npm run build && npm test        # web bundle + every suite
 ```
 
-Keep `web/dist` current — `tests/test-web.mjs` fails a stale bundle on purpose.
+Keep `web/dist` current - `tests/test-web.mjs` fails a stale bundle on purpose.

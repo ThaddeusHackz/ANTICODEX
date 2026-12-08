@@ -27,7 +27,7 @@ import {
   titleOf
 } from '../library.js';
 
-// Library — the records this browser actually holds.
+// Library - the records this browser actually holds.
 //
 // Image Studio writes `acx_images` and Video Studio writes `acx_videos`; those
 // two keys are the whole source of truth. The page does not merge in threads,
@@ -56,9 +56,9 @@ const shortDate = (ms) => {
 };
 
 const fullDate = (ms) => {
-  if (ms === null || ms === undefined) return '—';
+  if (ms === null || ms === undefined) return '-';
   const date = new Date(ms);
-  return Number.isNaN(date.getTime()) ? '—' : date.toLocaleString();
+  return Number.isNaN(date.getTime()) ? '-' : date.toLocaleString();
 };
 
 function CreateMenu() {
@@ -196,7 +196,7 @@ function GridCard({ record, selected, onOpen, onToggle, onCopy, onDelete }) {
           {titleOf(record)}
         </button>
         <div className="acx-lib-card-sub">
-          <span title={sourceOf(record) || 'No provider or model recorded'}>{sourceOf(record) || '—'}</span>
+          <span title={sourceOf(record) || 'No provider or model recorded'}>{sourceOf(record) || '-'}</span>
           <span>{shortDate(at)}</span>
         </div>
         <div className="acx-lib-card-foot">
@@ -252,13 +252,13 @@ function ListRow({ record, selected, onOpen, onToggle, onCopy, onDelete }) {
         </button>
         <div className="acx-lib-row-meta">
           <KindTag record={record} />
-          <span>{sourceOf(record) || '—'}</span>
+          <span>{sourceOf(record) || '-'}</span>
           {record.demo && <span className="acx-lib-tag acx-lib-tag--warn">preview</span>}
         </div>
       </div>
       <div className="acx-lib-row-col acx-lib-row-status"><StatusTag status={record.status} /></div>
       <div className="acx-lib-row-col acx-lib-row-size" title={size.known ? `${size.bytes.toLocaleString()} bytes` : size.reason}>
-        {size.known ? formatBytes(size.bytes) : '—'}
+        {size.known ? formatBytes(size.bytes) : '-'}
       </div>
       <div className="acx-lib-row-col acx-lib-row-date" title={fullDate(at)}>{shortDate(at)}</div>
       <div className="acx-lib-row-actions">
@@ -430,7 +430,7 @@ export default function LibraryPage() {
   const allShownSelected = shown.length > 0 && shown.every((record) => selected.has(record.uid));
 
   const knownCount = summary.total - summary.unknownBytes;
-  const bytesValue = knownCount === 0 ? '—' : `${summary.unknownBytes ? '≥ ' : ''}${formatBytes(summary.knownBytes)}`;
+  const bytesValue = knownCount === 0 ? '-' : `${summary.unknownBytes ? '≥ ' : ''}${formatBytes(summary.knownBytes)}`;
   const bytesHint = knownCount === 0
     ? (summary.total ? 'size not recorded' : 'No records')
     : summary.unknownBytes
@@ -527,7 +527,7 @@ export default function LibraryPage() {
       const [first] = result.errors;
       parts.push(result.errors.length > 1 ? `${first.error} (+${result.errors.length - 1} more)` : first.error);
     }
-    if (!parts.length) parts.push('Nothing was removed — those records are no longer in storage.');
+    if (!parts.length) parts.push('Nothing was removed - those records are no longer in storage.');
     notify(parts.join(' · '), result.errors.length ? 'error' : 'info');
     if (preview && uids.includes(preview.uid) && result.removed) setPreview(null);
     setSelected((previous) => {
@@ -610,7 +610,7 @@ export default function LibraryPage() {
         <Stat label="Known bytes" value={bytesValue} hint={bytesHint} title={bytesTitle} />
         <Stat
           label="Last write"
-          value={summary.lastAt === null ? '—' : shortDate(summary.lastAt)}
+          value={summary.lastAt === null ? '-' : shortDate(summary.lastAt)}
           hint={lastHint}
           title={lastTitle}
         />
@@ -789,7 +789,7 @@ export default function LibraryPage() {
             </p>
           </div>
           <div className="acx-lib-server-count">
-            {server.loading ? 'Reading…' : server.summary ? `${Number(server.summary.total || 0).toLocaleString()} total` : '—'}
+            {server.loading ? 'Reading…' : server.summary ? `${Number(server.summary.total || 0).toLocaleString()} total` : '-'}
           </div>
         </div>
 
@@ -806,7 +806,7 @@ export default function LibraryPage() {
         ) : server.items.length === 0 ? (
           <div className="acx-lib-note">
             No workspace artifacts yet. Generate an image or video, run code in the Sandbox, or export a
-            skill — each one writes a record here. Records made only in this browser stay in the list above.
+            skill - each one writes a record here. Records made only in this browser stay in the list above.
           </div>
         ) : (
           <div className="acx-lib-server-grid">
@@ -891,14 +891,14 @@ export default function LibraryPage() {
                   <dt>Kind</dt>
                   <dd><KindTag record={preview} /></dd>
                   <dt>Source</dt>
-                  <dd title={sourceOf(preview) || 'No provider or model recorded'}>{sourceOf(preview) || '—'}</dd>
+                  <dd title={sourceOf(preview) || 'No provider or model recorded'}>{sourceOf(preview) || '-'}</dd>
                   <dt>Created</dt>
                   <dd title={previewAt === null ? 'No at/created_at field' : new Date(previewAt).toLocaleString()}>
                     {fullDate(previewAt)}
                   </dd>
                   <dt>Size</dt>
                   <dd title={previewBytes.known ? `${previewBytes.bytes.toLocaleString()} bytes` : previewBytes.reason}>
-                    {previewBytes.known ? formatBytes(previewBytes.bytes) : '—'}
+                    {previewBytes.known ? formatBytes(previewBytes.bytes) : '-'}
                   </dd>
                   {preview.status ? (<><dt>Status</dt><dd><StatusTag status={preview.status} /></dd></>) : null}
                   {preview.duration ? (<><dt>Duration</dt><dd>{preview.duration}s</dd></>) : null}

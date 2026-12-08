@@ -19,12 +19,12 @@ const SEED_FS = {
 };
 
 // These are the real Codex approval policies (codex-rs protocol `AskForApproval`)
-// paired with the sandbox each one implies. The bridge enforces this matrix —
+// paired with the sandbox each one implies. The bridge enforces this matrix -
 // decideApproval() runs server-side before any file or process is touched.
 const MODES = [
   { id: 'suggest', label: 'Suggest', approval: 'untrusted', sandbox: 'read-only', desc: 'Nothing runs without your approval. Codex calls this untrusted + read-only.' },
   { id: 'auto-edit', label: 'Auto-edit', approval: 'on-request', sandbox: 'workspace-write', desc: 'Writes inside the workspace; anything outside it asks. Codex: on-request + workspace-write.' },
-  { id: 'auto-run', label: 'Auto-run', approval: 'never', sandbox: 'danger-full-access', desc: 'No approvals and no sandbox. Codex: never + danger-full-access — throwaway machines only.' }
+  { id: 'auto-run', label: 'Auto-run', approval: 'never', sandbox: 'danger-full-access', desc: 'No approvals and no sandbox. Codex: never + danger-full-access - throwaway machines only.' }
 ];
 
 const SANDBOXES = [
@@ -81,7 +81,7 @@ function EditorWorkspace(){
   const [pending, setPending] = useState(null);     // {kind, label, retry}
 
   // --- terminal ---------------------------------------------------------------
-  const [term, setTerm] = useState([{ kind: 'sys', text: 'Workspace terminal. Commands run for real when a folder is attached — type help.' }]);
+  const [term, setTerm] = useState([{ kind: 'sys', text: 'Workspace terminal. Commands run for real when a folder is attached - type help.' }]);
   const [termInput, setTermInput] = useState('');
   const bottomRef = useRef(null);
 
@@ -215,7 +215,7 @@ function EditorWorkspace(){
       else if (c === 'cat') push({ kind: 'out', text: `[demo] ${demoFs[a[0]] ?? `cat: ${a[0]}: No such file`}` });
       else if (c === 'write') { const [f, ...rest] = a; setDemoFs((fs0) => ({ ...fs0, [f]: rest.join(' ') })); push({ kind: 'out', text: `[demo] wrote ${f}` }); }
       else if (c === 'echo') push({ kind: 'out', text: line.slice(5) });
-      else push({ kind: 'err', text: '[demo workspace — no real folder attached. Desktop/local server unlocks real commands.]' });
+      else push({ kind: 'err', text: '[demo workspace - no real folder attached. Desktop/local server unlocks real commands.]' });
       return;
     }
     const [c, ...a] = line.split(/\s+/);
@@ -244,7 +244,7 @@ function EditorWorkspace(){
         setPending(null);
         renderResult(cr, c);
       } });
-      push({ kind: 'sys', text: `${MODES.find((m) => m.id === mode)?.approval} policy: this needs your approval — use the Allow button.` });
+      push({ kind: 'sys', text: `${MODES.find((m) => m.id === mode)?.approval} policy: this needs your approval - use the Allow button.` });
       return;
     }
     if (r.verdict === 'deny') { push({ kind: 'err', text: r.error }); return; }
@@ -270,7 +270,7 @@ function EditorWorkspace(){
     const out = [];
     if (r.stdout) out.push({ kind: 'out', text: r.stdout.replace(/\n$/, '') });
     if (r.stderr) out.push({ kind: 'err', text: r.stderr.replace(/\n$/, '') });
-    if (r.timed_out) out.push({ kind: 'err', text: `[timed out after the sandbox window — killed]` });
+    if (r.timed_out) out.push({ kind: 'err', text: `[timed out after the sandbox window - killed]` });
     if (r.exit_code !== 0 && r.exit_code != null) out.push({ kind: 'sys', text: `[exit ${r.exit_code} · ${r.duration_ms ?? '?'}ms]` });
     if (!out.length) out.push({ kind: 'sys', text: `[done · exit ${r.exit_code} · ${r.duration_ms ?? '?'}ms]` });
     setTerm((t) => [...t, ...out]);
@@ -307,7 +307,7 @@ function EditorWorkspace(){
     if (parsed.error) { say(parsed.error); return true; }
     switch (parsed.name) {
       case '/help':
-        say('**Commands**\n' + SLASH_COMMANDS.map((c) => '- `' + c.name + (c.args ? ' ' + c.args : '') + '` — ' + c.description).join('\n'));
+        say('**Commands**\n' + SLASH_COMMANDS.map((c) => '- `' + c.name + (c.args ? ' ' + c.args : '') + '` - ' + c.description).join('\n'));
         return true;
       case '/new':
         setMessages([]); setProposals([]); setPhase(''); say('Started a fresh thread. Files on disk are untouched.');
@@ -521,7 +521,7 @@ function EditorWorkspace(){
                 onClick={() => dispatch({type:'open',path:f,content:demoFs[f]})}>▤ {f}</button>
             ))}
             <div className="tiny" style={{ padding: 10, opacity: 0.8 }}>
-              Virtual demo workspace — <Link to="/desktop" style={{ color: 'var(--accent)' }}>ANTICODEX Desktop</Link> (or your own <code>npm start</code>) edits a real folder here.
+              Virtual demo workspace - <Link to="/desktop" style={{ color: 'var(--accent)' }}>ANTICODEX Desktop</Link> (or your own <code>npm start</code>) edits a real folder here.
             </div>
           </>
         )}
@@ -546,7 +546,7 @@ function EditorWorkspace(){
         <div className="tiny mono" style={{ padding: '0 10px 8px', opacity: 0.8 }}>
           {egress.running
             ? `${egress.url} · ${egress.allowed || 0} allowed / ${egress.denied || 0} denied · ${egress.policy?.mode || 'allowlist'}`
-            : egress.local === false ? 'egress needs the desktop app or a local start' : 'off — spawned work gets no proxy'}
+            : egress.local === false ? 'egress needs the desktop app or a local start' : 'off - spawned work gets no proxy'}
         </div>
         <div className="nav-section">Agent tools</div>
         <div className="tiny" style={{ padding: '2px 10px 8px', lineHeight: 1.6 }}>
@@ -629,7 +629,7 @@ function EditorWorkspace(){
               onChange={(e) => setTermInput(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && runTerm()}
               style={{ background: 'transparent', border: 'none', color: 'var(--ok)', fontFamily: 'var(--mono)', fontSize: 12, padding: 0 }}
-              placeholder={wsMode === 'real' ? 'real shell — ls, node file.js, anything' : 'demo: ls, cat, write…'}
+              placeholder={wsMode === 'real' ? 'real shell - ls, node file.js, anything' : 'demo: ls, cat, write…'}
             />
           </div>
         </div>

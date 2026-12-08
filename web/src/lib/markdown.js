@@ -5,7 +5,7 @@ marked.setOptions({ gfm: true, breaks: true });
 // Model output is untrusted text, and it is rendered with innerHTML. So the HTML
 // marked produces is passed through an allowlist here:
 //
-//   * only the tags markdown itself emits survive — a model that writes
+//   * only the tags markdown itself emits survive - a model that writes
 //     `<img onerror=…>`, `<svg onload=…>`, `<iframe>`, or `<script>` gets nothing;
 //   * only a short list of attributes survives, and href/src go through one URL
 //     allowlist, so `[click](javascript:…)` and `data:text/html` images do nothing;
@@ -14,7 +14,7 @@ marked.setOptions({ gfm: true, breaks: true });
 //
 // The previous version stripped a few tags with regexes after parsing. A blocklist
 // misses unquoted attributes, handlers on tags nobody thought of, and anything
-// split across lines — the exact shapes that get around one.
+// split across lines - the exact shapes that get around one.
 const SAFE_URL = /^(?:https?:\/\/|mailto:|tel:|\/|#|\.\.?\/)/i;
 const ALLOWED_TAGS = new Set([
   'a', 'p', 'br', 'hr', 'strong', 'em', 'del', 'code', 'pre', 'blockquote', 'ul', 'ol', 'li',

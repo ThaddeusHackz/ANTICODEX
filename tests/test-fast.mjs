@@ -1,7 +1,7 @@
 // Speed, deliberation, and the tool cache.
 //
 // The complaint this suite exists for: "the models are very slow". The biggest
-// cause was not the provider — it was this app spawning every connected MCP
+// cause was not the provider - it was this app spawning every connected MCP
 // server to re-read its tool list before *every* message (4.35 s against 0.05 s
 // on a machine with one server, measured). The rest of the file pins the two
 // things that make speed a setting instead of a hope: the Fast/Balanced/Max
@@ -24,7 +24,7 @@ let passed = 0;
 let failed = 0;
 const ok = (name, cond, extra = '') => {
   if (cond) { passed += 1; console.log(`  ✓ ${name}`); }
-  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 const section = (n) => console.log(`\n${n}`);
 
@@ -36,7 +36,7 @@ const upstream = http.createServer(async (req, res) => {
   const parsed = (() => { try { return JSON.parse(body || '{}'); } catch { return {}; } })();
   seen.push({ url: req.url, model: parsed.model, stream: parsed.stream, effort: parsed.reasoning_effort, max_tokens: parsed.max_tokens, temperature: parsed.temperature, thinking: parsed.thinking });
 
-  // An endpoint that does not know `reasoning_effort` — the retry has to save it.
+  // An endpoint that does not know `reasoning_effort` - the retry has to save it.
   if (parsed.model === 'strict-model' && parsed.reasoning_effort) {
     res.writeHead(400, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ error: { message: 'Unsupported parameter: reasoning_effort' } }));

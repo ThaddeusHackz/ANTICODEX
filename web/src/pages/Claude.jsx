@@ -8,7 +8,7 @@ import { Pill, Field, CopyBtn, Switch } from '../ui.jsx';
 export default function ClaudePage() {
   const { model, notify } = useApp();
   const [memory, setMemory] = useState(() => localStorage.getItem('acx_memory') ||
-    '# ANTICODEX.md — project memory\n\n- Product: ANTICODEX universal AI workspace\n- Stack: React + Vite web, Node bridge API, Supabase, Electron desktop\n- Style: crisp, geometric, dark-first\n');
+    '# ANTICODEX.md - project memory\n\n- Product: ANTICODEX universal AI workspace\n- Stack: React + Vite web, Node bridge API, Supabase, Electron desktop\n- Style: crisp, geometric, dark-first\n');
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -35,7 +35,7 @@ export default function ClaudePage() {
   const [skillHits, setSkillHits] = useState([]);
   const [skillStats, setSkillStats] = useState(null);
   // Installing writes to this machine, so it is offered only where the app can
-  // reach the filesystem — the desktop build, not a hosted page.
+  // reach the filesystem - the desktop build, not a hosted page.
   const canInstall = typeof window !== 'undefined' && Boolean(window.anticodexDesktop?.installSkill);
   const bottomRef = useRef(null);
 
@@ -113,7 +113,7 @@ export default function ClaudePage() {
         } else {
           setLastSkills([]);
         }
-      } catch { /* skills are optional — a failure here must not stop the answer */ }
+      } catch { /* skills are optional - a failure here must not stop the answer */ }
 
       const r = await chatApi({
         model,
@@ -159,7 +159,7 @@ export default function ClaudePage() {
 
         <div className="card">
           <h3>Project memory</h3>
-          <p className="sub">Persisted as ANTICODEX.md — the Claude desktop <code>.claude</code> pattern.</p>
+          <p className="sub">Persisted as ANTICODEX.md - the Claude desktop <code>.claude</code> pattern.</p>
           <textarea value={memory} onChange={(e) => setMemory(e.target.value)} style={{ minHeight: 220, fontFamily: 'var(--mono)', fontSize: 12.5 }} />
           <div className="row" style={{ marginTop: 8 }}><CopyBtn text={memory} /><Pill kind="ok">auto-saved</Pill></div>
         </div>
@@ -209,9 +209,9 @@ export default function ClaudePage() {
             </div>
           )}
           <div className="tiny" style={{ marginTop: 8 }}>
-            {skills.length} installed · {skillStats ? skillStats.count.toLocaleString() : '—'} in the atlas
+            {skills.length} installed · {skillStats ? skillStats.count.toLocaleString() : '-'} in the atlas
             {activeSkills.length ? ` · ${activeSkills.length} pinned for every turn` : ' · retrieval picks them per message'}
-            {skillNote ? ` — ${skillNote}` : ''}
+            {skillNote ? ` - ${skillNote}` : ''}
           </div>
 
           {/* The atlas, searchable. Picking here pins a skill to every turn; leaving
@@ -290,7 +290,7 @@ export default function ClaudePage() {
 
         <div className="card" style={{ minHeight: 420 }}>
           <h3>Tool log</h3>
-          <p className="sub">Every tool invocation, streamed live — like Claude Code's tool-use trace.</p>
+          <p className="sub">Every tool invocation, streamed live - like Claude Code's tool-use trace.</p>
           <div style={{ fontFamily: 'var(--mono)', fontSize: 12, maxHeight: 340, overflowY: 'auto' }}>
             {toolLog.map((t, i) => (
               <div key={i} style={{ padding: '5px 0', borderBottom: '1px dashed var(--border-soft)' }}>

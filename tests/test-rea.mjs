@@ -1,4 +1,4 @@
-// REA integration tests — the parsing and the gate, not the download.
+// REA integration tests - the parsing and the gate, not the download.
 //
 // `npx rea-agents setup` is not run here (it writes config files), but the two
 // things that make the UI trustworthy are pure functions and are pinned:
@@ -36,7 +36,7 @@ let passed = 0;
 let failed = 0;
 const ok = (name, cond, extra = '') => {
   if (cond) { passed += 1; console.log(`  ✓ ${name}`); }
-  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 const section = (n) => console.log(`\n${n}`);
 
@@ -125,7 +125,7 @@ section('the approval gate');
   const reordered = planFingerprint(parseSetupOutput(NOOP));
   ok('a no-op plan has its own id', reordered !== a);
   // A third action, indented like the others and with the declared count updated
-  // — what REA prints when the skill is missing too.
+  // - what REA prints when the skill is missing too.
   const third = '  install_skill,install_skill,Extra,/tmp/x,detail,false,install\n';
   const added = parseSetupOutput(
     PLAN.replace('plannedActions[2]', 'plannedActions[3]').replace('appliedActions: []', `${third}appliedActions: []`)

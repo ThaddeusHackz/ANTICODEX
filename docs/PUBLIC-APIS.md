@@ -4,7 +4,7 @@ Glasser was a paid broker: "reach for this when a task needs external data",
 per call, with a key. It is no longer part of this app. In its place:
 
 * **[public-apis](https://github.com/public-apis/public-apis)** (MIT, 497k stars),
-  pinned at commit `88706670ac0f` — **2,335 endpoints, 51 categories, 1,136 of them
+  pinned at commit `88706670ac0f` - **2,335 endpoints, 51 categories, 1,136 of them
   need no key at all**;
 * a tool, `public_api`, that any connected model can use to search that catalogue
   and make one GET;
@@ -15,7 +15,7 @@ per call, with a key. It is no longer part of this app. In its place:
 
 | Removed | Replacement |
 | --- | --- |
-| the Glasser MCP server entry | nothing to configure — the catalogue ships with the app |
+| the Glasser MCP server entry | nothing to configure - the catalogue ships with the app |
 | `glasser login` and its key | no key: 1,136 endpoints are anonymous |
 | the `glasser` skill | still installed under `~/.qoder/skills/glasser`; it describes a tool that is no longer registered, and `docs/QODER-SETUP.md` says how to delete it |
 
@@ -81,8 +81,8 @@ A tool that will fetch an arbitrary URL a model names is an SSRF gadget. So:
 | a `path` that is actually a full URL, or that changes host | the request stays on the entry's host |
 | bodies over 400 KB, responses over 15 s | bounded, always |
 
-It also reports `insecure: true` when a catalogue entry has no TLS — it does not
-quietly upgrade, because some of those hosts have no TLS at all — and marks a
+It also reports `insecure: true` when a catalogue entry has no TLS - it does not
+quietly upgrade, because some of those hosts have no TLS at all - and marks a
 404/429/401 with what that usually means.
 
 ## 4. Honest limits

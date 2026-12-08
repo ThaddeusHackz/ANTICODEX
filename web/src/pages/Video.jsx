@@ -63,9 +63,9 @@ function statusKind(status) {
 }
 
 function timeOf(value) {
-  if (!value) return '—';
+  if (!value) return '-';
   const d = new Date(value);
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+  return Number.isNaN(d.getTime()) ? '-' : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
 }
 
 function Timeline({ job }) {
@@ -116,7 +116,7 @@ function VideoJob({ job, now, busy, onRetry, onDelete, onCheckNow }) {
 
       {status === 'demo' && (
         <div className="studio-demo">
-          <div className="studio-demo-title">Simulated job — no video was rendered</div>
+          <div className="studio-demo-title">Simulated job - no video was rendered</div>
           <p className="studio-demo-body">
             {job.reason || 'MiniMax Hailuo is not configured on this server.'}{' '}
             Add <b>MINIMAX_API_KEY</b> (and optionally <b>MINIMAX_GROUP_ID</b>) in Settings → Media, press
@@ -130,7 +130,7 @@ function VideoJob({ job, now, busy, onRetry, onDelete, onCheckNow }) {
           <span className="studio-spinner" aria-hidden="true" />
           <div className="studio-progress-main">
             <div className="studio-progress-title">
-              {status === 'queued' ? 'Queued — waiting for MiniMax…' : 'Rendering with Hailuo…'}{' '}
+              {status === 'queued' ? 'Queued - waiting for MiniMax…' : 'Rendering with Hailuo…'}{' '}
               <span className="studio-elapsed">{formatElapsed(elapsed)}</span>
             </div>
             <div className="tiny">
@@ -151,7 +151,7 @@ function VideoJob({ job, now, busy, onRetry, onDelete, onCheckNow }) {
       {status === 'ready' && !job.video && (
         <div className="studio-file">
           <span>
-            MiniMax finished the render{job.file_id ? <> — file <span className="mono">{job.file_id}</span></> : ''}, but no playable
+            MiniMax finished the render{job.file_id ? <> - file <span className="mono">{job.file_id}</span></> : ''}, but no playable
             download link was returned. {job.video_error || ''}
           </span>
           <button className="btn small ghost" onClick={() => onCheckNow(job.id)} disabled={job.checking}>Refresh file</button>
@@ -419,10 +419,10 @@ export default function VideoPage() {
 
       if (status === 'demo') {
         setVerify('demo');
-        notify('Preview job created — add MINIMAX_API_KEY for real Hailuo video');
+        notify('Preview job created - add MINIMAX_API_KEY for real Hailuo video');
       } else {
         setVerify('ok');
-        notify('Hailuo job queued — polling resumes after a reload');
+        notify('Hailuo job queued - polling resumes after a reload');
         // Give the provider a moment, then start the durable poll loop.
         schedule(job.id, 0, 1200);
       }
@@ -514,7 +514,7 @@ export default function VideoPage() {
           ))}
         </div>
         <div className="grid-3">
-          <Field label="Model" hint={videoModels.length ? 'Ids come from the server catalog.' : 'Waiting for the server catalog — press Recheck status.'}>
+          <Field label="Model" hint={videoModels.length ? 'Ids come from the server catalog.' : 'Waiting for the server catalog - press Recheck status.'}>
             <select value={model} onChange={(e) => setModel(e.target.value)} disabled={!videoModels.length}>
               {videoModels.length === 0 && <option value="">Loading models…</option>}
               {videoModels.map((id) => <option key={id} value={id}>{id}</option>)}
@@ -553,7 +553,7 @@ export default function VideoPage() {
       {jobs.length === 0 ? (
         <Empty icon="▶" title="No video jobs yet">
           Describe a scene, choose a model and duration, then press Generate video. A real Hailuo render can take
-          several minutes — you can leave this page and come back; the job and its polling state are stored here.
+          several minutes - you can leave this page and come back; the job and its polling state are stored here.
           Without <b>MINIMAX_API_KEY</b> you get a clearly labelled preview job, never a fake finished video.
         </Empty>
       ) : (

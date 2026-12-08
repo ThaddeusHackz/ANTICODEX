@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates desktop/icons/icon.ico from desktop/icons/icon.png — dependency-free,
+// Generates desktop/icons/icon.ico from desktop/icons/icon.png - dependency-free,
 // reusing the PNG reader/downscaler/writer from make-icns.mjs. The Windows
 // packagers (desktop/package-win.mjs, ide/package-ide.mjs) stamp this into the
 // .exe via rcedit; before this file existed both shipped the default Electron
@@ -7,7 +7,7 @@
 //
 // Entries are PNG-compressed (Vista+), the same approach png2icons uses:
 // 16, 24, 32, 48, 64, 128, 256. Pixels are box-averaged downscales of the ONE
-// source logo — nothing is drawn or invented.
+// source logo - nothing is drawn or invented.
 //
 // Run standalone:  node desktop/make-ico.mjs [src.png] [dest.ico]
 // Or import:       import { makeIco } from './make-ico.mjs'

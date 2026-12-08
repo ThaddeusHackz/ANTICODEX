@@ -12,7 +12,7 @@ export function AppProvider({ children }) {
   const [toast, setToast] = useState(null);
   const [cfg, setCfg] = useState(null);
   const [model, setModel] = useState(localStorage.getItem('acx_model') || 'anticodex/demo-core');
-  // fast | balanced | max — how much deliberation the next answer is worth.
+  // fast | balanced | max - how much deliberation the next answer is worth.
   const [effort, setEffort] = useState(localStorage.getItem('acx_effort') || 'balanced');
   // On a phone the rail is a drawer, so it starts closed: 264px of navigation and
   // 116px of chat is not a workspace. >= 900px keeps the column it always had.
@@ -32,7 +32,7 @@ export function AppProvider({ children }) {
   useEffect(() => {
     localStorage.setItem('acx_model', model);
     // keep a short "recently used" list for the model picker (setModel from any
-    // page — chat, Codex, agent studio — lands here)
+    // page - chat, Codex, agent studio - lands here)
     import('../ModelPicker.jsx').then((m) => m.rememberModel(model)).catch(() => {});
   }, [model]);
 
@@ -116,12 +116,12 @@ export function setDataNamespace(id) {
     try {
       const legacy = localStorage.getItem(base);
       if (legacy !== null && localStorage.getItem(userKey(base)) === null) localStorage.setItem(userKey(base), legacy);
-    } catch { /* private mode / quota — the server copy is the source of truth */ }
+    } catch { /* private mode / quota - the server copy is the source of truth */ }
   }
 }
 
 // --- Local thread storage (synced to /api/threads when signed in) -----------
-// NOTE: these are synchronous on purpose — a previous caller wrote
+// NOTE: these are synchronous on purpose - a previous caller wrote
 // `loadThreads().then(...)`, which threw a TypeError inside the sidebar effect
 // and blanked the whole signed-in app (every page, workspace included). Keep it
 // sync, or make that explicit here.

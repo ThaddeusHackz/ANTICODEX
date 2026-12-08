@@ -32,7 +32,7 @@ if (!skipBuild) {
   const r = spawnSync('npm', ['run', 'build'], { cwd: path.join(root, 'web'), stdio: 'inherit', shell: process.platform === 'win32' });
   if (r.status !== 0) process.exit(r.status);
 } else if (!fs.existsSync(path.join(root, 'web', 'dist', 'index.html'))) {
-  console.error('✗ --skip-build but web/dist is missing — run `npm run build --prefix web` first.');
+  console.error('✗ --skip-build but web/dist is missing - run `npm run build --prefix web` first.');
   process.exit(1);
 }
 
@@ -78,7 +78,7 @@ for (const arch of ARCHS) {
   // A failed zip fails the build: a release without its zip is a release the
   // updater cannot install (v3.1.2 shipped with missing assets this way).
   if (zip.status !== 0 || !fs.existsSync(zipPath)) {
-    console.error(`✗ zip creation failed for ${zipPath} — install Info-ZIP ('zip') and re-run.`);
+    console.error(`✗ zip creation failed for ${zipPath} - install Info-ZIP ('zip') and re-run.`);
     process.exit(1);
   }
   console.log(`✓ Portable zip: ${zipPath}`);

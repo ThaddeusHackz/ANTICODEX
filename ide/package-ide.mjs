@@ -92,7 +92,7 @@ for (const target of targets) {
   const zipPath = path.join(out, `ANTICODEX-IDE-${version}-${target}.zip`);
   if (fs.existsSync(zipPath)) fs.unlinkSync(zipPath);
   let zip = spawnSync('zip', ['-qry', zipPath, dirName], { cwd: out, stdio: 'inherit' });
-  // bsdtar (Windows/macOS) writes real zips via -a; GNU tar on Linux does NOT —
+  // bsdtar (Windows/macOS) writes real zips via -a; GNU tar on Linux does NOT -
   // it would silently produce a tar named .zip. So the fallback is win32/darwin
   // only, and a failed zip fails the build instead of shipping a release the
   // updater cannot install.
@@ -100,7 +100,7 @@ for (const target of targets) {
     zip = spawnSync('tar', ['-a', '-c', '-f', zipPath, dirName], { cwd: out, stdio: 'inherit', shell: process.platform === 'win32' });
   }
   if (zip.status !== 0 || !fs.existsSync(zipPath)) {
-    console.error(`✗ zip creation failed for ${zipPath} — install Info-ZIP ('zip') or bsdtar and re-run.`);
+    console.error(`✗ zip creation failed for ${zipPath} - install Info-ZIP ('zip') or bsdtar and re-run.`);
     process.exit(1);
   }
   console.log(`✓ ${zipPath}`);

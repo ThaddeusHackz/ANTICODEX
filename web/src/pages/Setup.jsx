@@ -7,11 +7,11 @@ import { Field, Switch, Pill, CopyBtn } from '../ui.jsx';
  * Two things live here because they are the same idea: this machine already has
  * a setup, and the product should adopt it instead of asking you to re-enter it.
  *
- *   1. Bring your setup — reads a Codex `config.toml` and a Claude
+ *   1. Bring your setup - reads a Codex `config.toml` and a Claude
  *      `.claude/settings.json` + `policy-limits.json` (the schemas recovered
  *      from the two desktop apps; see docs/archive/REA-EVIDENCE.md) and shows exactly
  *      what it would connect and change BEFORE anything is written.
- *   2. Policy — the same shape of feature gate those apps ship, with every
+ *   2. Policy - the same shape of feature gate those apps ship, with every
  *      capability named and an explicit on/off.
  */
 
@@ -56,14 +56,14 @@ export default function SetupPage() {
       });
       setPlan(r);
       const s = r.summary || {};
-      notify(`Plan ready — ${s.providers || 0} provider(s), ${s.mcp || 0} MCP server(s), ${s.flags || 0} flag(s). Nothing written yet.`);
+      notify(`Plan ready - ${s.providers || 0} provider(s), ${s.mcp || 0} MCP server(s), ${s.flags || 0} flag(s). Nothing written yet.`);
     } catch (e) {
       notify('Could not read that config: ' + e.message);
     } finally { setBusy(''); }
   }
 
   async function apply() {
-    if (!user) { notify('Sign in first — an import is stored with your account'); return; }
+    if (!user) { notify('Sign in first - an import is stored with your account'); return; }
     setBusy('apply');
     try {
       const r = await api.importConfig({
@@ -84,7 +84,7 @@ export default function SetupPage() {
       if (r.aliases?.length) localStorage.setItem('acx_model_aliases', JSON.stringify(r.aliases));
       if (r.migrations?.length) localStorage.setItem('acx_model_migrations', JSON.stringify(r.migrations));
       if (r.behaviour) localStorage.setItem('acx_behaviour', JSON.stringify(r.behaviour));
-      notify(`Applied — ${r.applied?.length || 0} change(s)${r.skipped?.length ? `, ${r.skipped.length} skipped` : ''}`);
+      notify(`Applied - ${r.applied?.length || 0} change(s)${r.skipped?.length ? `, ${r.skipped.length} skipped` : ''}`);
       await loadPolicy();
     } catch (e) {
       notify('Apply failed: ' + e.message);
@@ -113,7 +113,7 @@ export default function SetupPage() {
         <div>
           <h2 style={{ margin: 0 }}>Bring your setup</h2>
           <p className="muted" style={{ margin: '4px 0 0' }}>
-            Adopt the configuration this machine already has — MCP servers, model providers, plugins,
+            Adopt the configuration this machine already has - MCP servers, model providers, plugins,
             follow-up behaviour and feature policy. You see the plan before anything is written.
           </p>
         </div>
@@ -123,7 +123,7 @@ export default function SetupPage() {
       <div className="grid-2">
         <div className="card">
           <h3 style={{ marginTop: 0 }}>1 · Codex / ChatGPT desktop</h3>
-          <p className="sub">`~/.codex/config.toml` — model providers, MCP servers, marketplaces, plugins, desktop flags.</p>
+          <p className="sub">`~/.codex/config.toml` - model providers, MCP servers, marketplaces, plugins, desktop flags.</p>
           <div className="row" style={{ gap: 8, marginBottom: 8 }}>
             <button className="btn ghost" onClick={() => codexFile.current?.click()}>Choose config.toml</button>
             <input ref={codexFile} type="file" aria-label="Codex config file" accept=".toml,text/plain" style={{ display: 'none' }}
@@ -142,7 +142,7 @@ export default function SetupPage() {
 
         <div className="card">
           <h3 style={{ marginTop: 0 }}>2 · Claude desktop</h3>
-          <p className="sub">`.claude/settings.json` and `.claude/policy-limits.json` — base URL, model aliases, feature gates.</p>
+          <p className="sub">`.claude/settings.json` and `.claude/policy-limits.json` - base URL, model aliases, feature gates.</p>
           <div className="row" style={{ gap: 8, marginBottom: 8 }}>
             <button className="btn ghost" onClick={() => claudeFile.current?.click()}>Choose settings.json</button>
             <input ref={claudeFile} type="file" aria-label="Claude config file" accept=".json,application/json" style={{ display: 'none' }}
@@ -190,7 +190,7 @@ export default function SetupPage() {
                 <div key={p.id} className="perm-row">
                   <div>
                     <div style={{ fontWeight: 600 }}>{p.name} <span className="tiny">{p.wire_api}</span></div>
-                    <div className="tiny">{p.endpoint} · key {p.key_env || '—'}{p.local ? ' · local gateway' : ''}</div>
+                    <div className="tiny">{p.endpoint} · key {p.key_env || '-'}{p.local ? ' · local gateway' : ''}</div>
                   </div>
                   <Pill kind="ok">provider</Pill>
                 </div>

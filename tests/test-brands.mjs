@@ -1,7 +1,7 @@
 // Brand tiles + MCP catalog truthfulness.
 //
 // Two classes of bug this suite exists to stop:
-//   1. A tile that points at a logo file nobody vendored — the UI then shows a
+//   1. A tile that points at a logo file nobody vendored - the UI then shows a
 //      broken image, or worse, a monogram that pretends to be the brand mark.
 //   2. A connector card that advertises an endpoint/launch spec that cannot
 //      work: a made-up `*.anticodex.ai` host, a `local:` URL with no launch spec,
@@ -38,7 +38,7 @@ const brands = {};
 for (const m of mapBlock.matchAll(/'([^']+)'\s*:\s*'([^']+)'/g)) brands[m[1]] = m[2];
 const mappedSlugs = new Set(Object.values(brands));
 
-console.log('\n— BrandIcon registry —');
+console.log('\n- BrandIcon registry -');
 {
   ok('BRAND_LOGOS parses out of BrandIcon.jsx', Object.keys(brands).length >= 40, `${Object.keys(brands).length} entries`);
   ok('it is imported from brand.css', /import\s+['"]\.\/brand\.css['"]/.test(brandSrc));
@@ -51,7 +51,7 @@ console.log('\n— BrandIcon registry —');
     /\.mcp-icon\[data-brand\]/.test(brandCss) && /\.mcp-icon\[data-monogram\]/.test(brandCss));
 }
 
-console.log('\n— vendored logo files —');
+console.log('\n- vendored logo files -');
 {
   ok('public/logos exists', fs.existsSync(logoDir));
   const files = fs.readdirSync(logoDir).filter((f) => f.endsWith('.svg'));
@@ -76,7 +76,7 @@ console.log('\n— vendored logo files —');
   ok('every SVG is a real monochrome path, white-filled, script-free', bad.length === 0, bad.slice(0, 5).join('; '));
 }
 
-console.log('\n— no fake brand marks —');
+console.log('\n- no fake brand marks -');
 {
   // These have no Simple Icons entry (verified against the registry). They must
   // stay monograms: inventing a lookalike logo is worse than a letter tile.
@@ -90,7 +90,7 @@ console.log('\n— no fake brand marks —');
   ok('shadcn aliases the shadcn/ui mark', brands.shadcn === 'shadcnui');
 }
 
-console.log('\n— pages use BrandIcon instead of letter tiles —');
+console.log('\n- pages use BrandIcon instead of letter tiles -');
 {
   const mcpSrc = fs.readFileSync(path.join(root, 'web', 'src', 'pages', 'Mcp.jsx'), 'utf8');
   const settingsSrc = fs.readFileSync(path.join(root, 'web', 'src', 'pages', 'Settings.jsx'), 'utf8');
@@ -101,12 +101,12 @@ console.log('\n— pages use BrandIcon instead of letter tiles —');
   ok('gateway, catalog and connected rows all render a brand mark',
     (mcpSrc.match(/<BrandIcon\b/g) || []).length >= 3);
   ok('provider cards render a brand mark', (settingsSrc.match(/<BrandIcon\b/g) || []).length >= 1);
-  ok('needs_config is surfaced on the card', /Not connectable yet — needs/.test(mcpSrc) && /Required value/.test(mcpSrc));
+  ok('needs_config is surfaced on the card', /Not connectable yet - needs/.test(mcpSrc) && /Required value/.test(mcpSrc));
   ok('needs_config disables Connect instead of failing silently', /disabled=\{Boolean\(cfg\)/.test(mcpSrc));
   ok('hosted site keeps the honest "runs on your machine" message', /connect it from the desktop app or a local `npm start`, not from the hosted site/.test(mcpSrc));
 }
 
-console.log('\n— MCP catalog: no fake hosts —');
+console.log('\n- MCP catalog: no fake hosts -');
 {
   const ids = MCP_CATALOG.map((c) => c.id);
   ok('catalog ids are unique', new Set(ids).size === ids.length);
@@ -126,7 +126,7 @@ console.log('\n— MCP catalog: no fake hosts —');
   ok('the fake fetch endpoint is gone', !MCP_CATALOG.some((c) => c.id === 'fetch' || /fetch\.mcp\.anticodex\.ai/.test(c.url || '')));
 }
 
-console.log('\n— MCP catalog: local entries are launchable or explicit —');
+console.log('\n- MCP catalog: local entries are launchable or explicit -');
 {
   const local = MCP_CATALOG.filter((c) => /^(stdio|local):/.test(c.url || ''));
   ok('there are local entries', local.length >= 5, `${local.length}`);
@@ -165,7 +165,7 @@ console.log('\n— MCP catalog: local entries are launchable or explicit —');
     !MCP_CATALOG.some((c) => c.id === 'postgres' || c.url === 'local:postgres'));
 }
 
-console.log('\n— MCP catalog: the advertised local servers —');
+console.log('\n- MCP catalog: the advertised local servers -');
 {
   const memory = MCP_CATALOG.find((c) => c.id === 'memory');
   ok('memory is a real stdio entry', memory?.url === 'stdio:memory' && memory?.local === true);

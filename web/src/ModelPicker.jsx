@@ -7,13 +7,13 @@ import { Pill } from './ui.jsx';
 
 // ChatGPT-style model selector: every model of every provider in one searchable
 // list, badges for what a model can do, a live "sync from provider" per gateway,
-// and a free-text row so you can point ANTICODEX at any id you want — including
+// and a free-text row so you can point ANTICODEX at any id you want - including
 // models this build's catalog has not heard of yet.
 //
 // The list comes from `/api/bridge?action=models` → `picker`, which the server
 // resolves with *your* account's keys, so a key you saved in Settings flips
 // `configured` immediately (it used to be invisible to the listing, and the old
-// menu had no model ids at all — it sent "<provider>::default", which every real
+// menu had no model ids at all - it sent "<provider>::default", which every real
 // endpoint rejects. That is why a fresh NVIDIA key "did not work").
 
 const INDEX_TTL = 10 * 60 * 1000;
@@ -59,7 +59,7 @@ export function modelLabel(ref, index) {
   const p = (index?.providers || []).find((x) => x.id === pid);
   const m = (p?.models || []).find((x) => x.id === id);
   // A model we know by label shows its friendly name; anything else (including an
-  // id you typed yourself) keeps the full id — dropping the org prefix would make
+  // id you typed yourself) keeps the full id - dropping the org prefix would make
   // "vendor/totally-new-2027-model" read as just "2027-model".
   return m?.label || knownLabels()[text] || id || `${pid} · ${id}`;
 }
@@ -190,8 +190,8 @@ export default function ModelPicker({ compact = false, align = 'left' }) {
   const choose = (pid, m) => {
     const ref = `${pid}::${m.id}`;
     const provider = providers.find((p) => p.id === pid);
-    if (provider && !provider.configured) notify(`${provider.name} has no API key yet — add one in Settings and this model goes live.`);
-    else if (m.unverified) notify(`${provider?.name || pid} did not list "${m.id}" in its live model list — if it refuses, the model menu and Settings both have Sync models.`);
+    if (provider && !provider.configured) notify(`${provider.name} has no API key yet - add one in Settings and this model goes live.`);
+    else if (m.unverified) notify(`${provider?.name || pid} did not list "${m.id}" in its live model list - if it refuses, the model menu and Settings both have Sync models.`);
     setModel(ref);
     rememberModel(ref);
     rememberLabel(ref, m.label);
@@ -244,7 +244,7 @@ export default function ModelPicker({ compact = false, align = 'left' }) {
         <span className="mp-caret">▾</span>
       </button>
       {/* Portaled to #root: the topbar carries backdrop-filter, which makes it the
-          containing block for fixed descendants — rendered inside it, the dialog
+          containing block for fixed descendants - rendered inside it, the dialog
           anchored to the 48px bar instead of the screen and clipped away. #root is
           outside the topbar, so fixed positioning means the viewport again. (The
           jsdom mount test scopes every query to #root, so the dialog must live
@@ -272,7 +272,7 @@ export default function ModelPicker({ compact = false, align = 'left' }) {
             </div>
             <div className="mp-tools">
               <input
-                ref={searchRef} value={q} placeholder="Search 700+ models — DeepSeek, Nemotron, Claude, vision, reasoning…"
+                ref={searchRef} value={q} placeholder="Search 700+ models - DeepSeek, Nemotron, Claude, vision, reasoning…"
                 onChange={(e) => setQ(e.target.value)} aria-label="Search models"
               />
               <div className="mp-tabs">
@@ -330,7 +330,7 @@ export default function ModelPicker({ compact = false, align = 'left' }) {
                           {m.vision ? <i title="vision / images">◉</i> : null}
                           {m.reasoning ? <i title="reasoning">∞</i> : null}
                           {m.tools ? <i title="tool calling">⚙</i> : null}
-                          {m.live ? <i className="mp-live" title="this endpoint listed it — safe to call">✓</i> : null}
+                          {m.live ? <i className="mp-live" title="this endpoint listed it - safe to call">✓</i> : null}
                           {m.unverified ? <i className="mp-unver" title="in our catalog, but this endpoint did not list it">?</i> : null}
                           {m.health?.latency_ms ? (
                             <i
@@ -357,7 +357,7 @@ export default function ModelPicker({ compact = false, align = 'left' }) {
                   <div className="tiny" style={{ padding: '0 10px 6px', lineHeight: 1.5 }}>
                     {index.hidden.rejected ? <><b>{index.hidden.rejected}</b> were rejected by their provider (“does not exist”) and are no longer offered. </> : null}
                     {index.hidden.unverified ? <><b>{index.hidden.unverified}</b> are catalog guesses the endpoint did not list. </> : null}
-                    Nothing was deleted — Settings → Model health can show them and put any of them back.
+                    Nothing was deleted - Settings → Model health can show them and put any of them back.
                   </div>
                 </div>
               )}
@@ -378,7 +378,7 @@ export default function ModelPicker({ compact = false, align = 'left' }) {
                   >Use</button>
                 </div>
                 <div className="tiny" style={{ padding: '0 10px 4px' }}>
-                  Sent as <span className="kbd">{customProvider || 'provider'}::{customId || 'model-id'}</span> — useful for brand-new or private
+                  Sent as <span className="kbd">{customProvider || 'provider'}::{customId || 'model-id'}</span> - useful for brand-new or private
                   endpoints. Unknown ids still work if the endpoint serves them.
                 </div>
               </div>

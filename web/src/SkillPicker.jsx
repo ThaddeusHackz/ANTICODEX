@@ -6,7 +6,7 @@ import { Pill } from './ui.jsx';
 
 // The one skill picker used by Chat and Agent Studio. It reads the same registry
 // as the Skills page (project, ~/.codex, ~/.claude, ~/.qoder, bundled) and keeps
-// the enabled set per account — two people on one install do not inherit each
+// the enabled set per account - two people on one install do not inherit each
 // other's tools.
 //
 // Nothing here claims a skill is "available" unless its SKILL.md parsed. Broken
@@ -162,8 +162,8 @@ export default function SkillPicker({ open, onClose, onChanged }) {
           ))}
           {state.errors.length > 0 && (
             <details className="skill-errors">
-              <summary><Icon name="alert" size={14} /> {counts.errors} skill(s) refused — show why</summary>
-              {state.errors.map((e, i) => <div key={i} className="tiny mono">{e.path ? `${e.path} — ` : ''}{e.message}</div>)}
+              <summary><Icon name="alert" size={14} /> {counts.errors} skill(s) refused - show why</summary>
+              {state.errors.map((e, i) => <div key={i} className="tiny mono">{e.path ? `${e.path} - ` : ''}{e.message}</div>)}
             </details>
           )}
         </div>

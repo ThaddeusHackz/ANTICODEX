@@ -49,7 +49,7 @@ const server = http.createServer(async (req, res) => {
   const headers = { 'Content-Type': type, 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' };
 
   // Compress the things that are big and textual. The skill atlas index is 2 MB of
-  // JSON and 0.28 MB gzipped — on a phone over a hotspot that is the difference
+  // JSON and 0.28 MB gzipped - on a phone over a hotspot that is the difference
   // between the Skills page appearing and not. Streamed, so a large body never sits
   // in memory; below 1 KB the framing costs more than it saves.
   const compressible = /\.(json|js|css|svg|txt|webmanifest|map)$/.test(ext) || type.startsWith('text/');

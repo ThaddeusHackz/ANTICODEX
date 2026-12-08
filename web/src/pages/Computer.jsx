@@ -6,10 +6,10 @@ import { Pill, Modal } from '../ui.jsx';
 // Computer Use.
 //
 // Two modes, and the page never blurs them:
-//   * desktop  — `window.anticodexDesktop.computer(id, args)` reaches the Electron
+//   * desktop  - `window.anticodexDesktop.computer(id, args)` reaches the Electron
 //                main process, which owns screen capture, mouse, keyboard and
 //                process launch on this machine;
-//   * browser  — there is no PC to drive. The page says so and disables the
+//   * browser  - there is no PC to drive. The page says so and disables the
 //                actions instead of printing a fake "[preview] acknowledged".
 //
 // The buttons used to send `{}` for every action, so Move/Click/Type could never
@@ -68,7 +68,7 @@ export default function ComputerPage() {
     kind: 'sys',
     text: desktop
       ? 'Computer-use console ready. Actions run on this PC.'
-      : 'This is the website. Mouse, keyboard and screen control need the ANTICODEX desktop app — nothing will be simulated here.'
+      : 'This is the website. Mouse, keyboard and screen control need the ANTICODEX desktop app - nothing will be simulated here.'
   }]);
   const [cmd, setCmd] = useState('');
   const [sheet, setSheet] = useState(null);       // { action, params, fromPlan }
@@ -88,7 +88,7 @@ export default function ComputerPage() {
     try {
       const r = await pairApi.create();
       setPairCode(r.code);
-      notify('Pairing code created — enter it in the ANTICODEX desktop app');
+      notify('Pairing code created - enter it in the ANTICODEX desktop app');
     } catch (e) { notify(e.message, 'error'); }
   }
 
@@ -149,7 +149,7 @@ export default function ComputerPage() {
     const text = cmd.trim();
     if (!text || busy) return;
     if (!desktop) {
-      notify('Describe a task in the desktop app — the website has no PC to act on.', 'warn');
+      notify('Describe a task in the desktop app - the website has no PC to act on.', 'warn');
       return;
     }
     setBusy(true);
@@ -168,7 +168,7 @@ Allowed actions: screenshot, windows, move, click, type, key. Never emit launch 
       const usable = (steps || []).map(planAction).filter(Boolean);
       if (usable.length) {
         setPlan({ goal: text, steps: usable });
-        setLog((l) => [...l, { kind: 'out', text: `Proposed ${usable.length} step(s). Review and press Run plan — nothing has run yet.` }]);
+        setLog((l) => [...l, { kind: 'out', text: `Proposed ${usable.length} step(s). Review and press Run plan - nothing has run yet.` }]);
       } else {
         setLog((l) => [...l, { kind: 'out', text: payload || '(no response)' }]);
       }
@@ -201,7 +201,7 @@ Allowed actions: screenshot, windows, move, click, type, key. Never emit launch 
         <div>
           <h2 style={{ margin: 0 }}>Computer Use</h2>
           <p className="muted" style={{ margin: '4px 0 0' }}>
-            Let ANTICODEX see and operate the PC it is installed on — vision, mouse, keyboard, installs — through your connected AI model.
+            Let ANTICODEX see and operate the PC it is installed on - vision, mouse, keyboard, installs - through your connected AI model.
           </p>
         </div>
         <Pill kind={desktop ? 'ok' : 'warn'}>{desktop ? 'desktop connected' : 'desktop app required'}</Pill>
@@ -279,7 +279,7 @@ Allowed actions: screenshot, windows, move, click, type, key. Never emit launch 
                 <button className="btn small ghost" onClick={() => setPlan(null)}>Discard</button>
               </div>
               <ol className="tiny" style={{ margin: '8px 0 10px', paddingLeft: 18, lineHeight: 1.6 }}>
-                {plan.steps.map((s, i) => <li key={i}><b>{s.label}</b> — {JSON.stringify(s.args)}</li>)}
+                {plan.steps.map((s, i) => <li key={i}><b>{s.label}</b> - {JSON.stringify(s.args)}</li>)}
               </ol>
               <button className="btn primary small" onClick={runPlan} disabled={busy}>{busy ? 'Running…' : 'Run plan'}</button>
             </div>
@@ -307,7 +307,7 @@ Allowed actions: screenshot, windows, move, click, type, key. Never emit launch 
       {sheet && (
         <Modal title={sheet.action?.label || 'Confirm action'} onClose={() => setSheet(null)}>
           <p className="muted" style={{ marginTop: 0 }}>
-            {sheet.action?.desc}{sheet.action?.danger ? ' — this can modify your PC.' : ''}
+            {sheet.action?.desc}{sheet.action?.danger ? ' - this can modify your PC.' : ''}
           </p>
           <div style={{ display: 'grid', gap: 10 }}>
             {sheet.action?.fields?.includes('x') && (
@@ -342,7 +342,7 @@ Allowed actions: screenshot, windows, move, click, type, key. Never emit launch 
           <div className="row" style={{ marginTop: 14 }}>
             <button className="btn" style={{ flex: 1 }} onClick={() => setSheet(null)}>Cancel</button>
             <button className={`btn ${sheet.action?.danger ? 'danger' : 'primary'}`} style={{ flex: 1 }} onClick={submitSheet}>
-              {sheet.action?.danger ? 'I understand — run' : 'Run'}
+              {sheet.action?.danger ? 'I understand - run' : 'Run'}
             </button>
           </div>
         </Modal>

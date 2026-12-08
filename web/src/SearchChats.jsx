@@ -83,7 +83,7 @@ export default function SearchChats({ open, onClose }) {
         <div className="search-results" ref={listRef}>
           {!q.trim() && <div className="search-section">Recent chats</div>}
           {results.length === 0 && (
-            <div className="search-empty">{q.trim() ? `No chats match “${q.trim()}”` : 'No chats yet — start one and it will appear here.'}</div>
+            <div className="search-empty">{q.trim() ? `No chats match “${q.trim()}”` : 'No chats yet - start one and it will appear here.'}</div>
           )}
           {results.map((r, i) => (
             <button key={r.t.id} data-idx={i} className={`search-row ${i === sel ? 'sel' : ''}`}

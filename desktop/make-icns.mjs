@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-// Generates desktop/icons/icon.icns from the existing desktop/icons/icon.png —
+// Generates desktop/icons/icon.icns from the existing desktop/icons/icon.png -
 // no new dependencies, no new artwork. electron-packager's darwin path only
 // copies an icon when it is a real .icns (see node_modules/electron-packager/
 // src/mac.js copyIcon → normalizeIconExtension('.icns')); a bare .png is
@@ -8,7 +8,7 @@
 // The ICNS container here uses the PNG-compressed OSTypes that macOS 10.7+
 // accepts (the same set png2icons emits): ic11=32, ic12=64, ic07=128,
 // ic08/ic13=256, ic09/ic14=512, ic10=1024. Pixels are box-averaged downscales
-// of the ONE source logo — nothing is drawn or invented.
+// of the ONE source logo - nothing is drawn or invented.
 //
 // Run standalone:  node desktop/make-icns.mjs [src.png] [dest.icns]
 // Or import:       import { makeIcns } from './make-icns.mjs'
@@ -21,7 +21,7 @@ import { fileURLToPath } from 'node:url';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
 // ---------------------------------------------------------------------------
-// Minimal PNG reader (8-bit RGB/RGBA, non-interlaced — what the logo is).
+// Minimal PNG reader (8-bit RGB/RGBA, non-interlaced - what the logo is).
 // ---------------------------------------------------------------------------
 export function decodePng(buf) {
   if (buf.slice(0, 8).toString('hex') !== '89504e470d0a1a0a') throw new Error('not a PNG');

@@ -1,7 +1,7 @@
 // Tests for the 2026-11 additions: the skill atlas engine, the Daytona client,
 // the Codex parity map, the library, and the Qoder field guide.
 //
-// These are written against the real corpus and the real filesystem — the point of
+// These are written against the real corpus and the real filesystem - the point of
 // each one is a promise the UI makes to a user:
 //   * "2,208 skills" is the number the page prints;
 //   * "the model receives this exact text" is what ground() returns;
@@ -19,14 +19,14 @@ let pass = 0;
 let fail = 0;
 function ok(name, cond, detail) {
   if (cond) { pass++; console.log(`  ✓ ${name}`); return; }
-  fail++; console.log(`  ✗ ${name}${detail ? ` — ${detail}` : ''}`);
+  fail++; console.log(`  ✗ ${name}${detail ? ` - ${detail}` : ''}`);
 }
 
 const mod = async (p) => import(path.join(ROOT, p));
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
 
 // --- the atlas --------------------------------------------------------------
-console.log('\n— the skill atlas —');
+console.log('\n- the skill atlas -');
 {
   const kit = await mod('lib/skillkit.js');
   const stats = kit.skillStats();
@@ -44,7 +44,7 @@ console.log('\n— the skill atlas —');
 }
 
 // --- listing / filtering ----------------------------------------------------
-console.log('\n— browse —');
+console.log('\n- browse -');
 {
   const kit = await mod('lib/skillkit.js');
   const page1 = kit.listSkills({ per: 10 });
@@ -67,7 +67,7 @@ console.log('\n— browse —');
 }
 
 // --- retrieval --------------------------------------------------------------
-console.log('\n— retrieval —');
+console.log('\n- retrieval -');
 {
   const kit = await mod('lib/skillkit.js');
   const r1 = kit.resolveSkills('make my express api secure against sql injection', { limit: 4 });
@@ -87,7 +87,7 @@ console.log('\n— retrieval —');
 }
 
 // --- grounding --------------------------------------------------------------
-console.log('\n— the block a model actually receives —');
+console.log('\n- the block a model actually receives -');
 {
   const kit = await mod('lib/skillkit.js');
   const g = kit.groundSkills('build a playwright test for the login flow', { max_skills: 2 });
@@ -105,7 +105,7 @@ console.log('\n— the block a model actually receives —');
 }
 
 // --- the scanner ------------------------------------------------------------
-console.log('\n— safety scan —');
+console.log('\n- safety scan -');
 {
   const kit = await mod('lib/skillkit.js');
   const code = [
@@ -132,7 +132,7 @@ console.log('\n— safety scan —');
 }
 
 // --- export -----------------------------------------------------------------
-console.log('\n— install a skill —');
+console.log('\n- install a skill -');
 {
   const kit = await mod('lib/skillkit.js');
   const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-skill-'));
@@ -154,7 +154,7 @@ console.log('\n— install a skill —');
 }
 
 // --- installed on this machine ---------------------------------------------
-console.log('\n— skills on this machine —');
+console.log('\n- skills on this machine -');
 {
   const kit = await mod('lib/skillkit.js');
   const inst = kit.installedSkills();
@@ -176,7 +176,7 @@ console.log('\n— skills on this machine —');
 }
 
 // --- Daytona ---------------------------------------------------------------
-console.log('\n— Daytona —');
+console.log('\n- Daytona -');
 {
   const d = await mod('lib/daytona.js');
   const status = d.daytonaStatus();
@@ -209,7 +209,7 @@ console.log('\n— Daytona —');
 }
 
 // --- Codex parity ----------------------------------------------------------
-console.log('\n— Codex parity map —');
+console.log('\n- Codex parity map -');
 {
   const map = await mod('lib/codex-map.js');
   const parity = map.codexParity();
@@ -245,7 +245,7 @@ console.log('\n— Codex parity map —');
 }
 
 // --- library ---------------------------------------------------------------
-console.log('\n— library —');
+console.log('\n- library -');
 {
   // DATA_PATH is resolved when lib/keys.js is first imported (skillkit already did
   // that above), so this test uses unique account names rather than its own dir.
@@ -272,7 +272,7 @@ console.log('\n— library —');
 }
 
 // --- the field guide -------------------------------------------------------
-console.log('\n— Qoder field guide —');
+console.log('\n- Qoder field guide -');
 {
   const kitMod = await mod('lib/qoder-fieldkit.js');
   const kit = kitMod.qoderFieldKit();
@@ -290,7 +290,7 @@ console.log('\n— Qoder field guide —');
 }
 
 // --- page wiring -----------------------------------------------------------
-console.log('\n— pages are wired —');
+console.log('\n- pages are wired -');
 {
   const app = read('web/src/App.jsx');
   for (const [p, page] of [
@@ -309,7 +309,7 @@ console.log('\n— pages are wired —');
 
 
 // --- installers -------------------------------------------------------------
-console.log('\n— installers —');
+console.log('\n- installers -');
 {
   const macScript = read('desktop/package-mac.mjs');
   ok('the macOS packager refuses to claim a signature it cannot make', /unsigned/i.test(macScript) && /codesign/.test(macScript));
@@ -352,9 +352,9 @@ console.log('\n— installers —');
 
 // --- the Daytona connection ---------------------------------------------------
 // The target is the one thing a user types, and every shape Daytona prints has to
-// resolve to the same single value — otherwise the status panel, the SSH argv and
+// resolve to the same single value - otherwise the status panel, the SSH argv and
 // the copied field table disagree and the connection "works sometimes".
-console.log('\n— Daytona connection —');
+console.log('\n- Daytona connection -');
 {
   const os = await import('node:os');
   const fsx = await import('node:fs');
@@ -382,7 +382,7 @@ console.log('\n— Daytona connection —');
     ok('…that the status reports as configured', st.configured === true && st.ssh.user === U, JSON.stringify(st.ssh.target));
     ok('…with the source named, so env and file cannot be confused', st.source.user === 'saved', JSON.stringify(st.source));
     ok('…and the exact fields a client form asks for', st.fields.Username === `ssh ${U}` && st.fields['Host address'] === 'ssh.app.daytona.io' && st.fields.Port === '22' && st.fields.Name === 'Daytona');
-    // environment wins over the file — a one-off run must not need an unset.
+    // environment wins over the file - a one-off run must not need an unset.
     process.env.DAYTONA_SSH_USER = 'someoneelse';
     ok('an environment variable overrides the saved file', d.daytonaStatus().ssh.user === 'someoneelse' && d.daytonaStatus().source.user === 'env');
     delete process.env.DAYTONA_SSH_USER;

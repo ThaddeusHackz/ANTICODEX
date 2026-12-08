@@ -161,7 +161,7 @@ function makeMockSupabase() {
         }
         if (p === '/admin/users' && req.method === 'GET') {
           // The admin API filters on `emails=` (plural) and returns [] for an
-          // unknown address — the app's "does this uid exist yet?" branch relies
+          // unknown address - the app's "does this uid exist yet?" branch relies
           // on that, so the mock must too.
           const q = url.searchParams.get('emails') || url.searchParams.get('email');
           const want = q ? String(q).split(',').map((x) => x.trim().toLowerCase()).filter(Boolean) : null;
@@ -362,7 +362,7 @@ async function main() {
   const mock = await makeMockSupabase();
   const mockUrl = await mock.listen();
 
-  console.log('\n— sign-in with a normal email, against a Supabase that mirrors production —');
+  console.log('\n- sign-in with a normal email, against a Supabase that mirrors production -');
   const server = spawnServer({
     NODE_ENV: 'production',
     SUPABASE_URL: mockUrl,
@@ -423,7 +423,7 @@ async function main() {
     mock.authUsers.get(email)?.confirmed === true);
   {
     // Because the provider row is confirmed, supabase-js sessions for this
-    // account work as well — the password grant must not say "Email not confirmed".
+    // account work as well - the password grant must not say "Email not confirmed".
     const res = await fetch(`${mockUrl}/auth/v1/token?grant_type=password`, {
       method: 'POST', headers: { 'Content-Type': 'application/json', apikey: ANON },
       body: JSON.stringify({ email, password: 'hunter2pass' })
@@ -463,7 +463,7 @@ async function main() {
   r = await api(BASE, 'threads', { op: 'list', token: again.data.token });
   ok('threads survive signing out and back in', r.data.threads?.some((t) => t.id === 'th_1'));
 
-  console.log('\n— owner / second admin —');
+  console.log('\n- owner / second admin -');
   r = await api(BASE, 'login', { email: AUTH_FIXTURE.OWNER_EMAIL, password: AUTH_FIXTURE.ADMIN_PASSWORD });
   ok('owner signs in with explicitly configured fixture credentials', r.status === 200 && r.data.ok && Boolean(r.data.token));
   ok('owner is role=admin for the app', r.data.role === 'admin' && r.data.user.role === 'admin');
@@ -473,7 +473,7 @@ async function main() {
   r = await api(BASE, 'admin', { op: 'login', username: AUTH_FIXTURE.ADMIN_USERNAME, password: AUTH_FIXTURE.ADMIN_PASSWORD });
   ok('admin CONSOLE credentials still work and are separate', r.status === 200 && r.data.token);
 
-  console.log('\n— GitHub button behaviour when it is not wired up —');
+  console.log('\n- GitHub button behaviour when it is not wired up -');
   r = await api(BASE, 'github_login', { redirect_to: `${BASE}/` });
   ok('github click is not a dead end (no url + real reason)', r.status === 200 && r.data.ok === false && r.data.needs_setup && /(not configured|switched off)/i.test(r.data.error));
   ok('github refuses to send users to a disabled provider', !r.data.url);
@@ -490,7 +490,7 @@ async function main() {
 
   server.kill('SIGTERM');
 
-  console.log('\n— read-only filesystem (serverless / packaged .exe) —');
+  console.log('\n- read-only filesystem (serverless / packaged .exe) -');
   const RO_TMP = fs.mkdtempSync(path.join(os.tmpdir(), 'anticodex-ro-'));
   const roDir = path.join(RO_TMP, 'data');
   fs.mkdirSync(roDir);
@@ -520,7 +520,7 @@ async function main() {
   fs.chmodSync(roDir, 0o700);
   fs.rmSync(RO_TMP, { recursive: true, force: true });
 
-  console.log('\n— ledger stamping against the real column set —');
+  console.log('\n- ledger stamping against the real column set -');
   {
     // updateById() must not die on a table with no updated_at column, or a
     // "used" code would stay replayable until it expired.

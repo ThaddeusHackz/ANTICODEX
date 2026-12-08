@@ -3,7 +3,7 @@
 // Electron's safeStorage (DPAPI on Windows, Keychain on macOS, libsecret on
 // Linux) when it is available; when it is not, the value stays plaintext but this
 // module reports `encrypted:false`, so the UI can say that out loud instead of
-// pretending the keys are protected. No silent half-measures — the whole point is
+// pretending the keys are protected. No silent half-measures - the whole point is
 // that "saved on this device" means something checkable.
 //
 // Deliberately Electron-free (safeStorage and the state file are injected) so
@@ -48,7 +48,7 @@ export function createKeychain({ safeStorage, readState, writeState, log = () =>
       // A DPAPI blob is bound to the Windows user account (and a Keychain item to
       // this login), so a copied profile cannot be read. Say so and come up empty
       // rather than handing a provider garbage and calling it "your key is wrong".
-      log(`keychain unreadable (${e.message || e}) — starting with no saved keys`);
+      log(`keychain unreadable (${e.message || e}) - starting with no saved keys`);
       return {};
     }
   }

@@ -1,13 +1,13 @@
 // ANTICODEX GROK BOT: a standalone Electron messenger where every chat is a real
 // AI bot on your own key. It serves a dedicated UI (grokbot/ui) and the SAME
-// api/bridge.js as the website, desktop and IDE — the `grokbot` action is the
+// api/bridge.js as the website, desktop and IDE - the `grokbot` action is the
 // whole backend, and sessions persist to the same store the CLI's `anticodex
 // grok` uses. No accounts, no sign-in: this is a local, BYOK companion.
 //
 // Design language borrowed (with attribution) from the open-source openmausbot
 // project's DESIGN.md: three places only (sidebar / chat / bot panel), calm by
 // default, every state designed. The mascot here is ORIGINAL ANTICODEX artwork,
-// not SupaMaus (a trademark of Supamaus Software Pvt Ltd) — see ui/mascot.js.
+// not SupaMaus (a trademark of Supamaus Software Pvt Ltd) - see ui/mascot.js.
 
 import { app, BrowserWindow, Menu, shell } from 'electron';
 import path from 'node:path';

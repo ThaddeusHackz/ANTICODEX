@@ -27,7 +27,7 @@ let passed = 0;
 let failed = 0;
 const ok = (name, cond, extra = '') => {
   if (cond) { passed += 1; console.log(`  ✓ ${name}`); }
-  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` — ${extra}` : ''}`); }
+  else { failed += 1; console.log(`  ✗ ${name}${extra ? ` - ${extra}` : ''}`); }
 };
 const section = (n) => console.log(`\n${n}`);
 
@@ -68,7 +68,7 @@ const upstream = http.createServer(async (req, res) => {
     return;
   }
 
-  // An id this endpoint does not have — exactly what produced the error users saw.
+  // An id this endpoint does not have - exactly what produced the error users saw.
   if (parsed.model === 'ghost-model') {
     res.writeHead(404, { 'Content-Type': 'application/json' });
     return res.end(JSON.stringify({ error: { message: 'The model `ghost-model` does not exist', code: 'model_not_found' } }));
@@ -218,7 +218,7 @@ section('a rejected model is remembered, then hidden');
   ok('the verdict is recorded', h?.state === 'missing');
   ok('…and the model counts as dead', health.isDead('mock::ghost-model'));
 
-  // The index is what the picker reads — on the website and in the desktop app.
+  // The index is what the picker reads - on the website and in the desktop app.
   const idx = modelIndex(keys);
   const mock = idx.providers.find((p) => p.id === 'mock');
   ok('the dead id is not offered', !(mock.models || []).some((m) => m.id === 'ghost-model'));

@@ -12,7 +12,7 @@ Recorded 2026-11-10 against the workspace the user supplied.
 | Host address | `ssh.app.daytona.io` |
 | Port | `22` |
 | Username | `ssh nlhOT5bG7KrWEDanZJZuhyWCeYVQSOTL` (the `ssh ` prefix is part of what Daytona shows; both forms are accepted) |
-| Authentication | SSH key — `~/.ssh/id_ed25519\|id_rsa\|id_ecdsa`, or a key generated at `~/.qoder/ssh/daytona_ed25519` |
+| Authentication | SSH key - `~/.ssh/id_ed25519\|id_rsa\|id_ecdsa`, or a key generated at `~/.qoder/ssh/daytona_ed25519` |
 | Name | `Daytona` |
 
 Only those four rows are saved, in `~/.qoder/daytona.json` (mode `600`):
@@ -39,13 +39,13 @@ whole file, which is how the tests avoid touching a real home.
 A Daytona workspace user is issued for **1,440 minutes (24 h)**. The app records
 when a token was saved and counts down from there:
 
-* `valid` — more than 60 minutes left;
-* `soon` — 60 minutes or less (finish the run you are in);
-* `expiring` — 10 minutes or less (do not start a long one);
-* `expired` — the countdown is over.
+* `valid` - more than 60 minutes left;
+* `soon` - 60 minutes or less (finish the run you are in);
+* `expiring` - 10 minutes or less (do not start a long one);
+* `expired` - the countdown is over.
 
 The countdown is a *hint*, and the code says so: only the server can actually
-reject an expired token. `daytona op=probe` is the test that matters — it opens a
+reject an expired token. `daytona op=probe` is the test that matters - it opens a
 real SSH connection, and the answer it gives is the truth.
 
 ### Rotating
@@ -55,7 +55,7 @@ Paste a new token on **Sandbox → Daytona connection** and press Save (or Enter
 
 1. writes the new user/host/port;
 2. resets `token.expires_at` to now + 1,440 minutes;
-3. appends a rotation entry — `{ replaced_suffix, replaced_at, set_suffix }` — and
+3. appends a rotation entry - `{ replaced_suffix, replaced_at, set_suffix }` - and
    keeps the last ten.
 
 "Confirm you replaced the right thing" is answered by four characters, not by
@@ -67,7 +67,7 @@ invalidate it for real, rotate or delete the workspace user in Daytona's console
 **Sandbox → Install / repair the sandbox**, or
 `daytona op=provision`, runs this checklist over SSH. Every step is idempotent, its
 output is read, and a step that prints `x=missing` is a failure even when ssh
-exited 0 — the command succeeded at reporting a missing tool, which is not the
+exited 0 - the command succeeded at reporting a missing tool, which is not the
 same as installing it.
 
 | Step | Installs | Required |
@@ -82,7 +82,7 @@ same as installing it.
 | `workspace` | `~/.anticodex/workspace` (git-initialised), `~/.qoder/skills`, `~/.codex/skills` | yes |
 | `report` | one summary block the page shows as the finished state | yes |
 
-A required step that fails stops the run — the remaining steps would be noise. An
+A required step that fails stops the run - the remaining steps would be noise. An
 optional one is reported and skipped, because the agent works without them.
 
 Provisioning refuses before it wastes a round trip: with no workspace it says so,
@@ -100,7 +100,7 @@ difference matters, so it is recorded properly:
 ```
 
 A filtered port **times out**. This connected in six milliseconds, from three
-different addresses, and then the peer closed with **zero bytes** — no `SSH-2.0`
+different addresses, and then the peer closed with **zero bytes** - no `SSH-2.0`
 greeting, which means sshd never spoke and the key was never offered. So:
 
 - not a firewall drop (that would be silence, not a fast close),
@@ -112,7 +112,7 @@ says exactly that, in those words, and points at the path that does work from he
 `DAYTONA_API_KEY` over REST.
 
 `ssh` still reports it as `kex_exchange_identification: Connection closed by remote
-host`, which is why the doctor exists — that one line is true of four different
+host`, which is why the doctor exists - that one line is true of four different
 faults.
 
 So the honest state of the Daytona path from *this* machine is:
@@ -124,7 +124,7 @@ So the honest state of the Daytona path from *this* machine is:
 | the SSH argv (port, key, timeouts, known-hosts) is right | that provisioning completes |
 | the failure is reported layer by layer, with what it is *not* | a real remote tool call |
 | the doctor distinguishes dns / tcp / refused / silent close (tests) | the REST path against a live key |
-| the agent loop, permissions and tools against a local target | — |
+| the agent loop, permissions and tools against a local target | - |
 
 Run one command from a network that allows outbound SSH:
 
@@ -155,11 +155,11 @@ one layer at a time and stops at the first failure:
 
 Three distinctions the report refuses to blur, because each one changes who fixes it:
 
-- **refused vs dropped** — an RST means something is listening and saying no; a
+- **refused vs dropped** - an RST means something is listening and saying no; a
   timeout means packets are swallowed. Different owners.
-- **silent close vs auth failure** — a socket closed before any banner is not a key
+- **silent close vs auth failure** - a socket closed before any banner is not a key
   problem, and the hint says so in those words.
-- **expired token vs unreachable host** — the token countdown is a field in the
+- **expired token vs unreachable host** - the token countdown is a field in the
   report, since both look like "it did not work".
 
 ## 5. How the agent uses it
@@ -171,7 +171,7 @@ transcript is unambiguous. `bash`, `read`, `write`, `edit`, `patch`, `list`,
 
 * commands run through the system `ssh` binary with `BatchMode=yes`, a pinned
   `known_hosts`, a connect timeout and no local `~/.ssh/config` interference;
-* file writes go base64 through stdin — `backit`-safe against `$`, backticks and
+* file writes go base64 through stdin - `backit`-safe against `$`, backticks and
   NUL in source code;
 * each session gets its own directory, `~/.anticodex/workspace/<session>`;
 * a failed command is a tool *result*, never an exception.

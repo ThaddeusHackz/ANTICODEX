@@ -49,7 +49,7 @@ export default function AdminPage() {
         <div className="auth-card spark">
           <Brand />
           <h2>Admin console</h2>
-          <p className="muted" style={{ marginTop: 0 }}>Restricted area — administrator credentials required.</p>
+          <p className="muted" style={{ marginTop: 0 }}>Restricted area - administrator credentials required.</p>
           <form onSubmit={login}>
             <Field label="Username"><input value={creds.username} onChange={(e) => setCreds({ ...creds, username: e.target.value })} required autoComplete="username" /></Field>
             <Field label="Password"><input type="password" value={creds.password} onChange={(e) => setCreds({ ...creds, password: e.target.value })} required autoComplete="current-password" /></Field>
@@ -101,7 +101,7 @@ export default function AdminPage() {
               <thead><tr><th>Event</th><th>Detail</th><th>When</th></tr></thead>
               <tbody>
                 {(stats.recent || []).slice(0, 12).map((a) => (
-                  <tr key={a.id}><td>{a.type}</td><td>{a.message || a.user_id || a.ip || '—'}</td><td>{a.at}</td></tr>
+                  <tr key={a.id}><td>{a.type}</td><td>{a.message || a.user_id || a.ip || '-'}</td><td>{a.at}</td></tr>
                 ))}
                 {(stats.recent || []).length === 0 && <tr><td colSpan={3}>No events yet</td></tr>}
               </tbody>
@@ -123,7 +123,7 @@ export default function AdminPage() {
             }}>Check owner account</button>
           </div>
           <p className="sub">Anyone here can sign in to the app and the desktop build with their email and
-            password. “Reset” sets a new password directly — no email needed, and it signs that user's other
+            password. “Reset” sets a new password directly - no email needed, and it signs that user's other
             devices out.</p>
           <table className="tbl">
             <thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Provider</th><th>Joined</th><th></th></tr></thead>
@@ -152,7 +152,7 @@ export default function AdminPage() {
                   </td>
                 </tr>
               ))}
-              {users.length === 0 && <tr><td colSpan={6}>No users yet — sign-up is open.</td></tr>}
+              {users.length === 0 && <tr><td colSpan={6}>No users yet - sign-up is open.</td></tr>}
             </tbody>
           </table>
         </div>

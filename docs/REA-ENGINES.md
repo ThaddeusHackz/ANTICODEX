@@ -1,7 +1,7 @@
 # REA's analysis engines
 
-REA is an MCP server with 207 tools. Most of them are pure Node — parsing, static
-analysis, evidence bookkeeping — and they work the moment the server is
+REA is an MCP server with 207 tools. Most of them are pure Node - parsing, static
+analysis, evidence bookkeeping - and they work the moment the server is
 registered. The tools that turn a *binary* back into *code* are not: a
 decompiler is a large third-party program, and REA's own doctor is explicit that
 it will not install one for you.
@@ -33,9 +33,9 @@ prevent.
 
 | Engine | Unlocks | Variable | Where the binary comes from |
 | --- | --- | --- | --- |
-| **Ghidra 12.1.x** | Native binaries — decompiler, xrefs, call graphs, data types. The general-purpose answer. | `GHIDRA_INSTALL_DIR` (extracted release dir) | `github.com/NationalSecurityAgency/ghidra/releases` (needs Java 21+) |
-| **JADX** | Android — APK/DEX back to Java sources. | `REA_JADX_MCP_JAR` (the `jadx-headless-mcp` 0.7.1 JAR) | `github.com/Samael-Z/jadx-headless-mcp/releases` |
-| **Wakaru 1.13+** | JavaScript — readable modules out of a minified bundle (`recover_javascript_sources`). | `REA_WAKARU_COMMAND` (absolute path, Linux x64 binary) | the Wakaru releases page — see REA's `docs/javascript-recovery.md#install-wakaru` |
+| **Ghidra 12.1.x** | Native binaries - decompiler, xrefs, call graphs, data types. The general-purpose answer. | `GHIDRA_INSTALL_DIR` (extracted release dir) | `github.com/NationalSecurityAgency/ghidra/releases` (needs Java 21+) |
+| **JADX** | Android - APK/DEX back to Java sources. | `REA_JADX_MCP_JAR` (the `jadx-headless-mcp` 0.7.1 JAR) | `github.com/Samael-Z/jadx-headless-mcp/releases` |
+| **Wakaru 1.13+** | JavaScript - readable modules out of a minified bundle (`recover_javascript_sources`). | `REA_WAKARU_COMMAND` (absolute path, Linux x64 binary) | the Wakaru releases page - see REA's `docs/javascript-recovery.md#install-wakaru` |
 | **IDA Pro** | Native, fastest decompiler, commercial licence. | `REA_IDA_MCP_CONFIG` (your IDA MCP registration JSON) | your IDA install + bridge |
 | **Kuna** | Native, proprietary. | `REA_KUNA_COMMAND` | the vendor |
 | **Hopper 5+** | Native, macOS only. | `HOPPER_LAUNCHER_PATH` | `hopperapp.com` |
@@ -49,11 +49,11 @@ too, so the app's engine list is not limited to what doctor happens to print.
 
 Applied and verified here:
 
-* `npx rea-agents@6.7.0 setup` applied — `~/.codex/config.toml` carries
+* `npx rea-agents@6.7.0 setup` applied - `~/.codex/config.toml` carries
   `[mcp_servers.rea]`, skill v42 installed;
 * registered **as the MCP server named `rea`** in the app (`stdio:rea`), real
   handshake: **207 tools**, protocol `2025-06-18`;
-* Qoder's own MCP settings now carry the same server — `~/.qoder/settings.json`:
+* Qoder's own MCP settings now carry the same server - `~/.qoder/settings.json`:
 
   ```json
   { "mcpServers": { "rea": { "command": "npx", "args": ["-y", "rea-agents@6.7.0", "mcp"] } } }
@@ -88,7 +88,7 @@ Ghidra is the best first choice: one install covers the common case.
 # 1. Java 21+ (Ghidra refuses to start without it)
 java -version           # macOS: brew install openjdk@21 ; Debian/Ubuntu: sudo apt install openjdk-21-jdk
 
-# 2. Ghidra 12.1.x — download and unzip the PUBLIC release
+# 2. Ghidra 12.1.x - download and unzip the PUBLIC release
 mkdir -p ~/tools && cd ~/tools
 unzip ~/Downloads/ghidra_12.1*_PUBLIC.zip
 export GHIDRA_INSTALL_DIR="$HOME/tools/ghidra_12.1_PUBLIC"     # must be the extracted dir
@@ -100,11 +100,11 @@ npx -y rea-agents@6.7.0 doctor --format json | grep -A2 ghidra
 
 Then make the variable permanent **for the process that spawns REA**:
 
-* **Windows** — `setx GHIDRA_INSTALL_DIR C:\tools\ghidra_12.1_PUBLIC`, then sign
+* **Windows** - `setx GHIDRA_INSTALL_DIR C:\tools\ghidra_12.1_PUBLIC`, then sign
   out and back in (a new shell inherits it; an app launched from the old one
   does not).
-* **Linux** — put the `export` in `~/.profile` and log back in.
-* **macOS GUI apps** (the packaged ANTICODEX) — they do **not** read your shell
+* **Linux** - put the `export` in `~/.profile` and log back in.
+* **macOS GUI apps** (the packaged ANTICODEX) - they do **not** read your shell
   profile. Either `launchctl setenv GHIDRA_INSTALL_DIR /Users/you/tools/ghidra_12.1_PUBLIC`
   before launching, or start the app from a terminal with the variable set.
 
