@@ -23,9 +23,15 @@ Harness Desktop · V3Code IDE · Chat Workspace · Agent Studio · GROK BOT · C
 
 ---
 
-## Interface Overview
+## Interface Gallery (Real Live 2x Captures)
 
-Every ANTICODEX surface shares one Node bridge (`api/bridge.js`), one obsidian design token system, and one approval policy.
+Every ANTICODEX surface shares one Node bridge (`api/bridge.js`), one obsidian & stone design token system, and one approval policy. All five screenshots below are captured directly from the live app via Playwright (`scripts/capture-screenshots.mjs`).
+
+<img src="web/public/landing/app-landing.png" alt="ANTICODEX Website: editorial landing page and product showcase" width="100%" />
+
+<sub><strong>Website &amp; Public Landing:</strong> Editorial stone &amp; obsidian launch surface with live product preview and direct OS downloads.</sub>
+
+<br />
 
 <table>
   <tr>
@@ -37,12 +43,22 @@ Every ANTICODEX surface shares one Node bridge (`api/bridge.js`), one obsidian d
     <td width="50%">
       <img src="web/public/landing/app-chat.png" alt="ANTICODEX Chat Workspace: unified monochrome icon rail, multi-model picker, and focused composer" width="100%" />
       <br />
-      <sub><strong>Chat Workspace &amp; Agent Studio:</strong> Multi-model streaming across 28 endpoints, reasoning blocks, web search citations, memory, and 45,762 indexed skills.</sub>
+      <sub><strong>Chat Workspace:</strong> Multi-model streaming across 28 endpoints, reasoning traces, web search citations, and focused keyboard-first composer.</sub>
+    </td>
+  </tr>
+  <tr>
+    <td width="50%">
+      <img src="web/public/landing/app-agent.png" alt="ANTICODEX Agent Studio: plans, project memory, 45,762 skills, and live tool log" width="100%" />
+      <br />
+      <sub><strong>Agent Studio:</strong> Plans, persistent project memory (<code>ANTICODEX.md</code>), 45,762 searchable skills, MCP tools, and live execution log.</sub>
+    </td>
+    <td width="50%">
+      <img src="web/public/landing/app-grokbot.png" alt="ANTICODEX GROK BOT: redesigned obsidian local-first AI messenger with Grokkit mascot" width="100%" />
+      <br />
+      <sub><strong>ANTICODEX GROK BOT:</strong> Standalone obsidian messenger where every chat is a real bot on your key with persistent memory and Grokkit mascot.</sub>
     </td>
   </tr>
 </table>
-
-<sub>Refresh live 2x captures of Website, Chat, V3Code IDE, Agent Studio, and GROK BOT anytime via <code>node scripts/capture-screenshots.mjs</code> or the <code>Capture UI screenshots</code> GitHub Action.</sub>
 
 ---
 
@@ -211,7 +227,7 @@ Full history: **[CHANGELOG.md](CHANGELOG.md)**
 
 | Version | Highlights |
 |---|---|
-| **3.2.1** | ANTICODEX Harness & V3Code IDE naming, macOS/Windows/Linux boot-smoke gates, Composio MCP 1-click key forwarding, PowerShell/Bash CLI & SDK installers, `anticodex serve`, sharded skill atlas |
+| **3.2.1** | ANTICODEX Harness & V3Code IDE naming, macOS/Windows/Linux boot-smoke gates, Composio MCP 1-click key forwarding, PowerShell/Bash CLI & SDK installers, `anticodex serve`, sharded skill atlas, 57/57 green release with 23 assets + `SHA256SUMS.txt` |
 | **3.2.0** | Standalone GROK BOT messenger, v4 brand mark, account-free IDE, atomic release pipeline |
 | **3.1.x** | Standalone IDE app, `anticodex grok` CLI, zero sign-in wall on local apps, desktop email accounts |
 | **3.0.0** | Agent Teams, Sites, Monaco editor, MCP owner isolation |
