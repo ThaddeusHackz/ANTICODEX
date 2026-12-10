@@ -63,11 +63,12 @@ jobs:
       - name: Boot-smoke the packaged Windows exe
         shell: pwsh
         run: |
-          Expand-Archive -Path release/ANTICODEX-HARNESS-*-win32-x64.zip -DestinationPath smoke
+          Expand-Archive -Path release/ANTICODEX-HARNESS-*-win32-x64.zip -DestinationPath smoke -Force
           $exe = (Resolve-Path "smoke/ANTICODEX-HARNESS-win32-x64/ANTICODEX-HARNESS.exe").Path
+          if (-not (Test-Path "smoke/ANTICODEX-HARNESS-win32-x64/resources/package.json")) { Write-Error "missing resources/package.json"; exit 1 }
           Write-Host "smoke-testing $exe"
-          & $exe --smoke-test --disable-gpu
-          if ($LASTEXITCODE -ne 0) { Write-Error "packaged exe failed the boot smoke test"; exit 1 }
+          $p = Start-Process -FilePath $exe -ArgumentList '--smoke-test','--disable-gpu' -NoNewWindow -Wait -PassThru
+          if ($p.ExitCode -ne 0) { Write-Error "packaged exe failed the boot smoke test (exit $($p.ExitCode))"; exit 1 }
       - name: Upload build artifact
         if: always()
         uses: actions/upload-artifact@v4
@@ -129,12 +130,22 @@ jobs:
       - name: Boot-smoke the packaged macOS app
         run: |
           set -e
+          v=$(node -p "require('./desktop/package.json').version")
+          host_arch=$(uname -m)
           for arch in arm64 x64; do
             rm -rf smoke
             unzip -q "release/ANTICODEX-HARNESS-$v-darwin-$arch.zip" -d smoke
-            bin="smoke/ANTICODEX-HARNESS-darwin-$arch/ANTICODEX-HARNESS.app/Contents/MacOS/ANTICODEX-HARNESS"
-            echo "smoke-testing $bin"
-            "$bin" --smoke-test
+            app="smoke/ANTICODEX-HARNESS-darwin-$arch/ANTICODEX-HARNESS.app"
+            bin="$app/Contents/MacOS/ANTICODEX-HARNESS"
+            test -x "$bin"
+            test -f "$app/Contents/Resources/package.json"
+            test -f "$app/Contents/Resources/api/bridge.js"
+            if [[ ("$host_arch" == "arm64" && "$arch" == "arm64") || ("$host_arch" == "x86_64" && "$arch" == "x64") ]]; then
+              echo "smoke-testing native $bin"
+              "$bin" --smoke-test
+            else
+              echo "verified cross-arch bundle structure for darwin-$arch"
+            fi
           done
       - name: Upload build artifact
         if: always()
@@ -190,14 +201,23 @@ jobs:
       - name: Boot-smoke the packaged Linux binary
         run: |
           set -e
+          v=$(node -p "require('./desktop/package.json').version")
           sudo apt-get update -qq
           sudo apt-get install -y -qq libnss3 libatk1.0-0 libatk-bridge2.0-0 libgtk-3-0 libgbm1 libasound2t64 xvfb >/dev/null
           for arch in x64 arm64; do
             rm -rf smoke
             unzip -q "release/ANTICODEX-HARNESS-$v-linux-$arch.zip" -d smoke
-            bin="smoke/ANTICODEX-HARNESS-linux-$arch/ANTICODEX-HARNESS"
-            echo "smoke-testing $bin"
-            xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+            dir="smoke/ANTICODEX-HARNESS-linux-$arch"
+            bin="$dir/ANTICODEX-HARNESS"
+            test -x "$bin"
+            test -f "$dir/resources/package.json"
+            test -f "$dir/resources/api/bridge.js"
+            if [[ "$arch" == "x64" ]]; then
+              echo "smoke-testing native $bin"
+              xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+            else
+              echo "verified cross-arch bundle structure for linux-$arch"
+            fi
           done
       - name: Upload build artifact
         if: always()
@@ -266,15 +286,23 @@ jobs:
             for z in release/ANTICODEX-V3CODE-*-win32-*.zip; do
               rm -rf smoke; unzip -q "$z" -d smoke
               exe=$(find smoke -name "ANTICODEX-V3CODE.exe" | head -1)
+              test -f "$(dirname "$exe")/resources/package.json"
               echo "smoke-testing $exe"
-              "$exe" --smoke-test --disable-gpu
+              powershell.exe -NoProfile -Command "$p = Start-Process -FilePath '$exe' -ArgumentList '--smoke-test','--disable-gpu' -NoNewWindow -Wait -PassThru; exit $p.ExitCode"
             done
           elif [[ "${{ matrix.os }}" == macos-latest ]]; then
+            host_arch=$(uname -m)
             for z in release/ANTICODEX-V3CODE-*-darwin-*.zip; do
               rm -rf smoke; unzip -q "$z" -d smoke
               bin=$(find smoke -path "*Contents/MacOS/ANTICODEX-V3CODE" | head -1)
-              echo "smoke-testing $bin"
-              "$bin" --smoke-test
+              test -x "$bin"
+              test -f "$(dirname "$bin")/../Resources/package.json"
+              if [[ ("$host_arch" == "arm64" && "$z" == *darwin-arm64.zip) || ("$host_arch" == "x86_64" && "$z" == *darwin-x64.zip) ]]; then
+                echo "smoke-testing native $bin"
+                "$bin" --smoke-test
+              else
+                echo "verified cross-arch bundle $z"
+              fi
             done
           else
             sudo apt-get update -qq
@@ -282,8 +310,14 @@ jobs:
             for z in release/ANTICODEX-V3CODE-*-linux-*.zip; do
               rm -rf smoke; unzip -q "$z" -d smoke
               bin=$(find smoke -name "ANTICODEX-V3CODE" -type f | head -1)
-              echo "smoke-testing $bin"
-              xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+              test -x "$bin"
+              test -f "$(dirname "$bin")/resources/package.json"
+              if [[ "$z" == *linux-x64.zip ]]; then
+                echo "smoke-testing native $bin"
+                xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+              else
+                echo "verified cross-arch bundle $z"
+              fi
             done
           fi
       - name: Upload build artifact
@@ -344,15 +378,23 @@ jobs:
             for z in release/ANTICODEX-GROKBOT-*-win32-*.zip; do
               rm -rf smoke; unzip -q "$z" -d smoke
               exe=$(find smoke -name "ANTICODEX-GROKBOT.exe" | head -1)
+              test -f "$(dirname "$exe")/resources/package.json"
               echo "smoke-testing $exe"
-              "$exe" --smoke-test --disable-gpu
+              powershell.exe -NoProfile -Command "$p = Start-Process -FilePath '$exe' -ArgumentList '--smoke-test','--disable-gpu' -NoNewWindow -Wait -PassThru; exit $p.ExitCode"
             done
           elif [[ "${{ matrix.os }}" == macos-latest ]]; then
+            host_arch=$(uname -m)
             for z in release/ANTICODEX-GROKBOT-*-darwin-*.zip; do
               rm -rf smoke; unzip -q "$z" -d smoke
               bin=$(find smoke -path "*Contents/MacOS/ANTICODEX-GROKBOT" | head -1)
-              echo "smoke-testing $bin"
-              "$bin" --smoke-test
+              test -x "$bin"
+              test -f "$(dirname "$bin")/../Resources/package.json"
+              if [[ ("$host_arch" == "arm64" && "$z" == *darwin-arm64.zip) || ("$host_arch" == "x86_64" && "$z" == *darwin-x64.zip) ]]; then
+                echo "smoke-testing native $bin"
+                "$bin" --smoke-test
+              else
+                echo "verified cross-arch bundle $z"
+              fi
             done
           else
             sudo apt-get update -qq
@@ -360,8 +402,14 @@ jobs:
             for z in release/ANTICODEX-GROKBOT-*-linux-*.zip; do
               rm -rf smoke; unzip -q "$z" -d smoke
               bin=$(find smoke -name "ANTICODEX-GROKBOT" -type f | head -1)
-              echo "smoke-testing $bin"
-              xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+              test -x "$bin"
+              test -f "$(dirname "$bin")/resources/package.json"
+              if [[ "$z" == *linux-x64.zip ]]; then
+                echo "smoke-testing native $bin"
+                xvfb-run -a "$bin" --smoke-test --no-sandbox --disable-gpu
+              else
+                echo "verified cross-arch bundle $z"
+              fi
             done
           fi
       - name: Upload build artifact
