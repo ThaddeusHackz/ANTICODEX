@@ -32,6 +32,9 @@ function printBanner(out, tagline) {
 }
 if(args.length===1 && ['--version','-V'].includes(args[0])){
   console.log(JSON.parse(readFileSync(new URL('../package.json',import.meta.url),'utf8')).version);
+}else if(args[0]==='serve' || args[0]==='start'){
+  printBanner((s)=>process.stdout.write(s+'\n'), 'starting local bridge and web workspace');
+  await import('../server.mjs');
 }else if(args[0]==='doctor'){
   const json=args.includes('--json');
   if(args.slice(1).some(a=>a!=='--json')){console.error('Usage: anticodex doctor [--json]');process.exitCode=2;}

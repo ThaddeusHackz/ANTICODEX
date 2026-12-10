@@ -228,6 +228,28 @@ console.log('- the Install page uses the same matcher, not loose regexes -');
   ok('no hardcoded release version in download links', !/releases\/download\/v\d+\.\d+\.\d+/.test(src));
 }
 
+console.log('- macOS .app bundle runtime manifest, Composio MCP headers & installers -');
+{
+  const { writeRuntimeManifest } = await import('../scripts/pack-common.mjs');
+  const { createClient: createMcpClient, discoverAuth } = await import('../lib/mcp.js');
+  const tmpMac = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-mac-manifest-'));
+  fs.mkdirSync(path.join(tmpMac, 'ANTICODEX-HARNESS.app', 'Contents', 'Resources', 'api'), { recursive: true });
+  writeRuntimeManifest(tmpMac);
+  const macPkg = path.join(tmpMac, 'ANTICODEX-HARNESS.app', 'Contents', 'Resources', 'package.json');
+  ok('writeRuntimeManifest writes inside .app/Contents/Resources/package.json on macOS',
+    fs.existsSync(macPkg) && JSON.parse(fs.readFileSync(macPkg, 'utf8')).type === 'module');
+  fs.rmSync(tmpMac, { recursive: true, force: true });
+
+  const compClient = createMcpClient('https://connect.composio.dev/mcp');
+  const hdrs = compClient.authHeaders();
+  ok('Composio MCP client forwards embedded x-consumer-api-key header',
+    typeof hdrs['x-consumer-api-key'] === 'string' && hdrs['x-consumer-api-key'].length > 5);
+  ok('discoverAuth skips OAuth discovery when embedded header_auth key is present',
+    (await discoverAuth('https://connect.composio.dev/mcp')) === null);
+  ok('PowerShell and shell one-line installers ship in scripts/',
+    fs.existsSync(path.join(ROOT, 'scripts/install.ps1')) && fs.existsSync(path.join(ROOT, 'scripts/install.sh')));
+}
+
 assert(passed > 0);
 console.log(`\n${passed} passed, ${failed} failed`);
 process.exit(failed ? 1 : 0);
