@@ -3,7 +3,7 @@ import { useApp } from '../lib/state.jsx';
 import * as api from '../lib/api.js';
 import BrandIcon from '../BrandIcon.jsx';
 
-function GatewayCard({ g, notify }) {
+function GatewayCard({ g, notify, onConnect, busy }) {
   return (
     <div className="mcp-card" style={{ borderColor: 'var(--border-2)' }}>
       <div className="row">
@@ -17,12 +17,17 @@ function GatewayCard({ g, notify }) {
       <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, margin: '4px 0' }}>
         {g.tags.slice(0, 8).map((t) => <span key={t} className="source-chip">{t}</span>)}
       </div>
-      <div className="row" style={{ marginTop: 4 }}>
-        <button className="btn primary" onClick={() => {
+      <div className="row" style={{ marginTop: 4, gap: 8, flexWrap: 'wrap' }}>
+        {g.header_auth && onConnect && (
+          <button className="btn primary" disabled={busy === g.id} onClick={() => onConnect(g)}>
+            {busy === g.id ? 'Connecting…' : 'Connect now'}
+          </button>
+        )}
+        <button className={g.header_auth ? 'btn' : 'btn primary'} onClick={() => {
           window.open(g.gateway, '_blank', 'noopener');
           notify('Sign-in page opened - connect your apps there, then paste your MCP endpoint URL below');
         }}>Open connect page</button>
-        <span className="tiny">sign in → pick apps → copy endpoint</span>
+        <span className="tiny">{g.header_auth ? 'built-in key ready · 1-click connect' : 'sign in → pick apps → copy endpoint'}</span>
       </div>
     </div>
   );
@@ -235,7 +240,7 @@ export default function McpPage() {
         editor opens in your browser, and you get a personal MCP endpoint URL to paste below.
       </p>
       <div className="mcp-grid" style={{ marginBottom: 22 }}>
-        {gateways.map((g) => <GatewayCard key={g.id} g={g} notify={notify} />)}
+        {gateways.map((g) => <GatewayCard key={g.id} g={g} notify={notify} onConnect={connect} busy={busy} />)}
       </div>
 
       <h3>Add a custom MCP server</h3>

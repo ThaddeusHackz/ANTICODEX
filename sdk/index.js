@@ -2,7 +2,7 @@ export class AnticodexError extends Error {
   constructor(code,status=0){ super(`ANTICODEX ${code}${status ? ` (HTTP ${status})` : ''}`);this.name='AnticodexError';this.code=code;this.status=status; }
 }
 export function createClient({baseUrl='http://127.0.0.1:8787',getToken,fetchImpl=globalThis.fetch,timeoutMs=15000}={}) {
-  const u=new URL(baseUrl); const loop=['localhost','127.0.0.1','[::1]'].includes(u.hostname);
+  const u=new URL(String(baseUrl || '').trim().replace(/\/+$/, '') || 'http://127.0.0.1:8787'); const loop=['localhost','127.0.0.1','[::1]'].includes(u.hostname);
   if((u.protocol!=='https:' && !(loop && u.protocol==='http:')) || u.username || u.password || u.pathname!=='/' || u.search || u.hash)throw new TypeError('Use an HTTPS origin, or HTTP on loopback.');
   if(!Number.isSafeInteger(timeoutMs)||timeoutMs<1||timeoutMs>300000)throw new TypeError('Invalid timeout');
   async function req(action,args,{signal}={}){
