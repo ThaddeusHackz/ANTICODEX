@@ -135,11 +135,12 @@ jobs:
           for arch in arm64 x64; do
             rm -rf smoke
             unzip -q "release/ANTICODEX-HARNESS-$v-darwin-$arch.zip" -d smoke
-            app="smoke/ANTICODEX-HARNESS-darwin-$arch/ANTICODEX-HARNESS.app"
-            bin="$app/Contents/MacOS/ANTICODEX-HARNESS"
+            bin=$(find smoke -path "*Contents/MacOS/ANTICODEX-HARNESS" -type f | head -1)
+            res="$(dirname "$bin")/../Resources"
+            test -n "$bin"
             test -x "$bin"
-            test -f "$app/Contents/Resources/package.json"
-            test -f "$app/Contents/Resources/api/bridge.js"
+            test -f "$res/package.json"
+            test -f "$res/api/bridge.js"
             if [[ ("$host_arch" == "arm64" && "$arch" == "arm64") || ("$host_arch" == "x86_64" && "$arch" == "x64") ]]; then
               echo "smoke-testing native $bin"
               "$bin" --smoke-test
@@ -288,7 +289,7 @@ jobs:
               exe=$(find smoke -name "ANTICODEX-V3CODE.exe" | head -1)
               test -f "$(dirname "$exe")/resources/package.json"
               echo "smoke-testing $exe"
-              powershell.exe -NoProfile -Command "$p = Start-Process -FilePath '$exe' -ArgumentList '--smoke-test','--disable-gpu' -NoNewWindow -Wait -PassThru; exit $p.ExitCode"
+              node -e "const r = require('child_process').spawnSync(process.argv[1], ['--smoke-test', '--disable-gpu'], { stdio: 'inherit' }); process.exit(r.status ?? 1);" "$exe"
             done
           elif [[ "${{ matrix.os }}" == macos-latest ]]; then
             host_arch=$(uname -m)
@@ -380,7 +381,7 @@ jobs:
               exe=$(find smoke -name "ANTICODEX-GROKBOT.exe" | head -1)
               test -f "$(dirname "$exe")/resources/package.json"
               echo "smoke-testing $exe"
-              powershell.exe -NoProfile -Command "$p = Start-Process -FilePath '$exe' -ArgumentList '--smoke-test','--disable-gpu' -NoNewWindow -Wait -PassThru; exit $p.ExitCode"
+              node -e "const r = require('child_process').spawnSync(process.argv[1], ['--smoke-test', '--disable-gpu'], { stdio: 'inherit' }); process.exit(r.status ?? 1);" "$exe"
             done
           elif [[ "${{ matrix.os }}" == macos-latest ]]; then
             host_arch=$(uname -m)
