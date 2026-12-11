@@ -1,13 +1,13 @@
 // ANTICODEX v4 Modular API Gateway
 // Mounted at /api/v4 across Vercel serverless, server.mjs, Harness, V3Code IDE,
-// and GROK BOT. Keeps new universal tools, Infron/failover routing, Harness,
-// V3Code Context Bridge, and auth diagnostics cleanly modular.
+// and GROK BOT.
 
 import { json, readBody } from '../lib/util.js';
 import { VERSION, getKeyCandidates, getKeyStatusMap, parseEnvBlock, CATALOG } from '../lib/keys.js';
 import { UNIVERSAL_TOOLS, serviceHubStatus, universalToolDefs, runUniversalTool } from '../lib/universal-tools.js';
 import { userKeyMap } from '../lib/store.js';
 import * as authx from '../lib/authx.js';
+import { HARNESS_MODES, REMOTE_TARGETS, inspectWorkspace, createGoalWorkflow, listGoalWorkflows, advanceGoalPhase } from '../lib/harness-ade.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -42,35 +42,17 @@ async function chatWithFailover({ provider = 'openai', model, messages = [], sys
     try {
       const res = await fetch(spec.url, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          Authorization: `Bearer ${cands[i]}`
-        },
-        body: JSON.stringify({
-          model: model || spec.defModel,
-          messages: msgs,
-          ...(temperature != null ? { temperature } : {}),
-          ...(max_tokens != null ? { max_tokens } : {})
-        }),
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${cands[i]}` },
+        body: JSON.stringify({ model: model || spec.defModel, messages: msgs, ...(temperature != null ? { temperature } : {}), ...(max_tokens != null ? { max_tokens } : {}) }),
         signal: AbortSignal.timeout(30000)
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok) {
-        const content = data?.choices?.[0]?.message?.content || '';
-        return {
-          ok: true,
-          provider,
-          model: data.model || model || spec.defModel,
-          key_slot: i === 0 ? 'primary' : 'fallback',
-          content,
-          usage: data.usage || null
-        };
+        return { ok: true, provider, model: data.model || model || spec.defModel, key_slot: i === 0 ? 'primary' : 'fallback', content: data?.choices?.[0]?.message?.content || '', usage: data.usage || null };
       }
       lastErr = `${provider} HTTP ${res.status}: ${data?.error?.message || 'error'}`;
       if (![401, 402, 429].includes(res.status)) break;
-    } catch (e) {
-      lastErr = String(e?.message || e);
-    }
+    } catch (e) { lastErr = String(e?.message || e); }
   }
   return { ok: false, provider, error: lastErr };
 }
@@ -86,33 +68,17 @@ export default async function handler(req, res) {
 
   if (action === 'status' || action === 'health') {
     const services = serviceHubStatus(keys);
-    return json(res, 200, {
-      ok: true,
-      version: VERSION,
-      services_total: services.length,
-      services_configured: services.filter((s) => s.configured).length,
-      key_flags: getKeyStatusMap(keys)
-    });
+    return json(res, 200, { ok: true, version: VERSION, services_total: services.length, services_configured: services.filter((s) => s.configured).length, key_flags: getKeyStatusMap(keys) });
   }
 
   if (action === 'universal_tools') {
     const op = String(body.op || 'status');
     if (op === 'status') {
       const services = serviceHubStatus(keys);
-      return json(res, 200, {
-        ok: true,
-        total: services.length,
-        configured_count: services.filter((s) => s.configured).length,
-        services,
-        key_flags: getKeyStatusMap(keys)
-      });
+      return json(res, 200, { ok: true, total: services.length, configured_count: services.filter((s) => s.configured).length, services, key_flags: getKeyStatusMap(keys) });
     }
     if (op === 'list' || op === 'schemas') {
-      return json(res, 200, {
-        ok: true,
-        tools: UNIVERSAL_TOOLS,
-        schemas: universalToolDefs(keys, { configuredOnly: Boolean(body.configured_only) })
-      });
+      return json(res, 200, { ok: true, tools: UNIVERSAL_TOOLS, schemas: universalToolDefs(keys, { configuredOnly: Boolean(body.configured_only) }) });
     }
     if (op === 'parse_env') {
       const parsed = parseEnvBlock(body.text || '');
@@ -124,10 +90,17 @@ export default async function handler(req, res) {
       if (!name) return json(res, 400, { ok: false, error: 'tool name required' });
       return json(res, 200, await runUniversalTool(name, body.args || {}, keys));
     }
-    if (op === 'chat_failover') {
-      return json(res, 200, await chatWithFailover(body, keys));
-    }
+    if (op === 'chat_failover') return json(res, 200, await chatWithFailover(body, keys));
     return json(res, 400, { ok: false, error: `unknown universal_tools op: ${op}` });
+  }
+
+  if (action === 'harness') {
+    const op = String(body.op || 'status');
+    if (op === 'status') return json(res, 200, { ok: true, modes: HARNESS_MODES, targets: REMOTE_TARGETS, workspace: inspectWorkspace(body.workspace || process.cwd()), tasks: listGoalWorkflows() });
+    if (op === 'create_goal') return json(res, 200, createGoalWorkflow(body));
+    if (op === 'advance_phase') return json(res, 200, advanceGoalPhase(body.task_id, body.phase_id, body.status, body.summary));
+    if (op === 'inspect') return json(res, 200, inspectWorkspace(body.workspace || process.cwd()));
+    return json(res, 400, { ok: false, error: `unknown harness op: ${op}` });
   }
 
   return json(res, 404, { ok: false, error: `unknown v4 action: ${action}` });

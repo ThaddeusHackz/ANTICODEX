@@ -3,6 +3,7 @@ import { useApp } from '../lib/state.jsx';
 import * as api from '../lib/api.js';
 import { Facts, StatusPill, Modal } from '../ui.jsx';
 import EcosystemHub from '../components/EcosystemHub.jsx';
+import HarnessWorkbench from '../components/HarnessWorkbench.jsx';
 
 const STATES = {
   pending: { label: 'queued', pill: '' },
@@ -242,6 +243,10 @@ export default function AgentPage() {
             </div>
           )}
         </div>
+      </div>
+
+      <div style={{ marginTop: 18 }}>
+        <HarnessWorkbench onSelectPrompt={(p) => { setInput(p); notify('Harness goal loaded'); }} />
       </div>
 
       <div style={{ marginTop: 18 }}>

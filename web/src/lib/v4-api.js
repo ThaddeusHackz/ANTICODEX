@@ -5,13 +5,8 @@ async function callV4(action, payload = {}) {
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem('acx_token') || '' : '';
   const headers = { 'Content-Type': 'application/json' };
   if (token) headers.Authorization = `Bearer ${token}`;
-  const res = await fetch('/api/v4', {
-    method: 'POST',
-    headers,
-    body: JSON.stringify({ action, ...payload })
-  });
-  const data = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
-  return data;
+  const res = await fetch('/api/v4', { method: 'POST', headers, body: JSON.stringify({ action, ...payload }) });
+  return res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
 }
 
 export const v4 = {
@@ -22,5 +17,11 @@ export const v4 = {
     run: (name, args = {}) => callV4('universal_tools', { op: 'run', name, args }),
     parseEnv: (text) => callV4('universal_tools', { op: 'parse_env', text }),
     chatFailover: (opts) => callV4('universal_tools', { op: 'chat_failover', ...opts })
+  },
+  harness: {
+    status: (workspace) => callV4('harness', { op: 'status', workspace }),
+    createGoal: (opts) => callV4('harness', { op: 'create_goal', ...opts }),
+    advancePhase: (task_id, phase_id, status = 'done', summary = '') => callV4('harness', { op: 'advance_phase', task_id, phase_id, status, summary }),
+    inspect: (workspace) => callV4('harness', { op: 'inspect', workspace })
   }
 };
