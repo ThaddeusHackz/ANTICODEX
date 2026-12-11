@@ -23,5 +23,12 @@ export const v4 = {
     createGoal: (opts) => callV4('harness', { op: 'create_goal', ...opts }),
     advancePhase: (task_id, phase_id, status = 'done', summary = '') => callV4('harness', { op: 'advance_phase', task_id, phase_id, status, summary }),
     inspect: (workspace) => callV4('harness', { op: 'inspect', workspace })
+  },
+  v3code: {
+    status: () => callV4('v3code', { op: 'status' }),
+    structure: (file, workspace) => callV4('v3code', { op: 'structure', file, workspace }),
+    references: (symbol, workspace, limit = 40) => callV4('v3code', { op: 'references', symbol, workspace, limit }),
+    search: (query, workspace, limit = 16) => callV4('v3code', { op: 'search', query, workspace, limit }),
+    saveNote: (key, text) => callV4('v3code', { op: 'save_note', key, text })
   }
 };
