@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// ANTICODEX local server: static SPA + /api/bridge. Also powers the desktop app
-// and the sandbox preview. Bind 0.0.0.0 so live previews work.
+// ANTICODEX local server: static SPA + /api/bridge + /api/v4. Also powers the
+// desktop app and sandbox preview. Bind 0.0.0.0 so live previews work.
 
 import http from 'node:http';
 import fs from 'node:fs';
@@ -23,16 +23,20 @@ const MIME = {
 };
 
 const bridge = (await import(pathToFileURL(path.join(__dirname, 'api', 'bridge.js')))).default;
+const v4Bridge = (await import(pathToFileURL(path.join(__dirname, 'api', 'v4.js')))).default;
 
 const server = http.createServer(async (req, res) => {
   const url = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
 
+  if (url.pathname === '/api/v4' || url.pathname.startsWith('/api/v4/')) {
+    req.url = url.pathname + url.search;
+    return v4Bridge(req, res);
+  }
   if (url.pathname.startsWith('/api/')) {
     req.url = url.pathname + url.search;
     return bridge(req, res);
   }
 
-  // SPA static serving with history-fallback.
   let filePath = path.join(WEB_DIST, decodeURIComponent(url.pathname));
   if (!filePath.startsWith(WEB_DIST)) {
     res.writeHead(403); return res.end('forbidden');
@@ -48,10 +52,6 @@ const server = http.createServer(async (req, res) => {
   const type = MIME[ext] || 'application/octet-stream';
   const headers = { 'Content-Type': type, 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' };
 
-  // Compress the things that are big and textual. The skill atlas index is 2 MB of
-  // JSON and 0.28 MB gzipped - on a phone over a hotspot that is the difference
-  // between the Skills page appearing and not. Streamed, so a large body never sits
-  // in memory; below 1 KB the framing costs more than it saves.
   const compressible = /\.(json|js|css|svg|txt|webmanifest|map)$/.test(ext) || type.startsWith('text/');
   const accept = String(req.headers['accept-encoding'] || '');
   const encoding = !compressible ? null : /\bbr\b/.test(accept) ? 'br' : /\bgzip\b/.test(accept) ? 'gzip' : null;
@@ -70,8 +70,6 @@ const server = http.createServer(async (req, res) => {
     ? zlib.createBrotliCompress({ params: { [zlib.constants.BROTLI_PARAM_QUALITY]: 5, [zlib.constants.BROTLI_PARAM_SIZE_HINT]: size } })
     : zlib.createGzip({ level: 6 });
   const stream = fs.createReadStream(filePath).pipe(coder);
-  // A truncated gzip stream is worse than no compression: if the client hangs up
-  // mid-body, drop the pipe instead of writing to a dead socket.
   stream.on('error', () => { try { res.destroy(); } catch { /* gone */ } });
   res.on('close', () => { try { stream.destroy(); } catch { /* gone */ } });
   stream.pipe(res);
@@ -83,5 +81,5 @@ function fallbackPage() {
 }
 
 server.listen(PORT, HOST, () => {
-  console.log(`ANTICODEX server → http://${HOST}:${PORT}`);
+  console.log(`ANTICODEX server -> http://${HOST}:${PORT}`);
 });

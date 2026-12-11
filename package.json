@@ -2,7 +2,7 @@
   "name": "anticodex",
   "version": "3.2.1",
   "private": true,
-  "description": "ANTICODEX — universal AI workspace: chat, code agents, MCP connectors, image/video generation, computer-use. Chat-class UI with Claude-class agents.",
+  "description": "ANTICODEX - universal AI workspace: chat, code agents, MCP connectors, image/video generation, computer-use. Chat-class UI with Claude-class agents.",
   "type": "module",
   "scripts": {
     "dev": "node server.mjs",
@@ -10,7 +10,7 @@
     "build": "npm run build --prefix web",
     "build:web": "npm run build --prefix web",
     "start": "node server.mjs",
-    "test": "node scripts/run-tests.mjs tests/test-api.mjs tests/test-auth.mjs tests/test-web.mjs tests/test-web-mount.mjs tests/test-import-config.mjs tests/test-mcp-stdio.mjs tests/test-workspace.mjs tests/test-workspace-fs.mjs tests/test-skills.mjs tests/test-egress.mjs tests/test-artifacts.mjs tests/test-brands.mjs tests/test-studios.mjs tests/test-streaming.mjs tests/test-rea.mjs tests/test-atlas.mjs tests/test-fast.mjs tests/test-sandbox.mjs tests/test-remote.mjs tests/test-desktop.mjs tests/test-qoder.mjs tests/test-pwa.mjs tests/test-agent.mjs tests/test-a11y.mjs tests/test-cli.mjs tests/test-grok.mjs tests/test-grokbot.mjs tests/test-desktop-accounts.mjs tests/test-uicore.mjs tests/test-qoder-catalog.mjs tests/test-ui27.mjs tests/test-qoder-atlas.mjs tests/test-codex-parity.mjs tests/test-qoder-ladder.mjs tests/test-owner-bootstrap.mjs tests/test-v3.mjs tests/test-v3-ui.mjs tests/test-releases.mjs tests/test-smoke.mjs tests/test-net-guard.mjs tests/test-login-guard.mjs",
+    "test": "node scripts/run-tests.mjs tests/test-api.mjs tests/test-auth.mjs tests/test-web.mjs tests/test-web-mount.mjs tests/test-import-config.mjs tests/test-mcp-stdio.mjs tests/test-workspace.mjs tests/test-workspace-fs.mjs tests/test-skills.mjs tests/test-egress.mjs tests/test-artifacts.mjs tests/test-brands.mjs tests/test-studios.mjs tests/test-streaming.mjs tests/test-rea.mjs tests/test-atlas.mjs tests/test-fast.mjs tests/test-sandbox.mjs tests/test-remote.mjs tests/test-desktop.mjs tests/test-qoder.mjs tests/test-pwa.mjs tests/test-agent.mjs tests/test-a11y.mjs tests/test-cli.mjs tests/test-grok.mjs tests/test-grokbot.mjs tests/test-desktop-accounts.mjs tests/test-uicore.mjs tests/test-qoder-catalog.mjs tests/test-ui27.mjs tests/test-qoder-atlas.mjs tests/test-codex-parity.mjs tests/test-qoder-ladder.mjs tests/test-owner-bootstrap.mjs tests/test-v3.mjs tests/test-v3-ui.mjs tests/test-releases.mjs tests/test-smoke.mjs tests/test-net-guard.mjs tests/test-login-guard.mjs tests/test-universal-tools.mjs",
     "smoke": "node scripts/smoke-routes.mjs",
     "test:desktop": "node tests/test-desktop.mjs",
     "test:api": "node tests/test-api.mjs",

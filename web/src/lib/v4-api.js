@@ -1,0 +1,26 @@
+// Client helper for ANTICODEX /api/v4 modular gateway (Universal Tools Hub,
+// Infron/failover chat, Harness orchestrator, V3Code Context Bridge).
+
+async function callV4(action, payload = {}) {
+  const token = typeof localStorage !== 'undefined' ? localStorage.getItem('acx_token') || '' : '';
+  const headers = { 'Content-Type': 'application/json' };
+  if (token) headers.Authorization = `Bearer ${token}`;
+  const res = await fetch('/api/v4', {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ action, ...payload })
+  });
+  const data = await res.json().catch(() => ({ ok: false, error: `HTTP ${res.status}` }));
+  return data;
+}
+
+export const v4 = {
+  status: () => callV4('status'),
+  tools: {
+    status: () => callV4('universal_tools', { op: 'status' }),
+    list: (configuredOnly = false) => callV4('universal_tools', { op: 'list', configured_only: configuredOnly }),
+    run: (name, args = {}) => callV4('universal_tools', { op: 'run', name, args }),
+    parseEnv: (text) => callV4('universal_tools', { op: 'parse_env', text }),
+    chatFailover: (opts) => callV4('universal_tools', { op: 'chat_failover', ...opts })
+  }
+};
