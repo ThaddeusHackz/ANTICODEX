@@ -1,6 +1,5 @@
 // ANTICODEX v4 Modular API Gateway
-// Mounted at /api/v4 across Vercel serverless, server.mjs, Harness, V3Code IDE,
-// and GROK BOT.
+// Mounted at /api/v4 across Vercel serverless, server.mjs, Harness, V3Code IDE, and GROK BOT.
 
 import { json, readBody } from '../lib/util.js';
 import { VERSION, getKeyCandidates, getKeyStatusMap, parseEnvBlock, CATALOG } from '../lib/keys.js';
@@ -8,6 +7,7 @@ import { UNIVERSAL_TOOLS, serviceHubStatus, universalToolDefs, runUniversalTool 
 import { userKeyMap } from '../lib/store.js';
 import * as authx from '../lib/authx.js';
 import { HARNESS_MODES, REMOTE_TARGETS, inspectWorkspace, createGoalWorkflow, listGoalWorkflows, advanceGoalPhase } from '../lib/harness-ade.js';
+import { V3CODE_MODES, V3CODE_ASSIST_LAYERS, analyzeFileStructure, findSymbolReferences, searchSemanticIndex, saveWorkspaceNote, listWorkspaceNotes } from '../lib/v3code-engine.js';
 
 const CORS = {
   'Access-Control-Allow-Origin': '*',
@@ -47,9 +47,7 @@ async function chatWithFailover({ provider = 'openai', model, messages = [], sys
         signal: AbortSignal.timeout(30000)
       });
       const data = await res.json().catch(() => ({}));
-      if (res.ok) {
-        return { ok: true, provider, model: data.model || model || spec.defModel, key_slot: i === 0 ? 'primary' : 'fallback', content: data?.choices?.[0]?.message?.content || '', usage: data.usage || null };
-      }
+      if (res.ok) return { ok: true, provider, model: data.model || model || spec.defModel, key_slot: i === 0 ? 'primary' : 'fallback', content: data?.choices?.[0]?.message?.content || '', usage: data.usage || null };
       lastErr = `${provider} HTTP ${res.status}: ${data?.error?.message || 'error'}`;
       if (![401, 402, 429].includes(res.status)) break;
     } catch (e) { lastErr = String(e?.message || e); }
@@ -77,14 +75,8 @@ export default async function handler(req, res) {
       const services = serviceHubStatus(keys);
       return json(res, 200, { ok: true, total: services.length, configured_count: services.filter((s) => s.configured).length, services, key_flags: getKeyStatusMap(keys) });
     }
-    if (op === 'list' || op === 'schemas') {
-      return json(res, 200, { ok: true, tools: UNIVERSAL_TOOLS, schemas: universalToolDefs(keys, { configuredOnly: Boolean(body.configured_only) }) });
-    }
-    if (op === 'parse_env') {
-      const parsed = parseEnvBlock(body.text || '');
-      const names = Object.keys(parsed);
-      return json(res, 200, { ok: true, count: names.length, keys: names });
-    }
+    if (op === 'list' || op === 'schemas') return json(res, 200, { ok: true, tools: UNIVERSAL_TOOLS, schemas: universalToolDefs(keys, { configuredOnly: Boolean(body.configured_only) }) });
+    if (op === 'parse_env') { const parsed = parseEnvBlock(body.text || ''); return json(res, 200, { ok: true, count: Object.keys(parsed).length, keys: Object.keys(parsed) }); }
     if (op === 'run') {
       const name = String(body.name || body.tool || '').trim();
       if (!name) return json(res, 400, { ok: false, error: 'tool name required' });
@@ -101,6 +93,17 @@ export default async function handler(req, res) {
     if (op === 'advance_phase') return json(res, 200, advanceGoalPhase(body.task_id, body.phase_id, body.status, body.summary));
     if (op === 'inspect') return json(res, 200, inspectWorkspace(body.workspace || process.cwd()));
     return json(res, 400, { ok: false, error: `unknown harness op: ${op}` });
+  }
+
+  if (action === 'v3code') {
+    const op = String(body.op || 'status');
+    const root = body.workspace || process.cwd();
+    if (op === 'status') return json(res, 200, { ok: true, modes: V3CODE_MODES, assist_layers: V3CODE_ASSIST_LAYERS, notes: listWorkspaceNotes() });
+    if (op === 'structure') return json(res, 200, analyzeFileStructure(body.file, root));
+    if (op === 'references') return json(res, 200, findSymbolReferences(body.symbol, root, Number(body.limit) || 40));
+    if (op === 'search') return json(res, 200, searchSemanticIndex(body.query, root, Number(body.limit) || 16));
+    if (op === 'save_note') return json(res, 200, saveWorkspaceNote(body.key, body.text));
+    return json(res, 400, { ok: false, error: `unknown v3code op: ${op}` });
   }
 
   return json(res, 404, { ok: false, error: `unknown v4 action: ${action}` });
