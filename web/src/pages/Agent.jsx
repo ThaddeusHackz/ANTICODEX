@@ -2,21 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useApp } from '../lib/state.jsx';
 import * as api from '../lib/api.js';
 import { Facts, StatusPill, Modal } from '../ui.jsx';
-
-// Agent - the OpenCode-shaped loop, on the machine you point it at.
-//
-// What this page guarantees, because a coding agent is only useful if you can
-// trust what it says it did:
-//
-//   * every tool call is a visible part with its own state (pending → running →
-//     done/denied/failed), the machine it ran on, and its duration;
-//   * a diff is shown where a diff exists, not summarised as "edited the file";
-//   * an `ask` permission stops the run and asks you, with the pattern it matched,
-//     so "allow always" means exactly that pattern and nothing wider;
-//   * Plan and Build are a switch you cannot forget (the read-only agent has no
-//     write tools at all - they are not offered, so they cannot be talked into
-//     being used);
-//   * the target is on screen at all times: "Daytona · …" or "this machine".
+import EcosystemHub from '../components/EcosystemHub.jsx';
 
 const STATES = {
   pending: { label: 'queued', pill: '' },
@@ -31,7 +17,7 @@ function ToolPart({ part, onOpenDiff }) {
   const st = STATES[part.state] || STATES.pending;
   const arg = part.args?.command || part.args?.file_path || part.args?.path || part.args?.pattern || part.args?.query || part.args?.slug || part.args?.id || '';
   return (
-    <div className={`card`} style={{ padding: '8px 10px', marginBottom: 6, borderColor: part.state === 'failed' ? 'var(--danger)' : part.state === 'denied' ? 'var(--warn)' : undefined }}>
+    <div className="card" style={{ padding: '8px 10px', marginBottom: 6, borderColor: part.state === 'failed' ? 'var(--danger)' : part.state === 'denied' ? 'var(--warn)' : undefined }}>
       <div className="row" style={{ gap: 8, alignItems: 'center' }}>
         <StatusPill status={st.pill || 'partial'} />
         <b style={{ fontSize: 12.5, fontFamily: 'var(--mono)' }}>{part.tool}</b>
@@ -43,11 +29,7 @@ function ToolPart({ part, onOpenDiff }) {
       </div>
       {part.reason && <div className="tiny" style={{ marginTop: 4, opacity: .8 }}>{part.reason}</div>}
       {part.diff && (
-        <pre
-          onClick={() => onOpenDiff?.(part.diff, part.tool)}
-          title="open the diff"
-          style={{ margin: '6px 0 0', padding: 8, background: 'var(--bg-input)', borderRadius: 8, fontSize: 11.5, maxHeight: 220, overflow: 'auto', cursor: 'pointer' }}
-        >
+        <pre onClick={() => onOpenDiff?.(part.diff, part.tool)} title="open the diff" style={{ margin: '6px 0 0', padding: 8, background: 'var(--bg-input)', borderRadius: 8, fontSize: 11.5, maxHeight: 220, overflow: 'auto', cursor: 'pointer' }}>
           {part.diff.split('\n').slice(0, 40).map((l, i) => (
             <div key={i} style={{ color: l.startsWith('+') ? 'var(--ok)' : l.startsWith('-') ? 'var(--danger)' : 'var(--text-2)' }}>{l || ' '}</div>
           ))}
@@ -63,7 +45,7 @@ function ToolPart({ part, onOpenDiff }) {
 }
 
 export default function AgentPage() {
-  const { model, notify, user } = useApp();
+  const { model, notify } = useApp();
   const [status, setStatus] = useState(null);
   const [agentId, setAgentId] = useState('build');
   const [target, setTarget] = useState('auto');
@@ -81,9 +63,7 @@ export default function AgentPage() {
   const abortRef = useRef(null);
   const bottomRef = useRef(null);
 
-  const load = useCallback(() => {
-    api.agent.status(target).then(setStatus).catch(() => {});
-  }, [target]);
+  const load = useCallback(() => { api.agent.status(target).then(setStatus).catch(() => {}); }, [target]);
   useEffect(() => { load(); }, [load]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' }); }, [parts.length, text]);
 
@@ -94,25 +74,16 @@ export default function AgentPage() {
   async function send() {
     const prompt = input.trim();
     if (!prompt || running) return;
-    setRunning(true);
-    setParts([]);
-    setText('');
-    setTodos([]);
-    setDiff(null);
+    setRunning(true); setParts([]); setText(''); setTodos([]); setDiff(null);
     const ctrl = new AbortController();
     abortRef.current = ctrl;
-    const msgs = [{ role: 'user', content: prompt }];
     try {
       const out = await api.agent.stream({
-        messages: msgs, agent: agentId, target, model, session_id: session, grants,
-        auto_approve: autoApprove, use_mcp: true
+        messages: [{ role: 'user', content: prompt }], agent: agentId, target, model, session_id: session, grants, auto_approve: autoApprove, use_mcp: true
       }, {
         signal: ctrl.signal,
         onEvent: (evt) => {
-          if (evt.type === 'session') {
-            setSession(evt.sessionId);
-            if (evt.note) notify(evt.note);
-          }
+          if (evt.type === 'session') { setSession(evt.sessionId); if (evt.note) notify(evt.note); }
           if (evt.type === 'assistant_delta') setText((t) => (t ? `${t}\n\n` : '') + evt.text);
           if (evt.type === 'tool_start') {
             setParts((p) => [...p, { key: `${evt.step}-${p.length}`, tool: evt.tool, args: evt.args, state: evt.decision === 'deny' ? 'denied' : 'running', decision: evt.decision, reason: evt.reason, target: evt.target }]);
@@ -120,7 +91,6 @@ export default function AgentPage() {
           if (evt.type === 'tool_end') {
             setParts((p) => {
               const next = [...p];
-              // The matching part is the most recent unfinished one with this tool.
               for (let i = next.length - 1; i >= 0; i--) {
                 if (next[i].tool === evt.tool && next[i].state === 'running') {
                   next[i] = { ...next[i], state: evt.denied ? 'denied' : evt.ok ? 'ok' : 'failed', duration_ms: evt.duration_ms, diff: evt.diff, result: evt.ok ? { ok: true } : { error: evt.error }, error: evt.error };
@@ -141,13 +111,8 @@ export default function AgentPage() {
       if (out?.grants) setGrants(out.grants);
       if (out?.todos) setTodos(out.todos);
       setHistory((h) => [{ prompt, agent: agentId, target: targetLabel, at: Date.now(), rounds: out?.rounds, text: out?.text || '' }, ...h].slice(0, 20));
-    } catch (e) {
-      if (e?.name !== 'AbortError') notify(e.message);
-    } finally {
-      setRunning(false);
-      abortRef.current = null;
-      load();
-    }
+    } catch (e) { if (e?.name !== 'AbortError') notify(e.message); }
+    finally { setRunning(false); abortRef.current = null; load(); }
   }
 
   async function runProvision() {
@@ -156,10 +121,7 @@ export default function AgentPage() {
       const r = await api.daytona.provision();
       setProvisioning({ running: false, ...r });
       notify(r?.ok ? 'Workspace provisioned' : (r?.error || 'Provisioning did not finish'));
-    } catch (e) {
-      setProvisioning({ running: false, error: e.message });
-      notify(e.message);
-    }
+    } catch (e) { setProvisioning({ running: false, error: e.message }); notify(e.message); }
   }
 
   return (
@@ -168,15 +130,14 @@ export default function AgentPage() {
         <div>
           <h1>Agent</h1>
           <p className="sub">
-            A coding agent with hands: it reads, writes, edits, greps and runs commands - on <b>{targetLabel}</b>, and
-            every step below says which machine it touched. Plan mode has no write tools at all; Build asks before it changes anything.
+            A full-spectrum AI agent with hands: it reads, writes, edits, greps, runs commands, and invokes live tools across 9 AI domains on <b>{targetLabel}</b>. Plan mode has no write tools; Build asks before it changes anything.
           </p>
         </div>
         <div className="actions">
           <div className="chips">
-            <button className={`chip ${agentId === 'build' ? 'active' : ''}`} onClick={() => setAgentId('build')} title="Full access: read, write, edit, bash - asks before changes">Build</button>
-            <button className={`chip ${agentId === 'plan' ? 'active' : ''}`} onClick={() => setAgentId('plan')} title="Read-only: no write, edit, patch or bash tools are even offered">Plan</button>
-            <button className={`chip ${agentId === 'explore' ? 'active' : ''}`} onClick={() => setAgentId('explore')} title="Read-only and offline: fast codebase exploration">Explore</button>
+            <button className={`chip ${agentId === 'build' ? 'active' : ''}`} onClick={() => setAgentId('build')}>Build</button>
+            <button className={`chip ${agentId === 'plan' ? 'active' : ''}`} onClick={() => setAgentId('plan')}>Plan</button>
+            <button className={`chip ${agentId === 'explore' ? 'active' : ''}`} onClick={() => setAgentId('explore')}>Explore</button>
           </div>
         </div>
       </div>
@@ -188,7 +149,6 @@ export default function AgentPage() {
         { k: 'Model', v: model || 'default', d: 'the same key as Chat' }
       ]} />
 
-      {/* Target + token strip: the two things that decide whether this works. */}
       <div className="card" style={{ marginBottom: 10 }}>
         <div className="row wrap" style={{ gap: 10, alignItems: 'center' }}>
           <div className="chips">
@@ -197,13 +157,9 @@ export default function AgentPage() {
             <button className={`chip ${target === 'local' ? 'active' : ''}`} onClick={() => setTarget('local')}>This machine</button>
           </div>
           <div className="between" />
-          {token?.known && (
-            <span className={`pill ${token.state === 'valid' ? 'ok' : token.state === 'soon' ? 'warn' : 'err'}`} title={token.note}>
-              token {token.state} · {token.minutes_left} min
-            </span>
-          )}
+          {token?.known && <span className={`pill ${token.state === 'valid' ? 'ok' : token.state === 'soon' ? 'warn' : 'err'}`} title={token.note}>token {token.state} · {token.minutes_left} min</span>}
           <label className="tiny row" style={{ gap: 6, alignItems: 'center' }}>
-            <input type="checkbox" checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />  {/* the wrapping <label> names it */}
+            <input type="checkbox" checked={autoApprove} onChange={(e) => setAutoApprove(e.target.checked)} />
             auto-approve changes on Daytona
           </label>
           <button className="btn small" onClick={runProvision} disabled={!status?.daytona?.configured || provisioning?.running}>
@@ -211,28 +167,18 @@ export default function AgentPage() {
           </button>
         </div>
         {status?.target?.note && <div className="tiny" style={{ marginTop: 6 }}>{status.target.note}</div>}
-        {token?.known && token.state !== 'valid' && (
-          <div className="tiny" style={{ marginTop: 6, color: 'var(--danger)' }}>
-            {token.note} <a href="/sandbox">Paste a new token on the Sandbox page →</a>
-          </div>
-        )}
+        {token?.known && token.state !== 'valid' && <div className="tiny" style={{ marginTop: 6, color: 'var(--danger)' }}>{token.note} <a href="/sandbox">Paste a new token on the Sandbox page →</a></div>}
         {provisioning && !provisioning.running && (
           <div style={{ marginTop: 8 }}>
             <div className="tiny" style={{ marginBottom: 4 }}>{provisioning.summary?.line || provisioning.error}</div>
-            {/* Row-header table: each cell is meaningless without the step name
-                beside it, so the first cell is a <th scope="row">, not a <td>. */}
-            <table className="table" style={{ fontSize: 12 }}>
-              <tbody>
-                {(provisioning.steps || []).map((s) => (
-                  <tr key={s.id}>
-                    <td style={{ width: 20 }}><span aria-hidden="true">{s.ok ? '✓' : s.optional ? '·' : '✗'}</span><span className="sr-only">{s.ok ? 'done' : s.optional ? 'skipped' : 'failed'}</span></td>
-                    <th scope="row" style={{ textAlign: 'left', fontWeight: 500 }}>{s.label}</th>
-                    <td className="tiny" style={{ whiteSpace: 'pre-wrap', opacity: .8 }}>{s.detail || s.error}</td>
-                    <td className="tiny" style={{ textAlign: 'right' }}>{s.seconds}s</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
+            <table className="table" style={{ fontSize: 12 }}><tbody>{(provisioning.steps || []).map((s) => (
+              <tr key={s.id}>
+                <td style={{ width: 20 }}><span aria-hidden="true">{s.ok ? '✓' : s.optional ? '·' : '✗'}</span><span className="sr-only">{s.ok ? 'done' : s.optional ? 'skipped' : 'failed'}</span></td>
+                <th scope="row" style={{ textAlign: 'left', fontWeight: 500 }}>{s.label}</th>
+                <td className="tiny" style={{ whiteSpace: 'pre-wrap', opacity: .8 }}>{s.detail || s.error}</td>
+                <td className="tiny" style={{ textAlign: 'right' }}>{s.seconds}s</td>
+              </tr>
+            ))}</tbody></table>
           </div>
         )}
       </div>
@@ -247,33 +193,17 @@ export default function AgentPage() {
                 <button className="btn small primary" onClick={send} disabled={running || !input.trim()}>Run</button>
               </div>
             </div>
-            <textarea
-              value={input}
-              onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') send(); }}
-              rows={4}
-              placeholder={agentId === 'plan'
-                ? 'Ask for an analysis. Plan mode cannot change anything - it will answer with diffs instead.'
-                : 'Something to build or fix. e.g. "add a /health endpoint, run the tests, and report what failed"'}
-              spellCheck={false}
-              style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--text)', padding: 11, fontFamily: 'var(--mono)', fontSize: 12.8, lineHeight: 1.6, outline: 'none' }}
-            />
+            <textarea value={input} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => { if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') send(); }} rows={4}
+              placeholder={agentId === 'plan' ? 'Ask for an analysis. Plan mode cannot change anything - it will answer with diffs instead.' : 'Something to build, research, or automate across all 9 AI domains'}
+              spellCheck={false} style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 10, color: 'var(--text)', padding: 11, fontFamily: 'var(--mono)', fontSize: 12.8, lineHeight: 1.6, outline: 'none' }} />
             <div className="tiny" style={{ marginTop: 4 }}>⌘↵ runs it. Nothing leaves this machine except the model call itself.</div>
           </div>
 
           <div className="card" style={{ marginTop: 10 }}>
-            <div className="card-head">
-              <h3>Steps</h3>
-              <div className="right">
-                <span className="pill">{parts.length} tool{parts.length === 1 ? '' : 's'}</span>
-                {status?.target?.mode === 'daytona' && <span className="pill info">on Daytona</span>}
-              </div>
-            </div>
+            <div className="card-head"><h3>Steps</h3><div className="right"><span className="pill">{parts.length} tool{parts.length === 1 ? '' : 's'}</span>{status?.target?.mode === 'daytona' && <span className="pill info">on Daytona</span>}</div></div>
             {!parts.length && !text && <div className="empty">Nothing yet. Every tool the agent calls appears here as its own step, with the machine it ran on.</div>}
             {parts.map((p) => <ToolPart key={p.key} part={p} onOpenDiff={(d, t) => setDiff({ text: d, tool: t })} />)}
-            {text && (
-              <div style={{ marginTop: 10, padding: 11, background: 'var(--bg-input)', borderRadius: 10, fontSize: 13.5, lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{text}</div>
-            )}
+            {text && <div style={{ marginTop: 10, padding: 11, background: 'var(--bg-input)', borderRadius: 10, fontSize: 13.5, lineHeight: 1.65, whiteSpace: 'pre-wrap' }}>{text}</div>}
             <div ref={bottomRef} />
           </div>
         </div>
@@ -293,15 +223,10 @@ export default function AgentPage() {
           <div className="card" style={{ marginTop: 10 }}>
             <div className="card-head"><h3>Permissions</h3></div>
             <div className="tiny" style={{ marginBottom: 6 }}>
-              {agentId === 'build'
-                ? 'Build asks before writing, editing or running anything not on the safe list. Allowances you granted this session are below.'
-                : `${activeAgent?.label || 'This agent'} cannot write or run commands - those tools are not offered to the model at all.`}
+              {agentId === 'build' ? 'Build asks before writing, editing or running anything not on the safe list. Allowances you granted this session are below.' : `${activeAgent?.label || 'This agent'} cannot write or run commands - those tools are not offered to the model at all.`}
             </div>
             {Object.keys(grants).length ? Object.entries(grants).map(([k, v]) => (
-              <div key={k} className="row" style={{ gap: 6, fontSize: 12 }}>
-                <span className={`pill ${v === 'allow' ? 'ok' : 'err'}`}>{v}</span>
-                <code className="code-inline">{k}</code>
-              </div>
+              <div key={k} className="row" style={{ gap: 6, fontSize: 12 }}><span className={`pill ${v === 'allow' ? 'ok' : 'err'}`}>{v}</span><code className="code-inline">{k}</code></div>
             )) : <div className="tiny">No standing allowances.</div>}
           </div>
 
@@ -317,6 +242,10 @@ export default function AgentPage() {
             </div>
           )}
         </div>
+      </div>
+
+      <div style={{ marginTop: 18 }}>
+        <EcosystemHub mode="studio" onRunPreset={(prompt) => { setInput(prompt); notify('Workflow loaded into Agent Studio'); }} />
       </div>
 
       {diff && (

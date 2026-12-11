@@ -3,20 +3,22 @@ import { chat as chatApi, skills as skillsApi, skillkit } from '../lib/api.js';
 import { useApp } from '../lib/state.jsx';
 import { modelLabel } from '../ModelPicker.jsx';
 import { renderMarkdown } from '../lib/markdown.js';
-import { Pill, Field, CopyBtn, Switch } from '../ui.jsx';
+import { Pill, CopyBtn, Switch } from '../ui.jsx';
+import EcosystemHub from '../components/EcosystemHub.jsx';
+import ChatToolBelt from '../components/ChatToolBelt.jsx';
 
 export default function ClaudePage() {
   const { model, notify } = useApp();
   const [memory, setMemory] = useState(() => localStorage.getItem('acx_memory') ||
-    '# ANTICODEX.md - project memory\n\n- Product: ANTICODEX universal AI workspace\n- Stack: React + Vite web, Node bridge API, Supabase, Electron desktop\n- Style: crisp, geometric, dark-first\n');
+    '# ANTICODEX.md - project memory\n\n- Product: ANTICODEX universal AI workspace\n- Stack: React + Vite web, Node bridge API, Upstash/Supabase, Electron desktop\n- Style: 2026 Liquid Glass obsidian & stone\n');
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
   const [plan, setPlan] = useState([
     'Survey workspace and load project memory',
-    'Break the task into verifiable steps',
-    'Execute tools (search, files, MCP) with a visible tool log',
-    'Summarize results and next actions'
+    'Select capabilities across the 9 AI domains & MCP connectors',
+    'Execute tools (search, files, voice, markets, geospatial, MCP) with a visible tool log',
+    'Summarize verified results and next actions'
   ]);
   const [toolLog, setToolLog] = useState([
     { tool: 'memory.read', args: 'ANTICODEX.md', ok: true }
@@ -28,14 +30,10 @@ export default function ClaudePage() {
     try { return JSON.parse(localStorage.getItem('acx_active_skills') || '[]'); } catch { return []; }
   });
   const [installing, setInstalling] = useState(false);
-  // Which skills shaped the last answer, and a real search over the atlas so the
-  // agent's skill picker is not a list of six hand-written names.
   const [lastSkills, setLastSkills] = useState([]);
   const [skillQuery, setSkillQuery] = useState('');
   const [skillHits, setSkillHits] = useState([]);
   const [skillStats, setSkillStats] = useState(null);
-  // Installing writes to this machine, so it is offered only where the app can
-  // reach the filesystem - the desktop build, not a hosted page.
   const canInstall = typeof window !== 'undefined' && Boolean(window.anticodexDesktop?.installSkill);
   const bottomRef = useRef(null);
 
@@ -55,9 +53,6 @@ export default function ClaudePage() {
       .finally(() => setInstalling(false));
   }
 
-  // Skills are read from disk by the bridge (Codex's rules: a root is a `skills`
-  // dir, a skill is a SKILL.md, a broken one is an error row, and the first root
-  // to define a name wins).
   useEffect(() => { skillkit.stats().then(setSkillStats).catch(() => {}); }, []);
   useEffect(() => {
     const term = skillQuery.trim();
@@ -77,12 +72,8 @@ export default function ClaudePage() {
       .catch((e) => notify('Could not load skills: ' + e.message));
   }, []);
 
-  useEffect(() => {
-    try { localStorage.setItem('acx_active_skills', JSON.stringify(activeSkills)); } catch { /* quota */ }
-  }, [activeSkills]);
-
+  useEffect(() => { try { localStorage.setItem('acx_active_skills', JSON.stringify(activeSkills)); } catch {} }, [activeSkills]);
   const toggleSkill = (name) => setActiveSkills((cur) => cur.includes(name) ? cur.filter((n) => n !== name) : [...cur, name]);
-
   useEffect(() => { localStorage.setItem('acx_memory', memory); }, [memory]);
   useEffect(() => { bottomRef.current?.scrollIntoView({ behavior: 'smooth' }); }, [messages]);
 
@@ -90,34 +81,26 @@ export default function ClaudePage() {
     const content = input.trim();
     if (!content || busy) return;
     setBusy(true); setInput('');
-    const next = [...messages, { role: 'user', content }, { role: 'assistant', content: '', streaming: true }];
-    setMessages(next);
+    setMessages([...messages, { role: 'user', content }, { role: 'assistant', content: '', streaming: true }]);
     setToolLog((l) => [...l, { tool: 'plan.update', args: content.slice(0, 60), ok: true }]);
     try {
-      // Skills come from the atlas engine, not a hardcoded list: the picks you made
-      // are honoured exactly, and anything else is retrieved from the pinned corpus
-      // with a hard character budget. The agent sees the same text a chat turn sees.
       let skillBlock = '';
       try {
         const grounded = await skillkit.ground(content, {
           slugs: activeSkills.length ? activeSkills : undefined,
           max_skills: activeSkills.length ? activeSkills.length : 3,
-          per_skill_chars: 5000,
-          total_chars: 18000
+          per_skill_chars: 5000, total_chars: 18000
         });
         if (grounded.text) {
           skillBlock = '\n\n' + grounded.text;
-          const names = (grounded.injected || []).map((s) => s.slug);
-          setToolLog((l) => [...l, { tool: 'skills.load', args: names.join(', '), ok: true }]);
+          setToolLog((l) => [...l, { tool: 'skills.load', args: (grounded.injected || []).map((s) => s.slug).join(', '), ok: true }]);
           setLastSkills(grounded.injected || []);
-        } else {
-          setLastSkills([]);
-        }
-      } catch { /* skills are optional - a failure here must not stop the answer */ }
+        } else { setLastSkills([]); }
+      } catch {}
 
       const r = await chatApi({
         model,
-        system: `You are the ANTICODEX Agent Studio (Claude-Code-style). Project memory:\n${memory}\nCurrent plan:\n${plan.join('\n')}\nCite tools you would use in [tool:name] brackets.${skillBlock}`,
+        system: `You are the ANTICODEX Agent Studio across all 9 AI capability domains. Project memory:\n${memory}\nCurrent plan:\n${plan.join('\n')}\nCite tools you would use in [tool:name] brackets.${skillBlock}`,
         messages: [...messages, { role: 'user', content }]
       });
       const full = r.text || '(no response)';
@@ -125,7 +108,7 @@ export default function ClaudePage() {
       for (const w of full.split(/(\s+)/)) {
         shown += w;
         setMessages((ms) => ms.map((m, i) => i === ms.length - 1 ? { ...m, content: shown } : m));
-        await new Promise((x) => setTimeout(x, 10));
+        await new Promise((x) => setTimeout(x, 8));
       }
       setMessages((ms) => ms.map((m, i) => i === ms.length - 1 ? { ...m, content: full, streaming: false } : m));
       setToolLog((l) => [...l, { tool: 'agent.respond', args: `${full.length} chars`, ok: true }]);
@@ -139,7 +122,7 @@ export default function ClaudePage() {
       <div className="row between" style={{ marginBottom: 16 }}>
         <div>
           <h2 style={{ margin: 0 }}>Agent Studio</h2>
-          <p className="muted" style={{ margin: '4px 0 0' }}>Claude-Code-class agent: plans, persistent project memory, skills and a live tool log.</p>
+          <p className="muted" style={{ margin: '4px 0 0' }}>Full-spectrum AI studio: plans, persistent project memory, 45,762 skills, 9 AI domains, and live universal tool execution.</p>
         </div>
         <Pill kind="ok">agent online</Pill>
       </div>
@@ -159,27 +142,19 @@ export default function ClaudePage() {
 
         <div className="card">
           <h3>Project memory</h3>
-          <p className="sub">Persisted as ANTICODEX.md - the Claude desktop <code>.claude</code> pattern.</p>
+          <p className="sub">Persisted as ANTICODEX.md - persistent project context across sessions.</p>
           <textarea value={memory} onChange={(e) => setMemory(e.target.value)} style={{ minHeight: 220, fontFamily: 'var(--mono)', fontSize: 12.5 }} />
           <div className="row" style={{ marginTop: 8 }}><CopyBtn text={memory} /><Pill kind="ok">auto-saved</Pill></div>
         </div>
 
         <div className="card">
           <h3>Skills & plugins</h3>
-          <p className="sub">REA / leanrea installed, plus Claude-desktop skill surfaces.</p>
+          <p className="sub">REA / leanrea installed, plus searchable skill atlas.</p>
           {skills.map((s) => (
             <div key={s.name + (s.archive || '')} className="perm-row">
               <div style={{ minWidth: 0 }}>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>
-                  {s.name} <span className="tiny mono">{s.bytes}B</span>
-                </div>
+                <div style={{ fontSize: 13, fontWeight: 700 }}>{s.name} <span className="tiny mono">{s.bytes}B</span></div>
                 <div className="tiny">{s.short_description || s.description}</div>
-                {s.packaged && (
-                  <div className="tiny mono" style={{ opacity: 0.75 }}>
-                    {s.archive_files} file(s) in {Math.round((s.archive_bytes || 0) / 1024)} KB
-                    {s.license ? ` · ${s.license}` : ''}
-                  </div>
-                )}
               </div>
               <div className="row" style={{ gap: 6 }}>
                 {s.packaged && <Pill kind="ok">.skill</Pill>}
@@ -192,38 +167,23 @@ export default function ClaudePage() {
           {skills.length === 0 && !skillErrors.length && <div className="tiny">Scanning skill roots…</div>}
           {skillErrors.map((e) => (
             <div key={e.path} className="perm-row">
-              <div>
-                <div style={{ fontSize: 13, fontWeight: 700 }}>⚠ {e.code}</div>
-                <div className="tiny mono">{e.path}</div>
-                <div className="tiny">{e.message}</div>
-              </div>
+              <div><div style={{ fontSize: 13, fontWeight: 700 }}>⚠ {e.code}</div><div className="tiny mono">{e.path}</div><div className="tiny">{e.message}</div></div>
               <Pill kind="warn">invalid</Pill>
             </div>
           ))}
           {canInstall && (
             <div className="row" style={{ marginTop: 10, gap: 8 }}>
-              <button className="btn ghost small" onClick={installSkill} disabled={installing}>
-                {installing ? 'Installing…' : 'Install .skill…'}
-              </button>
-              <span className="tiny">a packaged skill is a ZIP with &lt;name&gt;/SKILL.md</span>
+              <button className="btn ghost small" onClick={installSkill} disabled={installing}>{installing ? 'Installing…' : 'Install .skill…'}</button>
             </div>
           )}
           <div className="tiny" style={{ marginTop: 8 }}>
             {skills.length} installed · {skillStats ? skillStats.count.toLocaleString() : '-'} in the atlas
-            {activeSkills.length ? ` · ${activeSkills.length} pinned for every turn` : ' · retrieval picks them per message'}
+            {activeSkills.length ? ` · ${activeSkills.length} pinned` : ' · retrieval picks them per message'}
             {skillNote ? ` - ${skillNote}` : ''}
           </div>
-
-          {/* The atlas, searchable. Picking here pins a skill to every turn; leaving
-              it empty lets retrieval choose per message from the whole atlas (45,762 at this pin). */}
           <div style={{ marginTop: 10 }}>
-            <input
-              type="search"
-              value={skillQuery}
-              onChange={(e) => setSkillQuery(e.target.value)}
-              placeholder="Search the atlas to pin a skill…"
-              style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 9, color: 'var(--text)', padding: '7px 10px', fontSize: 12.5, outline: 'none' }}
-            />
+            <input type="search" value={skillQuery} onChange={(e) => setSkillQuery(e.target.value)} placeholder="Search the atlas to pin a skill…"
+              style={{ width: '100%', background: 'var(--bg-input)', border: '1px solid var(--border)', borderRadius: 9, color: 'var(--text)', padding: '7px 10px', fontSize: 12.5, outline: 'none' }} />
             {skillHits.length ? (
               <div style={{ maxHeight: 190, overflowY: 'auto', marginTop: 6 }}>
                 {skillHits.map((h) => (
@@ -232,25 +192,17 @@ export default function ClaudePage() {
                       <div style={{ fontSize: 12.5, fontWeight: 600 }}>{h.slug} <span className="pill" style={{ fontSize: 10 }}>{h.tier}</span></div>
                       <div className="tiny" style={{ overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{h.description}</div>
                     </div>
-                    <button className="btn small" onClick={() => toggleSkill(h.slug)}>
-                      {activeSkills.includes(h.slug) ? 'Unpin' : 'Pin'}
-                    </button>
+                    <button className="btn small" onClick={() => toggleSkill(h.slug)}>{activeSkills.includes(h.slug) ? 'Unpin' : 'Pin'}</button>
                   </div>
                 ))}
               </div>
             ) : skillQuery.trim().length >= 2 ? <div className="tiny" style={{ padding: '6px 2px' }}>No atlas match.</div> : null}
             {activeSkills.length ? (
               <div className="row wrap" style={{ gap: 4, marginTop: 8 }}>
-                {activeSkills.map((n) => (
-                  <button key={n} className="pill" onClick={() => toggleSkill(n)} title="Unpin">{n} ✕</button>
-                ))}
+                {activeSkills.map((n) => <button key={n} className="pill" onClick={() => toggleSkill(n)} title="Unpin">{n} ✕</button>)}
               </div>
             ) : null}
-            {lastSkills.length ? (
-              <div className="tiny" style={{ marginTop: 8 }}>
-                Last turn used: {lastSkills.map((s) => s.slug).join(', ')}
-              </div>
-            ) : null}
+            {lastSkills.length ? <div className="tiny" style={{ marginTop: 8 }}>Last turn used: {lastSkills.map((s) => s.slug).join(', ')}</div> : null}
           </div>
         </div>
       </div>
@@ -261,7 +213,7 @@ export default function ClaudePage() {
           <div className="messages" style={{ flex: 1, overflowY: 'auto', padding: '8px 0' }}>
             {messages.length === 0 && (
               <div className="muted" style={{ fontSize: 13 }}>
-                Try: <i>“Plan a reverse-engineering sweep of an Electron app, citing tools.”</i>
+                Try any of the 9 AI domains below, or attach live data from the Universal Tool Belt.
               </div>
             )}
             {messages.map((m, i) => (
@@ -275,8 +227,9 @@ export default function ClaudePage() {
             ))}
             <div ref={bottomRef} />
           </div>
+          <ChatToolBelt onInjectContext={(ctx) => setInput((prev) => (prev ? `${prev}\n${ctx}` : ctx))} />
           <div className="composer" style={{ borderRadius: 12 }}>
-            <textarea value={input} placeholder="Ask the agent…"
+            <textarea value={input} placeholder="Ask the agent across any of the 9 AI domains…"
               onChange={(e) => setInput(e.target.value)}
               onKeyDown={(e) => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
               style={{ minHeight: 38 }} />
@@ -290,7 +243,7 @@ export default function ClaudePage() {
 
         <div className="card" style={{ minHeight: 420 }}>
           <h3>Tool log</h3>
-          <p className="sub">Every tool invocation, streamed live - like Claude Code's tool-use trace.</p>
+          <p className="sub">Every tool invocation, streamed live across skills, MCP connectors, and universal APIs.</p>
           <div style={{ fontFamily: 'var(--mono)', fontSize: 12, maxHeight: 340, overflowY: 'auto' }}>
             {toolLog.map((t, i) => (
               <div key={i} style={{ padding: '5px 0', borderBottom: '1px dashed var(--border-soft)' }}>
@@ -300,6 +253,10 @@ export default function ClaudePage() {
             ))}
           </div>
         </div>
+      </div>
+
+      <div style={{ marginTop: 18 }}>
+        <EcosystemHub mode="studio" onRunPreset={(prompt) => { setInput(prompt); notify('Workflow loaded into Agent Studio'); }} />
       </div>
     </div>
   );
