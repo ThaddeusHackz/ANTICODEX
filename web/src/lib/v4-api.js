@@ -1,6 +1,4 @@
-// Client helper for ANTICODEX /api/v4 modular gateway (Universal Tools Hub,
-// Infron/failover chat, Harness orchestrator, V3Code Context Bridge).
-
+// Client helper for ANTICODEX /api/v4 modular gateway
 async function callV4(action, payload = {}) {
   const token = typeof localStorage !== 'undefined' ? localStorage.getItem('acx_token') || '' : '';
   const headers = { 'Content-Type': 'application/json' };
@@ -20,8 +18,13 @@ export const v4 = {
   },
   harness: {
     status: (workspace) => callV4('harness', { op: 'status', workspace }),
-    createGoal: (opts) => callV4('harness', { op: 'create_goal', ...opts }),
-    advancePhase: (task_id, phase_id, status = 'done', summary = '') => callV4('harness', { op: 'advance_phase', task_id, phase_id, status, summary }),
-    inspect: (workspace) => callV4('harness', { op: 'inspect', workspace })
+    createGoal: (goal, mode = 'workflow') => callV4('harness', { op: 'create_goal', goal, mode }),
+    advancePhase: (task_id, phase_id, status, summary) => callV4('harness', { op: 'advance_phase', task_id, phase_id, status, summary })
+  },
+  v3code: {
+    status: () => callV4('v3code', { op: 'status' }),
+    contextBridge: (file = '') => callV4('v3code', { op: 'context_bridge', file }),
+    semanticSearch: (query, limit = 18) => callV4('v3code', { op: 'semantic_search', query, limit }),
+    designAudit: () => callV4('v3code', { op: 'design_audit' })
   }
 };
