@@ -4,11 +4,13 @@ import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { AppProvider } from './lib/state.jsx';
 import { watchInstallability } from './lib/pwa.js';
+import ConversationSearch from './ConversationSearch.jsx';
 import './styles.css';
 import './craft.css';
 import './logo-motion.css';
 import './liquid-glass.css';
 import './auth-glass.css';
+import './workspace.css';
 
 watchInstallability();
 
@@ -17,6 +19,7 @@ ReactDOM.createRoot(document.getElementById('root')).render(
     <BrowserRouter>
       <AppProvider>
         <App />
+        <ConversationSearch />
       </AppProvider>
     </BrowserRouter>
   </React.StrictMode>
