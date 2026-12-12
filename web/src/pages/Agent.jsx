@@ -103,7 +103,7 @@ export default function AgentPage() {
           if (evt.type === 'todo') setTodos(evt.todos || []);
           if (evt.type === 'step_limit') notify(`Step limit reached (${evt.steps}) - the agent was asked to answer.`);
           if (evt.type === 'permission') {
-            setParts((p) => [...p, { key: `perm-${p.length}`, tool: evt.tool, args: evt.args, state: 'denied', decision: 'ask', reason: `${evt.reason} - auto-approve is off, so this was denied. Turn it on to let the agent run unattended on Daytona.`, target: evt.target }]);
+            setParts((p) => [...p, { key: `perm-${p.length}`, tool: evt.tool, args: evt.args, state: 'denied', decision: 'ask', reason: `${evt.reason} - auto-approve is off.`, target: evt.target }]);
           }
           if (evt.type === 'error') notify(evt.error);
         }
@@ -129,9 +129,7 @@ export default function AgentPage() {
       <div className="page-head">
         <div>
           <h1>Agent</h1>
-          <p className="sub">
-            A full-spectrum AI agent with hands: it reads, writes, edits, greps, runs commands, and invokes live tools across 9 AI domains on <b>{targetLabel}</b>. Plan mode has no write tools; Build asks before it changes anything.
-          </p>
+          <p className="sub">Full-spectrum AI agent with hands across 9 capability domains on <b>{targetLabel}</b>. Plan mode has no write tools; Build asks before it changes anything.</p>
         </div>
         <div className="actions">
           <div className="chips">

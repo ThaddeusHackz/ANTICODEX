@@ -1,5 +1,4 @@
 // Tests for PR 2: 2026 Liquid Glass design layer and 9-Domain AI Ecosystem Hub.
-
 import fs from 'node:fs';
 import { AI_ECOSYSTEM_DOMAINS } from '../web/src/lib/ai-ecosystem.js';
 import { isUniversalTool } from '../lib/universal-tools.js';
