@@ -9,6 +9,12 @@ async function callV4(action, payload = {}) {
 
 export const v4 = {
   status: () => callV4('status'),
+  authStatus: () => callV4('auth_status'),
+  history: {
+    list: () => callV4('account_history', { op: 'list' }),
+    saveThread: (thread) => callV4('account_history', { op: 'save_thread', thread }),
+    deleteThread: (id) => callV4('account_history', { op: 'delete_thread', id })
+  },
   tools: {
     status: () => callV4('universal_tools', { op: 'status' }),
     list: (configuredOnly = false) => callV4('universal_tools', { op: 'list', configured_only: configuredOnly }),
