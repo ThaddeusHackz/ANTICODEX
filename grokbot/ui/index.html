@@ -8,7 +8,6 @@
 </head>
 <body>
   <div id="app" class="app">
-    <!-- Sidebar: the bots -->
     <aside class="sidebar" id="sidebar">
       <div class="side-head">
         <div class="brand">
@@ -31,7 +30,6 @@
       </div>
     </aside>
 
-    <!-- Chat -->
     <main class="chat">
       <header class="chat-head">
         <button class="icon-btn only-narrow" id="openSide" title="Show bots" aria-label="Show bots">
@@ -40,7 +38,7 @@
         <span class="head-mascot" id="headMascot"></span>
         <div class="head-meta">
           <b id="headName">ANTICODEX GROK BOT</b>
-          <span class="head-sub" id="headSub">your own team of AI bots</span>
+          <span class="head-sub" id="headSub">persistent local companion · your keys</span>
         </div>
         <div class="spacer"></div>
         <button class="chip" id="modelChip" title="Change model">model</button>
@@ -48,6 +46,31 @@
           <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
         </button>
       </header>
+
+      <section class="companion-bar" id="companionBar" aria-label="Companion presence and live tools">
+        <div class="state-pills" id="statePills">
+          <button type="button" class="pill-btn active" data-state="idle">Idle</button>
+          <button type="button" class="pill-btn" data-state="greeting">Greet</button>
+          <button type="button" class="pill-btn" data-state="working">Work</button>
+          <button type="button" class="pill-btn" data-state="finished">Done</button>
+          <button type="button" class="pill-btn" id="voiceSpeakBtn">Voice</button>
+          <button type="button" class="pill-btn" id="peekToggleBtn">Peek</button>
+        </div>
+        <div class="tool-inline">
+          <select id="gbToolSelect" aria-label="Live API tool">
+            <option value="web_search_tavily">Tavily Web</option>
+            <option value="finance_quote_finnhub">Finnhub Quote</option>
+            <option value="weather_current_openweather">OpenWeather</option>
+            <option value="news_search_global">Global News</option>
+            <option value="fires_satellite_nasa_firms">NASA FIRMS</option>
+            <option value="video_search_youtube">YouTube</option>
+          </select>
+          <input id="gbToolInput" type="text" placeholder="Query / ticker / city…" aria-label="Tool query" />
+          <button type="button" class="pill-btn primary" id="gbToolRun">Run</button>
+        </div>
+        <div id="gbAudioSlot"></div>
+        <pre id="gbToolOut" class="tool-out" hidden></pre>
+      </section>
 
       <div class="messages" id="messages" aria-live="polite"></div>
 
@@ -62,7 +85,6 @@
       </div>
     </main>
 
-    <!-- Bot panel -->
     <aside class="panel" id="panel" aria-label="Bot settings">
       <div class="panel-head">
         <b>Bot settings</b>
@@ -78,5 +100,6 @@
 
   <script src="/mascot.js"></script>
   <script src="/app.js"></script>
+  <script src="/companion-tools.js"></script>
 </body>
 </html>

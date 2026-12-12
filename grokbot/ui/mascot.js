@@ -1,24 +1,13 @@
-/* ANTICODEX GROK BOT mascot - "Grokkit", an original chip-bot character.
- *
- * A rounded-hexagon chip with a caret antenna (a nod to the ANTICODEX caret "A"),
- * LED visor eyes that track the pointer and blink, and a mouth that changes with
- * the bot's state. This is original ANTICODEX artwork: the openmausbot project's
- * SupaMaus is a trademark of Supamaus Software Pvt Ltd, so we borrow the
- * *technique* (generated inline SVG + a shared motion clock + role-aware states),
- * never the character. Reduced-motion is respected.
- *
- * Two entry points:
- *   mascotSVG({color,state,id})  → static SVG string (sidebar/avatar use)
- *   createMascot(el,{color})     → animated controller (head + welcome stage)
+/* ANTICODEX GROK BOT mascot - "Grokkit", original reactive flat-vector companion.
+ * Inspired by interactive desktop companions (cursor tracking, multi-state behavior,
+ * 3-poke annoyance quirk, notch/corner presence). Original ANTICODEX artwork -
+ * SupaMaus is a trademark of Supamaus Software Pvt Ltd and is never copied here.
+ * Honors prefers-reduced-motion.
  */
 (function () {
   'use strict';
-
   var REDUCED = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  // Identity palette - each bot gets a stable color from its session id.
-  var COLORS = ['#6c8cff', '#22d3ee', '#34d399', '#fbbf24', '#f87171', '#a78bfa',
-                '#f472b6', '#38bdf8', '#4ade80', '#fb923c', '#c084fc', '#2dd4bf'];
+  var COLORS = ['#d97706', '#0ea5e9', '#10b981', '#e11d48', '#6366f1', '#14b8a6', '#f59e0b', '#38bdf8'];
 
   function colorFor(id) {
     var h = 0, s = String(id || 'grok');
@@ -34,135 +23,146 @@
     return '#' + ((1 << 24) + (r << 16) + (g << 8) + b).toString(16).slice(1);
   }
 
-  // Rounded-hexagon chip body, centered ~ (32,36) in a 64 viewBox.
-  var BODY = 'M32 12 L48 21 Q52 23 52 28 L52 44 Q52 49 48 51 L32 60 Q32 60 32 60 L16 51 Q12 49 12 44 L12 28 Q12 23 16 21 Z';
-
-  // Mouth geometry per state (a path in the lower face).
   var MOUTH = {
-    idle:    'M26 46 Q32 49 38 46',
-    happy:   'M25 45 Q32 52 39 45',
-    thinking:'M27 47 L37 47',
-    working: 'M26 46 Q32 50 38 46',
-    error:   'M26 49 Q32 45 38 49',
-    sleeping:'M28 47 Q32 49 36 47'
+    idle: 'M25 46 Q32 49.5 39 46',
+    greeting: 'M24 44.5 Q32 52.5 40 44.5',
+    happy: 'M24 44.5 Q32 52.5 40 44.5',
+    finished: 'M24 45 Q32 52 40 45',
+    thinking: 'M27 47.5 L37 46.5',
+    working: 'M26 47 Q32 49 38 47',
+    upload: 'M28 48 Q32 45 36 48',
+    annoyed: 'M25 49.5 Q32 44.5 39 49.5',
+    error: 'M25 50 Q32 45 39 50',
+    sleeping: 'M28 47.5 Q32 49 36 47.5'
   };
 
-  function eyeState(state) {
-    if (state === 'sleeping') return { open: 0.08, dy: 1 };
-    if (state === 'error') return { open: 1, dy: 0 };
-    if (state === 'thinking') return { open: 1, dy: -1.5 };
-    return { open: 1, dy: 0 };
+  function eyeGeom(state, blink) {
+    if (state === 'sleeping') return { ry: 0.9, dy: 1.4, tilt: 0 };
+    if (state === 'annoyed') return { ry: 2.2, dy: 0.4, tilt: 14 };
+    if (state === 'greeting' || state === 'finished' || state === 'happy') return { ry: blink ? 0.8 : 3.2, dy: -0.6, tilt: 0 };
+    if (state === 'thinking') return { ry: blink ? 0.8 : 3.0, dy: -1.4, tilt: 0 };
+    return { ry: blink ? 0.7 : 3.4, dy: 0, tilt: 0 };
   }
 
-  /** Static SVG string. `pupil` is a {x,y} offset for gaze; `blink` scales eyes. */
   function mascotSVG(opts) {
     opts = opts || {};
     var color = opts.color || COLORS[0];
     var state = opts.state || 'idle';
-    var id = opts.id || ('m' + Math.random().toString(36).slice(2, 8));
     var pupil = opts.pupil || { x: 0, y: 0 };
-    var blink = opts.blink == null ? 1 : opts.blink;
-    var es = eyeState(state);
-    var open = es.open * blink;
-    var dark = shade(color, -70);
-    var light = shade(color, 40);
-    var antennaGlow = (state === 'thinking' || state === 'working') ? 1 : 0.45;
-    var cheek = state === 'happy' ? 1 : 0;
-    var eyeH = 9 * open;
-    var eyeY = 30 + es.dy + (9 - eyeH) / 2;
-    var pz = state === 'sleeping' ? 0 : 1;
+    var blink = Boolean(opts.blink);
+    var size = opts.size || 48;
+    var uid = 'gk' + String(opts.id || '0').replace(/[^a-z0-9]/gi, '').slice(0, 8);
+    var eg = eyeGeom(state, blink);
+    var px = Math.max(-2.6, Math.min(2.6, Number(pupil.x) || 0));
+    var py = Math.max(-2.2, Math.min(2.2, Number(pupil.y) || 0));
+    var dark = shade(color, -45);
+    var light = shade(color, 34);
+    var mouth = MOUTH[state] || MOUTH.idle;
+    var ringColor = state === 'error' || state === 'annoyed' ? '#f87171' : state === 'working' || state === 'thinking' ? '#fbbf24' : state === 'finished' || state === 'greeting' ? '#34d399' : color;
+    var leftEye = '<g transform="translate(' + (24 + px).toFixed(2) + ',' + (34 + py + eg.dy).toFixed(2) + ') rotate(' + eg.tilt + ')"><ellipse rx="2.9" ry="' + eg.ry + '" fill="#f8fafc"/></g>';
+    var rightEye = '<g transform="translate(' + (40 + px).toFixed(2) + ',' + (34 + py + eg.dy).toFixed(2) + ') rotate(' + (-eg.tilt) + ')"><ellipse rx="2.9" ry="' + eg.ry + '" fill="#f8fafc"/></g>';
+    var badge = state === 'working' ? '<circle cx="51" cy="18" r="4" fill="#fbbf24"/>'
+      : state === 'finished' ? '<circle cx="51" cy="18" r="4" fill="#34d399"/>'
+      : state === 'error' || state === 'annoyed' ? '<circle cx="51" cy="18" r="4" fill="#f87171"/>'
+      : '';
 
-    return '' +
-'<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Grokkit mascot">' +
-  '<defs>' +
-    '<linearGradient id="g' + id + '" x1="0" y1="0" x2="1" y2="1">' +
-      '<stop offset="0%" stop-color="' + light + '"/>' +
-      '<stop offset="100%" stop-color="' + color + '"/>' +
-    '</linearGradient>' +
-  '</defs>' +
-  // caret antenna
-  '<path d="M27 12 L32 5 L37 12" fill="none" stroke="' + color + '" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" opacity="' + antennaGlow + '"/>' +
-  '<circle cx="32" cy="5" r="2.1" fill="' + light + '" opacity="' + antennaGlow + '"/>' +
-  // body
-  '<path d="' + BODY + '" fill="url(#g' + id + ')" stroke="' + dark + '" stroke-width="1.4"/>' +
-  '<path d="' + BODY + '" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="0.8" transform="translate(0,-0.6)"/>' +
-  // visor plate
-  '<rect x="18" y="26" width="28" height="16" rx="7" fill="' + dark + '" opacity="0.55"/>' +
-  // eyes (LED)
-  '<g>' +
-    '<rect x="22" y="' + eyeY.toFixed(2) + '" width="6.5" height="' + eyeH.toFixed(2) + '" rx="3" fill="#eaf6ff"/>' +
-    '<rect x="35.5" y="' + eyeY.toFixed(2) + '" width="6.5" height="' + eyeH.toFixed(2) + '" rx="3" fill="#eaf6ff"/>' +
-    (pz ? '<circle cx="' + (25.2 + pupil.x).toFixed(2) + '" cy="' + (30.5 + es.dy + pupil.y).toFixed(2) + '" r="1.7" fill="' + dark + '"/>' +
-          '<circle cx="' + (38.7 + pupil.x).toFixed(2) + '" cy="' + (30.5 + es.dy + pupil.y).toFixed(2) + '" r="1.7" fill="' + dark + '"/>' : '') +
-  '</g>' +
-  // cheeks
-  (cheek ? '<circle cx="19" cy="42" r="2.4" fill="' + light + '" opacity="0.6"/><circle cx="45" cy="42" r="2.4" fill="' + light + '" opacity="0.6"/>' : '') +
-  // mouth
-  '<path d="' + (MOUTH[state] || MOUTH.idle) + '" fill="none" stroke="' + dark + '" stroke-width="2" stroke-linecap="round"/>' +
-  // sleeping z
-  (state === 'sleeping' ? '<text x="47" y="20" font-size="9" fill="' + light + '" font-family="sans-serif" opacity="0.8">z</text>' : '') +
-'</svg>';
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64" role="img" aria-label="Grokkit mascot" class="grokkit-svg state-' + state + '">' +
+      '<defs><linearGradient id="' + uid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="' + light + '"/><stop offset="100%" stop-color="' + dark + '"/></linearGradient></defs>' +
+      '<path d="M32 6 L28 13 L36 13 Z" fill="' + ringColor + '"/>' +
+      '<rect x="10" y="14" width="44" height="44" rx="15" fill="url(#' + uid + ')" stroke="rgba(255,255,255,0.22)" stroke-width="1.5"/>' +
+      '<rect x="15" y="24" width="34" height="19" rx="9" fill="#0c0e14" stroke="rgba(255,255,255,0.12)" stroke-width="1"/>' +
+      leftEye + rightEye +
+      '<path d="' + mouth + '" fill="none" stroke="#f8fafc" stroke-width="2.1" stroke-linecap="round"/>' +
+      badge +
+      '</svg>';
   }
 
-  // --- shared motion clock -------------------------------------------------
-  var subs = new Set();
-  var running = false;
-  function tick(t) {
-    subs.forEach(function (fn) { try { fn(t); } catch (e) { /* keep the clock alive */ } });
-    if (subs.size) requestAnimationFrame(tick); else running = false;
-  }
-  function subscribe(fn) {
-    subs.add(fn);
-    if (!running && !REDUCED) { running = true; requestAnimationFrame(tick); }
-    return function () { subs.delete(fn); };
-  }
-
-  /** Animated controller for one mascot instance. */
   function createMascot(el, opts) {
     opts = opts || {};
-    var color = opts.color || COLORS[0];
     var state = opts.state || 'idle';
-    var id = 'm' + Math.random().toString(36).slice(2, 8);
-    var pupil = { x: 0, y: 0 }, target = { x: 0, y: 0 };
-    var blink = 1, nextBlink = performance.now() + 1800 + Math.random() * 2600;
-    var bob = 0, born = performance.now();
-    var pointer = null;
+    var color = opts.color || colorFor(opts.id || 'grok');
+    var size = opts.size || 44;
+    var pupil = { x: 0, y: 0 };
+    var target = { x: 0, y: 0 };
+    var blink = false;
+    var pokes = 0;
+    var pokeReset = null;
+    var raf = null;
 
-    function draw() { el.innerHTML = mascotSVG({ color: color, state: state, id: id, pupil: pupil, blink: blink }); }
-    draw();
-
-    if (REDUCED) {
-      return { setState: function (s) { state = s; draw(); }, setColor: function (c) { color = c; draw(); }, destroy: function () {} };
+    function render() {
+      if (!el) return;
+      el.innerHTML = mascotSVG({ color: color, state: state, pupil: pupil, blink: blink, size: size, id: opts.id || 'ctrl' });
     }
 
-    function onMove(e) { pointer = { x: e.clientX, y: e.clientY }; }
-    window.addEventListener('pointermove', onMove, { passive: true });
+    function onMove(e) {
+      if (REDUCED || !el) return;
+      var rect = el.getBoundingClientRect();
+      if (!rect.width) return;
+      var cx = rect.left + rect.width / 2;
+      var cy = rect.top + rect.height / 2;
+      var dx = (e.clientX - cx) / 140;
+      var dy = (e.clientY - cy) / 140;
+      target.x = Math.max(-2.6, Math.min(2.6, dx * 2.6));
+      target.y = Math.max(-2.2, Math.min(2.2, dy * 2.2));
+    }
 
-    var unsub = subscribe(function (t) {
-      // gaze: ease pupils toward the pointer, clamped to a small travel
-      if (pointer) {
-        var r = el.getBoundingClientRect();
-        var cx = r.left + r.width / 2, cy = r.top + r.height / 2;
-        var dx = (pointer.x - cx) / Math.max(1, r.width), dy = (pointer.y - cy) / Math.max(1, r.height);
-        target.x = Math.max(-1.6, Math.min(1.6, dx * 3.2));
-        target.y = Math.max(-1.2, Math.min(1.4, dy * 2.6));
+    function onPoke() {
+      pokes += 1;
+      clearTimeout(pokeReset);
+      if (pokes >= 3) {
+        var prev = state;
+        state = 'annoyed';
+        render();
+        if (typeof opts.onQuirk === 'function') opts.onQuirk('Hey - stop poking the visor, I am working here.');
+        pokeReset = setTimeout(function () { pokes = 0; state = prev === 'annoyed' ? 'idle' : prev; render(); }, 2200);
+      } else {
+        state = 'greeting';
+        render();
+        pokeReset = setTimeout(function () { pokes = 0; if (state === 'greeting') { state = 'idle'; render(); } }, 1400);
       }
-      pupil.x += (target.x - pupil.x) * 0.12;
-      pupil.y += (target.y - pupil.y) * 0.12;
-      // blink
-      if (t > nextBlink) { blink = 0.1; if (t > nextBlink + 120) { blink = 1; nextBlink = t + 1800 + Math.random() * 3200; } }
-      // gentle bob (only when idle/happy)
-      bob = (state === 'idle' || state === 'happy') ? Math.sin((t - born) / 620) * 1.1 : 0;
-      el.style.transform = 'translateY(' + bob.toFixed(2) + 'px)';
-      draw();
-    });
+    }
+
+    if (el) {
+      el.style.cursor = 'pointer';
+      el.title = 'Grokkit companion (click 3x to poke)';
+      el.addEventListener('click', onPoke);
+    }
+    if (typeof window !== 'undefined' && !REDUCED) {
+      window.addEventListener('pointermove', onMove, { passive: true });
+      var tick = function () {
+        var dx = target.x - pupil.x, dy = target.y - pupil.y;
+        if (Math.abs(dx) > 0.04 || Math.abs(dy) > 0.04) {
+          pupil.x += dx * 0.16;
+          pupil.y += dy * 0.16;
+          render();
+        }
+        raf = requestAnimationFrame(tick);
+      };
+      raf = requestAnimationFrame(tick);
+    }
+
+    var blinkTimer = REDUCED ? null : setInterval(function () {
+      if (state === 'sleeping') return;
+      blink = true; render();
+      setTimeout(function () { blink = false; render(); }, 130);
+    }, 4200);
+
+    render();
 
     return {
-      setState: function (s) { state = s; draw(); },
-      setColor: function (c) { color = c; draw(); },
-      destroy: function () { unsub(); window.removeEventListener('pointermove', onMove); }
+      setState: function (next) { state = next || 'idle'; render(); },
+      setColor: function (c) { color = c || color; render(); },
+      destroy: function () {
+        if (raf) cancelAnimationFrame(raf);
+        if (blinkTimer) clearInterval(blinkTimer);
+        if (typeof window !== 'undefined') window.removeEventListener('pointermove', onMove);
+        if (el) el.removeEventListener('click', onPoke);
+      }
     };
   }
 
-  window.Mascot = { svg: mascotSVG, create: createMascot, colorFor: colorFor, COLORS: COLORS };
+  window.GrokkitMascot = { mascotSVG: mascotSVG, createMascot: createMascot, colorFor: colorFor };
+  window.mascotSVG = mascotSVG;
+  window.createMascot = createMascot;
+  window.colorFor = colorFor;
 })();
