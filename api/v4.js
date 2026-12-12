@@ -1,17 +1,21 @@
 // ANTICODEX v4 Modular API Gateway
 import { json, readBody } from '../lib/util.js';
-import { VERSION, getKeyCandidates, getKeyStatusMap, parseEnvBlock, CATALOG } from '../lib/keys.js';
+import { VERSION, getKey, getKeyCandidates, getKeyStatusMap, parseEnvBlock, CATALOG } from '../lib/keys.js';
 import { UNIVERSAL_TOOLS, serviceHubStatus, universalToolDefs, runUniversalTool } from '../lib/universal-tools.js';
-import { userKeyMap } from '../lib/store.js';
+import { find, insert, remove, userKeyMap, activeStoreBackend } from '../lib/store.js';
 import * as authx from '../lib/authx.js';
 import { HARNESS_MODES, REMOTE_TARGETS, inspectWorkspace, createGoalWorkflow, listGoalWorkflows, advanceGoalPhase } from '../lib/harness-ade.js';
 import { V3_MODES, V3_EDIT_LAYERS, semanticSearch, buildContextBridge, auditDesignTokens } from '../lib/v3code-bridge.js';
 
 const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, POST, OPTIONS', 'Access-Control-Allow-Headers': 'Content-Type, Authorization' };
 
-async function resolveKeys(req, body) {
+async function resolveUser(req, body) {
   const token = (req.headers.authorization || '').replace(/^Bearer\s+/i, '') || body.token || '';
-  const user = token ? await authx.findByToken(token).catch(() => null) : null;
+  if (!token) return null;
+  return authx.findByToken(token).catch(() => null);
+}
+
+async function resolveKeys(req, body, user) {
   const uKeys = user?.email ? await userKeyMap(user.email).catch(() => ({})) : {};
   return { ...uKeys, ...(body?.provider_keys || {}) };
 }
@@ -53,12 +57,46 @@ export default async function handler(req, res) {
   const url = new URL(req.url || '/api/v4', 'http://127.0.0.1');
   const body = req.method === 'POST' ? await readBody(req).catch(() => ({})) : Object.fromEntries(url.searchParams.entries());
   const action = String(body.action || url.searchParams.get('action') || 'status');
-  const keys = await resolveKeys(req, body);
+  const user = await resolveUser(req, body);
+  const keys = await resolveKeys(req, body, user);
 
-  if (action === 'status' || action === 'health') {
+  if (action === 'status' || action === 'health' || action === 'auth_status') {
     const services = serviceHubStatus(keys);
-    return json(res, 200, { ok: true, version: VERSION, services_total: services.length, services_configured: services.filter((s) => s.configured).length, key_flags: getKeyStatusMap(keys) });
+    return json(res, 200, {
+      ok: true, version: VERSION, store_backend: activeStoreBackend(),
+      github_oauth_configured: Boolean(getKey('GITHUB_CLIENT_ID') && getKey('GITHUB_CLIENT_SECRET')),
+      owner_bootstrap_configured: Boolean(getKey('OWNER_EMAIL') && getKey('OWNER_PASSWORD')),
+      signed_in: Boolean(user), services_total: services.length,
+      services_configured: services.filter((s) => s.configured).length, key_flags: getKeyStatusMap(keys)
+    });
   }
+
+  if (action === 'account_history') {
+    if (!user) return json(res, 401, { ok: false, error: 'Sign in required to retrieve your saved chats and workspace history.', sign_in: '/login' });
+    const op = String(body.op || 'list');
+    const owns = (row) => Boolean(row && ((row.user_id && row.user_id === user.id) || (row.user_email && user.email && row.user_email.toLowerCase() === user.email.toLowerCase())));
+    if (op === 'list' || op === 'export') {
+      const threads = (await find('threads', owns, 500)).sort((a, b) => Date.parse(b.updated_at || b.created_at || 0) - Date.parse(a.updated_at || a.created_at || 0));
+      const generations = await find('generations', (g) => g && g.user_id === user.id, 300);
+      const activity = await find('audit', (a) => a && a.user_id === user.id, 200);
+      return json(res, 200, { ok: true, user: authx.sanitizeUser(user), store_backend: activeStoreBackend(), threads, generations, activity });
+    }
+    if (op === 'save_thread') {
+      const t = body.thread;
+      if (!t?.id) return json(res, 400, { ok: false, error: 'thread.id required' });
+      const row = { ...t, user_id: user.id, user_email: user.email, updated_at: new Date().toISOString() };
+      await remove('threads', (x) => x.id === t.id && owns(x));
+      await insert('threads', row);
+      return json(res, 200, { ok: true, thread: row });
+    }
+    if (op === 'delete_thread') {
+      if (!body.id) return json(res, 400, { ok: false, error: 'id required' });
+      const deleted = await remove('threads', (x) => x.id === body.id && owns(x));
+      return json(res, 200, { ok: true, deleted });
+    }
+    return json(res, 400, { ok: false, error: `unknown account_history op: ${op}` });
+  }
+
   if (action === 'universal_tools') {
     const op = String(body.op || 'status');
     if (op === 'status') {

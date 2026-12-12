@@ -8,6 +8,7 @@ import './styles.css';
 import './craft.css';
 import './logo-motion.css';
 import './liquid-glass.css';
+import './auth-glass.css';
 
 watchInstallability();
 
