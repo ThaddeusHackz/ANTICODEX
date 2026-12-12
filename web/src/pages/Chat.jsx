@@ -390,7 +390,7 @@ export default function ChatPage() {
       <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: '100%' } : {}}>
         {empty && (
           <div className="hero">
-            <h1>What can I do for you?</h1>
+            <h1>What will you make?</h1>
             <div className="sub">
               Chat, code, agents and media, powered by the models you connect.
             </div>
@@ -635,7 +635,7 @@ export default function ChatPage() {
               ))}
             </div>
             <div className="disclaimer">
-              ANTICODEX can make mistakes. {cfg?.provider_count || 27} provider endpoints · Model: {modelLabel(model, cfg?.picker)}
+              Check important details before relying on a response.
             </div>
           </>
         )}
