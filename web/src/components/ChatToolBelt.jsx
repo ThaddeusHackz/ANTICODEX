@@ -9,7 +9,7 @@ const QUICK_TOOLS = [
   { id: 'news_search_global', label: 'Global News', placeholder: 'News topic…', buildArgs: (q) => ({ query: q, page_size: 5 }) },
   { id: 'weather_current_openweather', label: 'Weather', placeholder: 'City name (e.g. Accra, London)…', buildArgs: (q) => ({ city: q || 'Accra', units: 'metric' }) },
   { id: 'macro_series_fred', label: 'FRED Macro', placeholder: 'Series ID (CPIAUCSL, GDP, UNRATE)…', buildArgs: (q) => ({ series_id: q.trim().toUpperCase() || 'CPIAUCSL', limit: 6 }) },
-  { id: 'fires_satellite_nasa_firms', label: 'NASA FIRMS', placeholder: 'Area (world or west,south,east,north)…', buildArgs: (q) => ({ area: q.trim() || 'world', day_range: 1, limit: 8 }) },
+  { id: 'fires_satellite_nasa_firms', label: 'NASA FIRMS', placeholder: 'Area (world or bbox)…', buildArgs: (q) => ({ area: q.trim() || 'world', day_range: 1, limit: 8 }) },
   { id: 'video_search_youtube', label: 'YouTube', placeholder: 'Search videos…', buildArgs: (q) => ({ query: q, max_results: 5 }) }
 ];
 
@@ -56,8 +56,7 @@ export default function ChatToolBelt({ onInjectContext }) {
         {QUICK_TOOLS.map((t) => (
           <button key={t.id} type="button" className={`toolbelt-chip${openTool === t.id ? ' open' : ''}`}
             onClick={() => { setOpenTool((cur) => (cur === t.id ? null : t.id)); setResult(null); }}>
-            <span className={`toolbelt-dot${statusMap[t.id] === false ? ' off' : ''}`} />
-            {t.label}
+            <span className={`toolbelt-dot${statusMap[t.id] === false ? ' off' : ''}`} />{t.label}
           </button>
         ))}
       </div>
@@ -70,9 +69,7 @@ export default function ChatToolBelt({ onInjectContext }) {
           </form>
           {result?.audio_url && <audio controls src={result.audio_url} style={{ width: '100%' }} />}
           {Array.isArray(result?.photos) && result.photos.length > 0 && (
-            <div className="toolbelt-photos">
-              {result.photos.map((p) => <a key={p.id} href={p.link} target="_blank" rel="noreferrer" title={p.author || p.alt}><img src={p.thumb || p.url} alt={p.alt} /></a>)}
-            </div>
+            <div className="toolbelt-photos">{result.photos.map((p) => <a key={p.id} href={p.link} target="_blank" rel="noreferrer" title={p.author || p.alt}><img src={p.thumb || p.url} alt={p.alt} /></a>)}</div>
           )}
           {result && !result.audio_url && <pre className="toolbelt-result">{JSON.stringify(result, null, 2).slice(0, 2400)}</pre>}
         </div>

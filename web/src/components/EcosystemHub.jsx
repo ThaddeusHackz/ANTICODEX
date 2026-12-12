@@ -8,10 +8,8 @@ const DEFAULT_TOOL_ARGS = {
   stock_images_unsplash: { query: 'minimalist architecture glass', per_page: 4 },
   image_generate_flux: { prompt: 'Minimalist obsidian glass desk studio, natural window light' },
   voice_tts_elevenlabs: { text: 'Welcome to ANTICODEX. Every model and tool in one calm workspace.' },
-  voice_list_elevenlabs: {},
-  cloud_r2_status: {},
-  finance_quote_finnhub: { symbol: 'NVDA' },
-  finance_news_finnhub: { category: 'general' },
+  voice_list_elevenlabs: {}, cloud_r2_status: {},
+  finance_quote_finnhub: { symbol: 'NVDA' }, finance_news_finnhub: { category: 'general' },
   macro_series_fred: { series_id: 'CPIAUCSL', limit: 6 },
   energy_data_eia: { route: 'petroleum/pri/spt/data', length: 5 },
   news_search_global: { query: 'artificial intelligence', page_size: 5 },
@@ -57,10 +55,8 @@ export default function EcosystemHub({ mode = 'studio', onRunPreset }) {
   async function executeTool() {
     if (!activeTool || running) return;
     setRunning(true); setToolOut(null);
-    try {
-      const parsed = argText.trim() ? JSON.parse(argText) : {};
-      setToolOut(await v4.tools.run(activeTool, parsed));
-    } catch (e) { setToolOut({ ok: false, error: String(e?.message || e) }); }
+    try { setToolOut(await v4.tools.run(activeTool, argText.trim() ? JSON.parse(argText) : {})); }
+    catch (e) { setToolOut({ ok: false, error: String(e?.message || e) }); }
     finally { setRunning(false); }
   }
 
@@ -71,9 +67,7 @@ export default function EcosystemHub({ mode = 'studio', onRunPreset }) {
       <div className="eco-head">
         <div>
           <div className="eco-card-num">BEYOND CODE GENERATION · 9 AI CAPABILITY DOMAINS</div>
-          <h3 style={{ margin: '4px 0 0', fontSize: mode === 'landing' ? 24 : 18, letterSpacing: '-0.02em' }}>
-            Full-Spectrum AI Capabilities Studio
-          </h3>
+          <h3 style={{ margin: '4px 0 0', fontSize: mode === 'landing' ? 24 : 18, letterSpacing: '-0.02em' }}>Full-Spectrum AI Capabilities Studio</h3>
         </div>
         {mode === 'studio' && Object.keys(serviceMap).length > 0 && (
           <span className="lg-pill"><span className="toolbelt-dot" />{configuredTotal}/{Object.keys(serviceMap).length} live API tools ready</span>
@@ -93,22 +87,13 @@ export default function EcosystemHub({ mode = 'studio', onRunPreset }) {
         {domains.map((d) => (
           <article key={d.id} className="eco-card">
             <div><div className="eco-card-num">DOMAIN {d.number}</div><h4>{d.title}</h4></div>
-            <ul className="eco-caps">
-              {d.capabilities.map((c) => <li key={c.name}><strong>{c.name}:</strong> {c.detail}</li>)}
-            </ul>
+            <ul className="eco-caps">{d.capabilities.map((c) => <li key={c.name}><strong>{c.name}:</strong> {c.detail}</li>)}</ul>
             <div className="eco-tags">{d.mcps.map((m) => <span key={m} className="eco-tag">MCP · {m}</span>)}</div>
             <div className="eco-actions">
-              {mode === 'studio' && onRunPreset && (
-                <button type="button" className="btn tiny primary" onClick={() => onRunPreset(d.presetPrompt)}>Load workflow</button>
-              )}
+              {mode === 'studio' && onRunPreset && <button type="button" className="btn tiny primary" onClick={() => onRunPreset(d.presetPrompt)}>Load workflow</button>}
               {mode === 'studio' && d.tools.slice(0, 3).map((t) => {
                 const st = serviceMap[t];
-                return (
-                  <button key={t} type="button" className="btn tiny ghost" onClick={() => openTool(t)} title={st?.description || t}>
-                    <span className={`toolbelt-dot${st && !st.configured ? ' off' : ''}`} style={{ marginRight: 4 }} />
-                    {t.replace(/_/g, ' ')}
-                  </button>
-                );
+                return <button key={t} type="button" className="btn tiny ghost" onClick={() => openTool(t)} title={st?.description || t}><span className={`toolbelt-dot${st && !st.configured ? ' off' : ''}`} style={{ marginRight: 4 }} />{t.replace(/_/g, ' ')}</button>;
               })}
               {mode === 'landing' && <button type="button" className="eco-tab" onClick={() => nav(d.route)}>Open in workspace →</button>}
             </div>
@@ -119,10 +104,7 @@ export default function EcosystemHub({ mode = 'studio', onRunPreset }) {
       {mode === 'studio' && activeTool && (
         <div className="lg-panel" style={{ padding: 14 }}>
           <div className="row" style={{ alignItems: 'center', justifyContent: 'space-between', marginBottom: 8 }}>
-            <div className="row" style={{ gap: 8, alignItems: 'center' }}>
-              <b style={{ fontFamily: 'var(--mono)', fontSize: 13 }}>{activeTool}</b>
-              <span className="tiny">{serviceMap[activeTool]?.label || 'Universal API Tool'}</span>
-            </div>
+            <div className="row" style={{ gap: 8, alignItems: 'center' }}><b style={{ fontFamily: 'var(--mono)', fontSize: 13 }}>{activeTool}</b><span className="tiny">{serviceMap[activeTool]?.label || 'Universal API Tool'}</span></div>
             <div className="row" style={{ gap: 6 }}>
               <button type="button" className="btn tiny primary" disabled={running} onClick={executeTool}>{running ? 'Running…' : 'Run live tool'}</button>
               <button type="button" className="btn tiny ghost" onClick={() => { setActiveTool(null); setToolOut(null); }}>Close</button>
@@ -133,9 +115,7 @@ export default function EcosystemHub({ mode = 'studio', onRunPreset }) {
             <div style={{ marginTop: 8 }}>
               {toolOut.audio_url && <audio controls src={toolOut.audio_url} style={{ width: '100%', marginBottom: 8 }} />}
               {Array.isArray(toolOut.photos) && toolOut.photos.length > 0 && (
-                <div className="toolbelt-photos" style={{ marginBottom: 8 }}>
-                  {toolOut.photos.map((p) => <a key={p.id} href={p.link} target="_blank" rel="noreferrer"><img src={p.thumb || p.url} alt={p.alt} /></a>)}
-                </div>
+                <div className="toolbelt-photos" style={{ marginBottom: 8 }}>{toolOut.photos.map((p) => <a key={p.id} href={p.link} target="_blank" rel="noreferrer"><img src={p.thumb || p.url} alt={p.alt} /></a>)}</div>
               )}
               <pre className="toolbelt-result">{JSON.stringify(toolOut, null, 2).slice(0, 4000)}</pre>
             </div>
