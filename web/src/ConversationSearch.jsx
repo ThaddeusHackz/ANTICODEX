@@ -1,23 +1,25 @@
-import React, { useRef, useState } from 'react';
-import { useLocation, useNavigate } from 'react-router-dom';
-import { loadThreads } from './lib/state.jsx';
+// Chat history already has a dedicated search control in the sidebar.
+// Mount the tools disclosure inside the active (lazy-loaded) chat composer.
+import React, { useEffect, useState } from 'react';
+import { createPortal } from 'react-dom';
+import { useLocation } from 'react-router-dom';
 
-export default function ConversationSearch() {
-  const route = useLocation();
-  const navigate = useNavigate();
-  const dialog = useRef(null);
-  const [query, setQuery] = useState('');
-  const [threads, setThreads] = useState([]);
-  if (!['/', '/chat'].includes(route.pathname)) return null;
-  const term = query.trim().toLocaleLowerCase();
-  const matches = threads.filter(t => t?.id && ([t.title, ...(t.messages || []).map(m => m?.content)].some(s => typeof s === 'string' && s.toLocaleLowerCase().includes(term))));
-  return <aside className="history-search" aria-label="Conversation history">
-    <button type="button" onClick={() => { setThreads(loadThreads() || []); setQuery(''); dialog.current.showModal(); }}>Search chats</button>
-    <dialog ref={dialog} aria-labelledby="history-title">
-      <header><h2 id="history-title">Search chats</h2><form method="dialog"><button>Close</button></form></header>
-      <label>Search conversations on this device<input autoFocus type="search" value={query} onChange={e => setQuery(e.target.value)} /></label>
-      <ul>{matches.slice(0, 50).map(t => <li key={t.id}><button onClick={() => { dialog.current.close(); navigate('/chat?thread=' + encodeURIComponent(t.id)); }}>{t.title || 'Untitled chat'}</button></li>)}</ul>
-      {!matches.length && <p role="status">{threads.length ? 'No matching conversations.' : 'No saved conversations on this device.'}</p>}
-    </dialog>
-  </aside>;
+function ToolDisclosure() {
+  const [expanded, setExpanded] = useState(false);
+  return <button type="button" className="workbench-tools" aria-expanded={expanded} onClick={() => setExpanded(value => !value)}><svg aria-hidden="true" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><path d="M3 7h8m5 0h5M3 17h3m5 0h10"/><circle cx="13.5" cy="7" r="2.5"/><circle cx="8.5" cy="17" r="2.5"/></svg>Tools</button>;
+}
+
+export default function ComposerControls() {
+  const {pathname} = useLocation();
+  const [bar, setBar] = useState(null);
+  useEffect(() => {
+    if (!['/', '/chat'].includes(pathname)) { setBar(null); return; }
+    const root = document.getElementById('root');
+    const sync = () => setBar(root.querySelector('.chat-wrap .composer-bar'));
+    sync();
+    const observer = new MutationObserver(sync);
+    observer.observe(root, {childList:true, subtree:true});
+    return () => observer.disconnect();
+  }, [pathname]);
+  return bar ? createPortal(<ToolDisclosure />, bar) : null;
 }
