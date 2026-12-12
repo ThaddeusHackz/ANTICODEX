@@ -1,5 +1,6 @@
+import './chat-entry.css';
 import React, { useEffect, useRef, useState } from 'react';
-import { Link, useNavigate, useLocation } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { useApp, saveThreadLocal, threadsChanged, loadThreads } from '../lib/state.jsx';
 import { modelLabel, rememberLabel } from '../ModelPicker.jsx';
 import * as api from '../lib/api.js';
@@ -7,27 +8,21 @@ import { renderMarkdown } from '../lib/markdown.js'
 import { RichContent, PinButton, DotsPanel } from '../UICore.jsx';;
 import { Logo, Modal } from '../ui.jsx';
 
-const SUGGESTIONS = [
-  { icon: '⌘', title: 'Write code with Codex', text: 'Build me a REST API scaffold with auth and tests', to: '/codex' },
-  { icon: '✦', title: 'Search the web', text: 'Search: what changed in AI this week?' , tool: 'search' },
-  { icon: '▦', title: 'Generate an image', text: 'Imagine a clean geometric logo in cyan and violet', to: '/images' },
-  { icon: '▶', title: 'Generate a video', text: 'A short product teaser video with smooth camera motion', to: '/video' }
-];
-
 function ToolChips({ active, setActive }) {
   const chips = [
-    { id: 'search', label: '⌕ Search' },
-    { id: 'imagine', label: '✦ Imagine' },
-    { id: 'video', label: '▶ Video' },
-    { id: 'research', label: '∞ Deep research' },
-    { id: 'mcp', label: '⇄ MCP tools' },
-    { id: 'skills', label: '✦ Skills' }
+    { id: 'search', label: 'Search the web' },
+    { id: 'imagine', label: 'Image' },
+    { id: 'video', label: 'Video' },
+    { id: 'research', label: 'Research' },
+    { id: 'mcp', label: 'Connectors' },
+    { id: 'skills', label: 'Skills' }
   ];
   return (
     <>
       {chips.map((c) => (
         <button
           key={c.id}
+          aria-pressed={Boolean(active[c.id])}
           type="button"
           className={`chip-toggle ${active[c.id] ? 'on' : ''}`}
           onClick={() => setActive((a) => ({ ...a, [c.id]: !a[c.id] }))}
@@ -103,7 +98,7 @@ function MessageActions({ text, onRegen }) {
 
 export default function ChatPage() {
   const { model, setModel, user, notify, cfg, effort } = useApp();
-  const navigate = useNavigate();
+
   const [messages, setMessages] = useState([]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
@@ -123,9 +118,6 @@ export default function ChatPage() {
   const [skillTrail, setSkillTrail] = useState([]);
   const [pickedSkills, setPickedSkills] = useState([]);
   const [skillPicker, setSkillPicker] = useState(null);
-  // The numbers on the empty state are read, not written into the copy: if a
-  // runtime is missing or the atlas failed to build, the tile says so.
-  const [stats, setStats] = useState(null);
   const [threadId, setThreadId] = useState(() => new URLSearchParams(window.location.search).get('thread') || `th_${Date.now()}`);
   const scrollRef = useRef(null);
   const taRef = useRef(null);
@@ -360,59 +352,16 @@ export default function ChatPage() {
     }
   }
 
-  useEffect(() => {
-    let alive = true;
-    Promise.all([
-      api.skillkit.stats().catch(() => null),
-      api.sandbox.status().catch(() => null),
-      api.daytona.status().catch(() => null),
-      api.mcp.list().catch(() => null),
-      api.codexMap.map().catch(() => null)
-    ]).then(([sk, sb, dt, mc, cm]) => {
-      if (!alive) return;
-      const runtimes = (sb?.languages || []).filter((l) => l.available).length;
-      const parity = cm?.rows?.length ? Math.round(((cm.tally?.parity || 0) / cm.rows.length) * 100) : 0;
-      setStats({
-        count: sk?.count || 0,
-        sandbox: runtimes,
-        daytona: dt?.configured ? 'Daytona' : 'Daytona off',
-        connectors: (mc?.connections || []).length,
-        parity
-      });
-    });
-    return () => { alive = false; };
-  }, []);
-
   const empty = messages.length === 0;
 
   return (
     <div className="chat-wrap" ref={scrollRef} style={{ display: 'flex', flexDirection: 'column' }}>
       <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: '100%' } : {}}>
         {empty && (
-          <div className="hero">
-            <h1>What can I do for you?</h1>
-            <div className="sub">
-              Chat, code, agents and media, powered by the models you connect.
-            </div>
-            <div className="hero-stats">
-              {[
-                { label: 'Skills', value: stats ? stats.count.toLocaleString() : '…', to: '/skills', hint: 'retrievable, and grounded into every turn' },
-                { label: 'Sandbox', value: stats ? `${stats.sandbox} local · ${stats.daytona}` : '…', to: '/sandbox', hint: 'this machine, or Daytona over SSH' },
-                { label: 'Connectors', value: stats ? stats.connectors : '…', to: '/mcp', hint: 'MCP servers, including stdio' },
-                { label: 'Codex parity', value: stats ? `${stats.parity}%` : '…', to: '/parity', hint: 'traced to upstream crates' }
-              ].map((tile) => (
-                <button
-                  key={tile.label}
-                  className="pill hero-stat"
-                  title={tile.hint}
-                  onClick={() => navigate(tile.to)}
-                  style={{ cursor: 'pointer' }}
-                >
-                  {tile.label} <b>{tile.value}</b>
-                </button>
-              ))}
-            </div>
-          </div>
+          <header className="thread-heading">
+            <small>ANTICODEX / WORKSPACE</small>
+            <h1>New conversation</h1>
+          </header>
         )}
         {!empty && (
           <>
@@ -539,6 +488,7 @@ export default function ChatPage() {
             </div>
           )}
           <textarea
+            aria-label="Message"
             ref={taRef}
             rows={1}
             value={input}
@@ -549,11 +499,10 @@ export default function ChatPage() {
               e.target.style.height = Math.min(240, e.target.scrollHeight) + 'px';
             }}
             onKeyDown={(e) => {
-              if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); }
+              if (e.key === 'Enter' && !e.shiftKey && !e.nativeEvent.isComposing) { e.preventDefault(); send(); }
             }}
           />
           <div className="composer-bar">
-            <button className="icon-btn" title="Add files" onClick={() => notify('Attach from the Codex workspace - drag & drop lands in v0.2')}>＋</button>
             <label className="icon-btn" title="Voice input (Whisper)" style={{ cursor: 'pointer' }}>
               🎤
               <input type="file" accept="audio/*" style={{ display: 'none' }} onChange={async (e) => {
@@ -614,31 +563,9 @@ export default function ChatPage() {
           </Modal>
         )}
 
-        {empty && (
-          <>
-            <div className="suggest-grid">
-              {SUGGESTIONS.map((s) => (
-                <button key={s.title} className="suggest-card" onClick={() => {
-                  if (s.to) { window.location.href = s.to + (s.text ? `?q=${encodeURIComponent(s.text)}` : ''); return; }
-                  if (s.tool) {
-                    // Turn the mode on *and* send in one gesture: the card's promise
-                    // is "this will search", so the send must carry the search.
-                    setActive((a) => ({ ...a, [s.tool]: true }));
-                    sendSearch(s.text);
-                    return;
-                  }
-                  send(s.text);
-                }}>
-                  <strong>{s.icon} {s.title}</strong>
-                  <div className="tiny" style={{ marginTop: 4 }}>{s.text}</div>
-                </button>
-              ))}
-            </div>
-            <div className="disclaimer">
-              ANTICODEX can make mistakes. {cfg?.provider_count || 27} provider endpoints · Model: {modelLabel(model, cfg?.picker)}
-            </div>
-          </>
-        )}
+        {empty && <nav className="thread-links" aria-label="Other workspaces">
+          <Link to="/codex">Open Codex</Link><Link to="/images">Image studio</Link><Link to="/video">Video studio</Link>
+        </nav>}
         {!empty && (
           <div className="disclaimer">
             {user?.name ? `Chatting as ${user.name} · ` : ''}ANTICODEX can make mistakes. Check important info.
