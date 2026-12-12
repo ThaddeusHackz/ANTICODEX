@@ -2,26 +2,17 @@ import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Logo } from '../ui.jsx';
 import '../landing.css';
-
-// The public landing page (light editorial redesign, scoped under .lp so the
-// dark app chrome is untouched). Pure presentation: no bridge calls, no account
-// state. Product images are real screenshots (web/public/landing). Release
-// tags, release links and CLI/SDK tarball URLs are fetched live from the GitHub
-// API, so nothing here hardcodes a version number; without network the page
-// falls back to neutral labels and the releases list.
-// Copy contract: tests/test-web-mount.mjs pins several exact strings
-// (headlines, tab labels, stats, FAQ). Keep them when editing copy.
+import '../landing-3d.css';
+import Landing3DStage from '../components/Landing3DStage.jsx';
+import ProviderAndOrgShowcase from '../components/ProviderAndOrgShowcase.jsx';
+import EcosystemHub from '../components/EcosystemHub.jsx';
 
 const GITHUB = 'https://github.com/ThaddeusHackz/ANTICODEX';
 const RELEASES = `${GITHUB}/releases`;
 
-const PROVIDERS = [
-  'NVIDIA NIM', 'Numes AI', 'DeepSeek', 'OpenAI', 'Anthropic',
-  'Gemini', 'Grok', 'Kimi', 'Qwen', 'Any compatible gateway'
-];
-
 const NAV_LINKS = [
   ['Features', 'features'],
+  ['9 AI Domains', 'ecosystem'],
   ['Architecture', 'architecture'],
   ['Ways to run', 'ways'],
   ['Security', 'security'],
@@ -51,7 +42,7 @@ function useLatestRelease() {
           cliUrl: pick(/^anticodex-\d[^/]*\.tgz$/),
           sdkUrl: pick(/^anticodex-sdk-\d[^/]*\.tgz$/)
         });
-      } catch { /* offline or rate limited: neutral fallbacks stay */ }
+      } catch { /* offline fallback */ }
     })();
     return () => { live = false; };
   }, []);
@@ -67,14 +58,9 @@ function CopyBtn({ text, label = 'copy' }) {
     } catch {
       try {
         const ta = document.createElement('textarea');
-        ta.value = text;
-        ta.style.position = 'fixed';
-        ta.style.opacity = '0';
-        document.body.appendChild(ta);
-        ta.select();
-        document.execCommand('copy');
-        ta.remove();
-      } catch { /* selection only */ }
+        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
+        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
+      } catch {}
     }
     setDone(true);
     setTimeout(() => setDone(false), 1400);
@@ -102,11 +88,9 @@ function Stat({ target, format, suffix = '', label }) {
         if (!entry.isIntersecting) return;
         io.disconnect();
         const t0 = performance.now();
-        const dur = 1100;
         const tick = (t) => {
-          const p = Math.min(1, (t - t0) / dur);
-          const eased = 1 - Math.pow(1 - p, 3);
-          el.textContent = fmt(Math.round(target * eased));
+          const p = Math.min(1, (t - t0) / 1100);
+          el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3))));
           if (p < 1) requestAnimationFrame(tick);
         };
         requestAnimationFrame(tick);
@@ -116,12 +100,7 @@ function Stat({ target, format, suffix = '', label }) {
     return () => io.disconnect();
   }, [target, format, suffix]);
   const initial = format === 'comma' ? `${target.toLocaleString('en-US')}${suffix}` : `${target}${suffix}`;
-  return (
-    <div className="lp-stat">
-      <b ref={ref}>{initial}</b>
-      <span>{label}</span>
-    </div>
-  );
+  return <div className="lp-stat"><b ref={ref}>{initial}</b><span>{label}</span></div>;
 }
 
 function Window({ title, img, alt, className }) {
@@ -155,21 +134,18 @@ function WayVisual({ id }) {
       <div className="lp-term" aria-label="SDK example">
         <div className="lp-term-head"><i /><i /><i /> client.mjs</div>
         <pre>
-          <b>import</b> {'{'} createClient {'}'} <b>from</b> <u>'./sdk/index.js'</u>{'\n'}
-          {'\n'}
+          <b>import</b> {'{'} createClient {'}'} <b>from</b> <u>'./sdk/index.js'</u>{'\n\n'}
           <b>const</b> acx = createClient({'{'} baseUrl {'}'}){'\n'}
           <b>await</b> acx.health(){'\n'}
           <b>const</b> {'{'} text {'}'} = <b>await</b> acx.chat({'{'}{'\n'}
-          {'  '}messages: [{'{'} role: <u>'user'</u>, content: <u>'Hello'</u> {'}'}]{"\n"}
+          {'  '}messages: [{'{'} role: <u>'user'</u>, content: <u>'Hello'</u> {'}'}]{'\n'}
           {'}'})
         </pre>
       </div>
     );
   }
-  if (id === 'desktop') {
-    return <Window title="ANTICODEX · desktop" img="/landing/app-codex.png" alt="The ANTICODEX desktop workspace: file tree, Monaco editor and the Codex agent panel" />;
-  }
-  return <Window title="ANTICODEX · chat" img="/landing/app-chat.png" alt="The ANTICODEX chat home: navigation rail, model picker and the Ask anything composer" />;
+  if (id === 'desktop') return <Window title="ANTICODEX · desktop" img="/landing/app-codex.png" alt="ANTICODEX desktop workspace" />;
+  return <Window title="ANTICODEX · chat" img="/landing/app-chat.png" alt="ANTICODEX chat workspace" />;
 }
 
 export default function LandingPage() {
@@ -212,10 +188,7 @@ export default function LandingPage() {
     }
     const io = new IntersectionObserver((entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('in');
-          io.unobserve(entry.target);
-        }
+        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
       });
     }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
     els.forEach((el) => io.observe(el));
@@ -264,12 +237,12 @@ export default function LandingPage() {
           <div className="lp-hero-copy lp-reveal">
             <a className="lp-promo" href={releaseUrl} rel="noreferrer" target="_blank">
               <span className="lp-dot" />
-              {rel ? `${rel.tag} is out: GROK BOT app, a refined mark, an account-free IDE` : 'Open source release: notes and downloads'}
+              {rel ? `${rel.tag} is out: V3Code Context Bridge, Harness ADE, 9-Domain Studio & GROK BOT` : 'Open source release: notes and downloads'}
               <span className="lp-arr" aria-hidden="true">&#8594;</span>
             </a>
             <h1>Every model.<br /><span className="lp-grad">One workspace.</span></h1>
             <p className="lp-sub">
-              Chat, code agents, an agent studio, Flux images, Hailuo video, MCP connectors and
+              Chat, code agents, a 9-domain agent studio, Flux images, Hailuo video, ElevenLabs voice, MCP connectors and
               computer use, routed through your own keys across <b>28 provider endpoints</b>.
               Local-first, BYOK, Apache-2.0.
             </p>
@@ -283,33 +256,17 @@ export default function LandingPage() {
             <ul className="lp-badges" aria-label="Engineering facts">
               <li>Apache-2.0</li>
               <li>0 runtime dependencies</li>
-              <li>43 test suites</li>
+              <li>43+ test suites</li>
               <li>local-first</li>
             </ul>
           </div>
 
           <div className="lp-hero-visual lp-reveal lp-d2">
-            <figure className="lp-frame">
-              <div className="lp-frame-bar"><i /><i /><i /><span>anticodex · codex</span></div>
-              <img src="/landing/app-codex.png" alt="The ANTICODEX Codex workspace: file tree, Monaco editor and the agent approval panel" width="1440" height="900" />
-            </figure>
-            <figure className="lp-frame lp-chat-frame">
-              <div className="lp-frame-bar"><i /><i /><i /><span>anticodex · chat</span></div>
-              <img src="/landing/app-chat.png" alt="The ANTICODEX chat home with model picker and composer" width="1600" height="1000" loading="lazy" />
-            </figure>
-            <div className="lp-glow" aria-hidden="true" />
+            <Landing3DStage />
           </div>
         </section>
 
-        <div className="lp-ticker" aria-label="Supported providers">
-          <div className="lp-ticker-track">
-            {[0, 1].map((half) => (
-              <div className="lp-ticker-half" key={half} aria-hidden={half === 1 ? 'true' : undefined}>
-                {PROVIDERS.map((p) => <span key={p}>{p}</span>)}
-              </div>
-            ))}
-          </div>
-        </div>
+        <ProviderAndOrgShowcase />
 
         <section className="lp-wrap lp-stats" aria-label="ANTICODEX in numbers">
           <Stat target={28} label="provider endpoints" />
@@ -336,7 +293,7 @@ export default function LandingPage() {
             <div className="lp-arch-link" aria-hidden="true" />
             <div className="lp-arch-core">
               <div className="lp-arch-node core">
-                <span className="lp-mono">api/bridge.js</span>
+                <span className="lp-mono">api/bridge.js + api/v4.js</span>
                 <small>one action router · zero deps</small>
               </div>
             </div>
@@ -364,7 +321,7 @@ export default function LandingPage() {
                 <div className="lp-bub b">3 tests fail on <b>egress</b>: the proxy drops CONNECT after redirect…</div>
               </div>
               <h3>Multi-model chat</h3>
-              <p>One calm thread across 28 provider endpoints. Bring your own keys, switch models mid-conversation, retry any answer, search every chat.</p>
+              <p>One calm thread across 28 provider endpoints. Bring your own keys, switch models mid-conversation, invoke 20 live APIs, and search every chat.</p>
             </article>
             <article className="lp-cell lp-reveal lp-d1">
               <div className="lp-mini lp-diff-mini" aria-hidden="true">
@@ -373,16 +330,16 @@ export default function LandingPage() {
                 <div className="lp-approve">write · approved ✓</div>
               </div>
               <h3>Codex workspace</h3>
-              <p>A code agent on a real folder you pick: patch envelopes, plans and rollouts you can resume from the CLI. Every write asks first.</p>
+              <p>V3Code Context Bridge, Semantic Index, patch envelopes, plans and rollouts you can resume from the CLI. Every write asks first.</p>
             </article>
             <article className="lp-cell lp-reveal lp-d2">
               <div className="lp-mini lp-plan-mini" aria-hidden="true">
                 <div className="lp-step ok">Locate failing suite</div>
                 <div className="lp-step ok">Patch egress proxy</div>
-                <div className="lp-step now">Run 43 test suites</div>
+                <div className="lp-step now">Run 43+ test suites</div>
               </div>
               <h3>Agent Studio</h3>
-              <p>Plans, memory, skills and a tool log in one surface. Composed from the same provider layer the chat uses.</p>
+              <p>Plans, memory, 9 AI capability domains, skills and a live tool log in one surface.</p>
             </article>
             <article className="lp-cell lp-reveal">
               <div className="lp-mini lp-media-mini">
@@ -390,7 +347,7 @@ export default function LandingPage() {
                 <div className="lp-mtile vid" aria-hidden="true"><span>▶ Hailuo</span></div>
               </div>
               <h3>Images &amp; video</h3>
-              <p>Flux text-to-image and Hailuo text-to-video, kept beside the conversation that prompted them. Your keys, your endpoints.</p>
+              <p>Flux text-to-image, Unsplash visual search, ElevenLabs voice and Hailuo text-to-video beside your thread.</p>
             </article>
             <article className="lp-cell lp-reveal lp-d1">
               <div className="lp-mini lp-chips-mini" aria-hidden="true">
@@ -418,6 +375,10 @@ export default function LandingPage() {
           </div>
         </section>
 
+        <section className="lp-wrap lp-section" id="ecosystem">
+          <EcosystemHub mode="landing" />
+        </section>
+
         <section className="lp-wrap lp-section" id="cases">
           <div className="lp-section-head lp-reveal">
             <div>
@@ -428,9 +389,9 @@ export default function LandingPage() {
           </div>
           <div className="lp-cases">
             {[
-              { title: 'Ship a feature', body: 'Point Codex at a real folder, describe the change, review the plan and the diff, approve each write. Resume the session from the CLI later.', to: '/codex', cta: 'Open Codex' },
-              { title: 'Research with agents', body: 'Agent Studio plans, remembers and logs every tool call. Web search and 2,335 free APIs are grounded into the turn, with sources you can check.', to: '/studio', cta: 'Open Agent Studio' },
-              { title: 'Make images and video', body: 'Flux text-to-image and Hailuo text-to-video beside the conversation that prompted them. Your keys, your endpoints.', to: '/images', cta: 'Open Images' },
+              { title: 'Ship a feature', body: 'Point Codex at a real folder, inspect callers with V3Code Context Bridge, review the plan and diff, approve each write.', to: '/codex', cta: 'Open Codex' },
+              { title: 'Research with agents', body: 'Agent Studio plans, remembers and logs every tool call. Web search, live markets, weather, satellite data and 2,335 free APIs grounded into every turn.', to: '/agent', cta: 'Open Agent Studio' },
+              { title: 'Make images and video', body: 'Flux text-to-image, Unsplash photography, ElevenLabs voice and Hailuo text-to-video beside the conversation that prompted them.', to: '/images', cta: 'Open Images' },
               { title: 'Reverse engineer anything', body: 'Clone a repo and let REA tear it down with evidence: file citations, honest limits, no invented findings.', to: '/rea', cta: 'Open REA' }
             ].map((c) => (
               <div className="lp-case lp-reveal" key={c.title}>
@@ -479,10 +440,10 @@ export default function LandingPage() {
               <a className="lp-btn lp-btn-light" href={GITHUB} rel="noreferrer" target="_blank">Read the source <span className="lp-arr" aria-hidden="true">&#8594;</span></a>
             </div>
             <ul className="lp-controls lp-reveal lp-d1">
-              <li><span className="lp-check">✓</span><div><b>Keys never touch source.</b><small>OS keychain on desktop, your account, or the environment, resolved at runtime.</small></div></li>
+              <li><span className="lp-check">✓</span><div><b>Keys never touch source.</b><small>Shared OS keychain on desktop, encrypted host env vars, resolved at runtime.</small></div></li>
               <li><span className="lp-check">✓</span><div><b>The agent asks first.</b><small>Writes, deletes and runs are per-action approvals, not a blanket switch.</small></div></li>
-              <li><span className="lp-check">✓</span><div><b>Scoped per account.</b><small>Workspaces, chats and connectors are isolated; switching accounts never leaks files.</small></div></li>
-              <li><span className="lp-check">✓</span><div><b>Local-first storage.</b><small>JSON on the machine running the bridge; optional Supabase sync for accounts.</small></div></li>
+              <li><span className="lp-check">✓</span><div><b>Scoped per account.</b><small>Workspaces, chats and history are strictly isolated to the signed-in account.</small></div></li>
+              <li><span className="lp-check">✓</span><div><b>Local-first + serverless sync.</b><small>JSON locally on desktop with persistent Upstash Redis / Supabase cloud sync.</small></div></li>
               <li><span className="lp-check">✓</span><div><b>Network egress is a policy.</b><small>Allowlisting proxy, DNS-aware SSRF checks, redirect re-validation.</small></div></li>
             </ul>
           </div>
@@ -505,25 +466,25 @@ export default function LandingPage() {
             </article>
             <article className="lp-dl lp-reveal lp-d1">
               <h3>SDK</h3>
-              <p>Typed JS client: health, models, me, chat. No runtime dependencies. Download the tarball from the release, then install it.</p>
+              <p>Typed JS client: health, models, me, chat. No runtime dependencies.</p>
               <div className="lp-cmd"><code>npm i ./anticodex-sdk-*.tgz</code><CopyBtn text="npm i ./anticodex-sdk-*.tgz" label="" /></div>
               <a className="lp-btn lp-btn-ghost lp-small" href={rel && rel.sdkUrl ? rel.sdkUrl : releaseUrl} rel="noreferrer" target="_blank">Get the SDK</a>
             </article>
             <article className="lp-dl lp-reveal lp-d2">
-              <h3>Desktop app</h3>
-              <p>Windows x64, macOS arm64/x64, Linux x64/arm64, plus the installable PWA. Auto-updating, keys in the OS keychain.</p>
+              <h3>Desktop Harness</h3>
+              <p>Windows x64, macOS arm64/x64, Linux x64/arm64, plus the installable PWA. Shared encrypted OS keychain.</p>
               <div className="lp-cmd"><code>Windows · macOS · Linux · PWA</code></div>
               <a className="lp-btn lp-btn-ghost lp-small" href={releaseUrl} rel="noreferrer" target="_blank">Get the desktop</a>
             </article>
             <article className="lp-dl lp-reveal lp-d3">
-              <h3>IDE app</h3>
-              <p>The code workspace as its own app: Monaco, agent with approvals, terminal runner. Account-free.</p>
-              <div className="lp-cmd"><code>ANTICODEX-IDE-*.zip</code></div>
+              <h3>V3Code IDE app</h3>
+              <p>Standalone Monaco IDE with Context Bridge, Semantic Index, Design Mode, and terminal runner. Account-free.</p>
+              <div className="lp-cmd"><code>ANTICODEX-V3CODE-*.zip</code></div>
               <a className="lp-btn lp-btn-ghost lp-small" href={releaseUrl} rel="noreferrer" target="_blank">Get the IDE</a>
             </article>
             <article className="lp-dl lp-reveal lp-d4">
               <h3>GROK BOT app</h3>
-              <p>A team of AI bots in a messenger: real models on your key, each with its own memory and mascot. Local-first, no account.</p>
+              <p>Reactive cursor-tracking AI companion with ElevenLabs voice mode, Peek mode, and live API tools. Local-first.</p>
               <div className="lp-cmd"><code>ANTICODEX-GROKBOT-*.zip</code></div>
               <a className="lp-btn lp-btn-ghost lp-small" href={releaseUrl} rel="noreferrer" target="_blank">Get GROK BOT</a>
             </article>
@@ -533,7 +494,7 @@ export default function LandingPage() {
 
         <section className="lp-wrap">
           <div className="lp-pricing lp-reveal" id="pricing">
-            <p className="lp-kicker">Pricing</p>
+            <p className="lp-kicker">Open source</p>
             <h2>Free. Open source. You pay your providers directly.</h2>
             <p>No subscription, no markup on tokens, no bundled credits. Bring your own keys and the workspace is yours. Apache-2.0.</p>
             <Link className="lp-btn lp-btn-dark" to="/signup">Create free account</Link>
@@ -554,19 +515,19 @@ export default function LandingPage() {
             </details>
             <details>
               <summary>Which AI models power it?</summary>
-              <p>Yours. ANTICODEX routes to 28 provider endpoints: NVIDIA NIM and Numes AI first, plus DeepSeek, OpenAI, Anthropic, Gemini, Grok, Kimi, Qwen and any OpenAI- or Anthropic-compatible gateway. Bring your own keys and switch mid-conversation.</p>
+              <p>Yours. ANTICODEX routes to 28 provider endpoints: NVIDIA NIM and Numes AI first, plus DeepSeek, OpenAI, Anthropic, Gemini, Grok, Kimi, Qwen, Groq, Infron and any OpenAI- or Anthropic-compatible gateway.</p>
             </details>
             <details>
               <summary>Is it open source? What does it cost?</summary>
-              <p>The code is Apache-2.0. You pay your providers directly for what you use: no markup layer, no bundled subscription. Keys resolve from the desktop keychain, your account or the environment, never from source.</p>
+              <p>The code is Apache-2.0. You pay your providers directly for what you use: no markup layer, no bundled subscription.</p>
             </details>
             <details>
               <summary>Where does my data live?</summary>
-              <p>Local-first: JSON storage on the machine running the bridge, with optional Supabase sync for accounts. Workspaces, chats and keys are scoped per account, and the agent asks before it writes, deletes or runs.</p>
+              <p>Local-first on desktop with encrypted OS keychain sync, plus private account-scoped cloud persistence so your chats and history are retrievable whenever you sign in.</p>
             </details>
             <details>
               <summary>Which platforms are supported?</summary>
-              <p>The web app and PWA run anywhere modern. Desktop, IDE and GROK BOT builds ship for Windows, macOS and Linux. The CLI and SDK run on Node 20.3+. Current artifacts are on the GitHub releases page.</p>
+              <p>The web app and PWA run anywhere modern. Desktop Harness, V3Code IDE and GROK BOT builds ship for Windows, macOS and Linux. The CLI and SDK run on Node 20.3+.</p>
             </details>
           </div>
         </section>
@@ -588,7 +549,7 @@ export default function LandingPage() {
         <div className="lp-wrap lp-foot-in">
           <div>
             <div className="lp-foot-word">ANTI<span className="lp-grad">CODEX</span></div>
-            <p>The universal AI workspace · Apache-2.0</p>
+            <p>The universal AI workspace · Created by Thaddeus Tagoe (TTECHNOLOGIES) · Apache-2.0</p>
           </div>
           <nav aria-label="Footer links">
             <Link to="/login">Sign in</Link>
@@ -606,24 +567,8 @@ export default function LandingPage() {
 }
 
 const WAYS = [
-  {
-    id: 'web', label: 'Web app', kicker: 'In the browser', title: 'The whole workspace, one tab.',
-    body: 'Chat, Codex, Agent Studio, images, video and connectors in a fast React app you can install as a PWA. Threads sync to your account, and local copies keep working offline.',
-    to: '/signup', cta: 'Open the web app', visual: 'web'
-  },
-  {
-    id: 'desktop', label: 'Desktop', kicker: 'On your machine', title: 'Native files, native keys.',
-    body: 'An Electron app that edits a real folder you pick, keeps provider keys in the OS keychain, pairs with your account and updates itself. Computer use lives here, under the same approvals.',
-    to: '/install', cta: 'Download the app', visual: 'desktop'
-  },
-  {
-    id: 'cli', label: 'CLI', kicker: 'In your shell', title: 'The same agent, in your terminal.',
-    body: 'Install once with npm i -g github:ThaddeusHackz/ANTICODEX, then run tasks with per-tool approvals. exec --json streams Codex-shaped events for scripts, resume picks up JSONL rollouts, doctor checks the bridge.',
-    href: RELEASES, cta: 'Download the CLI', visual: 'cli'
-  },
-  {
-    id: 'sdk', label: 'SDK', kicker: 'In your code', title: 'A typed client for the bridge.',
-    body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts, cancellation, structured errors, no hidden retries.',
-    href: RELEASES, cta: 'Download the SDK', visual: 'sdk'
-  }
+  { id: 'web', label: 'Web app', kicker: 'In the browser', title: 'The whole workspace, one tab.', body: 'Chat, Codex, 9-Domain Agent Studio, images, video and connectors in a fast React app you can install as a PWA. Threads sync privately to your signed-in account.', to: '/signup', cta: 'Open the web app', visual: 'web' },
+  { id: 'desktop', label: 'Desktop', kicker: 'On your machine', title: 'Native files, native keys.', body: 'An Electron app that edits a real folder you pick, keeps provider keys in a shared encrypted OS keychain, pairs with your account and updates itself.', to: '/install', cta: 'Download the app', visual: 'desktop' },
+  { id: 'cli', label: 'CLI', kicker: 'In your shell', title: 'The same agent, in your terminal.', body: 'Install once with npm i -g github:ThaddeusHackz/ANTICODEX, then run tasks with per-tool approvals, exec --json, resume, and doctor.', href: RELEASES, cta: 'Download the CLI', visual: 'cli' },
+  { id: 'sdk', label: 'SDK', kicker: 'In your code', title: 'A typed client for the bridge.', body: 'A dependency-free ES module with TypeScript declarations: health, models, me and text chat. Bounded timeouts and structured errors.', href: RELEASES, cta: 'Download the SDK', visual: 'sdk' }
 ];
