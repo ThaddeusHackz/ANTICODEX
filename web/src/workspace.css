@@ -1,14 +1,9 @@
-.composer-wrap.floating .hero-stats,.composer-wrap.floating .suggest-grid,.composer-wrap.floating .hero .sub {display:none}
-.composer-wrap.floating .hero h1 {font-size:clamp(1.75rem,4vw,2.6rem);font-weight:550;letter-spacing:-.035em;line-height:1.18;text-wrap:balance}
-.composer-wrap .composer,.chat-col .composer {border-radius:16px;box-shadow:none;backdrop-filter:none}
-.composer-bar button:focus-visible,.history-search button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
-.history-search {position:fixed;inset:auto auto max(12px,env(safe-area-inset-bottom)) 12px;z-index:5}
-.history-search button,.history-search input {font:inherit;color:inherit}
-.history-search button {cursor:pointer;border:1px solid color-mix(in srgb,currentColor 24%,transparent);background:Canvas;color:CanvasText;border-radius:6px;padding:.45rem .7rem}
-.history-search dialog {width:min(30rem,90vw);max-height:70dvh;overflow:auto;border:1px solid GrayText;border-radius:12px;padding:1.25rem;background:Canvas;color:CanvasText}
-.history-search dialog::backdrop {background:rgb(0 0 0 / .48)}
-.history-search header {display:flex;align-items:center;justify-content:space-between;gap:1rem}
-.history-search h2 {font-size:1.2rem;margin:0}
-.history-search label {display:grid;gap:.35rem;margin-top:1rem}
-.history-search input {min-width:0;padding:.55rem}
-.history-search ul {list-style:none;padding:0}.history-search li button {width:100%;text-align:start;margin-top:.25rem;overflow-wrap:anywhere}
+/* A quiet writing surface with an ink-and-paper navigation rail. */
+.chat-wrap {--sheet:#faf9f5;--ink:#20231f;--rule:#cacbc2;--surface:#fff;--accent:#275447;background:var(--sheet);color:var(--ink)}
+[data-theme=dark] .chat-wrap {--sheet:#191d1a;--ink:#eeeee7;--rule:#424b43;--surface:#242a25;--accent:#b1d4b9}
+.sidebar {background:#202923!important;color:#f2f3e9!important;border-right:1px solid #414a42;backdrop-filter:none!important}
+.sidebar .sidebar-head {padding-block:17px;border-bottom:1px solid #465146}.sidebar .brand {display:inline-flex;align-items:center;gap:9px;color:#f2f3e9}.sidebar .brand>* {display:none}.sidebar .brand::before {content:'';width:30px;height:30px;background:url('/favicon.svg') center/contain no-repeat}.sidebar:not(.rail) .brand::after {content:'ANTICODEX';font:650 .8rem/1 system-ui;letter-spacing:.1em}
+.sidebar .nav-item,.sidebar .icon-btn {color:#e1e9df}.sidebar .nav-label {color:#afbdaf;letter-spacing:.09em}.sidebar .nav-item.active {background:#39483c;color:white;border-radius:5px}.sidebar .nav-item:hover {background:#344037}
+.chat-wrap .composer-wrap.floating {max-width:52rem;margin-inline:auto;padding-inline:clamp(16px,4vw,56px);box-sizing:border-box}.chat-wrap .hero {text-align:left;border-left:3px solid var(--accent);padding-inline-start:20px}.chat-wrap .hero::before {content:'ANTICODEX / WORKSPACE';display:block;font:600 .7rem/1.5 ui-monospace,monospace;letter-spacing:.13em;color:var(--accent)}.chat-wrap .hero h1 {font:normal clamp(2.3rem,5vw,4.4rem)/1.04 Georgia,serif;letter-spacing:-.05em;color:var(--ink);margin:.4em 0;background:none;-webkit-text-fill-color:currentColor}.chat-wrap .hero-stats,.chat-wrap .hero .sub,.chat-wrap .suggest-grid {display:none}
+.chat-wrap .composer {background:var(--surface)!important;border:1px solid var(--rule);border-radius:12px;box-shadow:0 3px 10px #0000000d;backdrop-filter:none}.chat-wrap .composer textarea {font-size:1rem;color:var(--ink);min-height:5rem}.chat-wrap .composer-bar {display:flex;align-items:center;gap:6px;flex-wrap:wrap;border-top:1px solid var(--rule);padding-top:8px}.workbench-tools {order:-1;display:inline-flex;align-items:center;gap:7px;padding:7px 12px;background:transparent;color:var(--ink);border:1px solid var(--rule);border-radius:6px;cursor:pointer;font:inherit}.chat-wrap .composer-bar:has(.workbench-tools[aria-expanded=false]) .chip-toggle {display:none}.chat-wrap .composer-bar .send-btn {margin-inline-start:auto;order:2}.chat-wrap .chip-toggle.on {outline:1px solid var(--accent)}.chat-wrap button:focus-visible,.sidebar button:focus-visible {outline:2px solid currentColor;outline-offset:3px}
+@media(max-width:600px){.chat-wrap .composer-wrap.floating {padding-inline:14px}.chat-wrap .hero {padding-inline-start:12px}.chat-wrap .hero h1 {font-size:2.3rem}.chat-wrap .composer-bar button {min-height:40px}.chat-wrap .composer textarea {min-height:4rem}}
