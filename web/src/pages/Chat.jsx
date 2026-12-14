@@ -387,10 +387,10 @@ export default function ChatPage() {
 
   return (
     <div className="chat-wrap" ref={scrollRef} style={{ display: 'flex', flexDirection: 'column' }}>
-      <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: '100%' } : {}}>
+      <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: 'min(100%, 52rem)', minWidth: 0, boxSizing: 'border-box', marginInline: 'auto' } : {}}>
         {empty && (
-          <div className="hero">
-            <h1>What can I do for you?</h1>
+          <div className="hero" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box', paddingInline: 0, textAlign: 'start' }}>
+            <h1>What would you like to work on?</h1>
             <div className="sub">
               Chat, code, agents and media, powered by the models you connect.
             </div>
@@ -529,7 +529,7 @@ export default function ChatPage() {
           </div>
         )}
 
-        <div className="composer" style={empty ? { marginTop: 18 } : {}}>
+        <div className="composer" style={empty ? { marginTop: 18, width: '100%', maxWidth: 'none', boxSizing: 'border-box', alignSelf: 'stretch' } : {}}>
           {template && (
             <div className="row between" style={{ padding: '8px 10px 0' }}>
               <span className="pill" title={template.skill_path || ''}>
@@ -539,6 +539,8 @@ export default function ChatPage() {
             </div>
           )}
           <textarea
+            aria-label="Message"
+            style={{ display: 'block', width: '100%', boxSizing: 'border-box' }}
             ref={taRef}
             rows={1}
             value={input}
