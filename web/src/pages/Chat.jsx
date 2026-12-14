@@ -6,6 +6,7 @@ import * as api from '../lib/api.js';
 import { renderMarkdown } from '../lib/markdown.js'
 import { RichContent, PinButton, DotsPanel } from '../UICore.jsx';;
 import { Logo, Modal } from '../ui.jsx';
+import './chat-start.css';
 
 const SUGGESTIONS = [
   { icon: '⌘', title: 'Write code with Codex', text: 'Build me a REST API scaffold with auth and tests', to: '/codex' },
@@ -30,6 +31,7 @@ function ToolChips({ active, setActive }) {
           key={c.id}
           type="button"
           className={`chip-toggle ${active[c.id] ? 'on' : ''}`}
+          aria-pressed={!!active[c.id]}
           onClick={() => setActive((a) => ({ ...a, [c.id]: !a[c.id] }))}
         >
           {c.label}
@@ -390,11 +392,14 @@ export default function ChatPage() {
       <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: '100%' } : {}}>
         {empty && (
           <div className="hero">
-            <h1>What can I do for you?</h1>
+            <p className="chat-start-kicker">ANTICODEX / Workspace</p>
+            <h1>What are you working on?</h1>
             <div className="sub">
-              Chat, code, agents and media, powered by the models you connect.
+              Start a conversation below, or choose a task to get going.
             </div>
-            <div className="hero-stats">
+            <details className="chat-start-details">
+              <summary>Workspace details</summary>
+              <div className="hero-stats">
               {[
                 { label: 'Skills', value: stats ? stats.count.toLocaleString() : '…', to: '/skills', hint: 'retrievable, and grounded into every turn' },
                 { label: 'Sandbox', value: stats ? `${stats.sandbox} local · ${stats.daytona}` : '…', to: '/sandbox', hint: 'this machine, or Daytona over SSH' },
@@ -411,7 +416,8 @@ export default function ChatPage() {
                   {tile.label} <b>{tile.value}</b>
                 </button>
               ))}
-            </div>
+              </div>
+            </details>
           </div>
         )}
         {!empty && (
@@ -539,6 +545,7 @@ export default function ChatPage() {
             </div>
           )}
           <textarea
+            aria-label="Message to ANTICODEX"
             ref={taRef}
             rows={1}
             value={input}
@@ -616,7 +623,7 @@ export default function ChatPage() {
 
         {empty && (
           <>
-            <div className="suggest-grid">
+            <div className="suggest-grid chat-start-tasks" role="group" aria-label="Starter tasks">
               {SUGGESTIONS.map((s) => (
                 <button key={s.title} className="suggest-card" onClick={() => {
                   if (s.to) { window.location.href = s.to + (s.text ? `?q=${encodeURIComponent(s.text)}` : ''); return; }
@@ -629,7 +636,7 @@ export default function ChatPage() {
                   }
                   send(s.text);
                 }}>
-                  <strong>{s.icon} {s.title}</strong>
+                  <strong><span className="chat-start-icon" aria-hidden="true">{s.icon}</span>{s.title}</strong>
                   <div className="tiny" style={{ marginTop: 4 }}>{s.text}</div>
                 </button>
               ))}
