@@ -725,6 +725,14 @@ function EditorWorkspace(){
         </div>
       </div>
     </div>
+      <footer className="ide-status" aria-label="Workspace status">
+        <span><b>ANTICODEX IDE</b></span>
+        <span>{wsMode === 'real' ? cwd || 'local folder' : 'demo files'}</span>
+        <span className="ide-status-right">approval: {mode}</span>
+        <span>sandbox: {sandbox}</span>
+        <span>network: {net ? 'on' : 'off'}</span>
+        {dirty && <span>● unsaved</span>}
+      </footer>
     </div>
   );
 }
