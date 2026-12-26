@@ -1477,3 +1477,6 @@ a { text-underline-offset: 3px; }
   .msg-actions, .mode-card, .card, .btn, .icon-btn, .nav-item, .rail-item { transition: none; }
   .mode-card:hover, .card:hover { transform: none; }
 }
+
+.ide-status { display: flex; gap: 14px; flex-shrink: 0; padding: 4px 12px; font: 11px ui-monospace, monospace; border-top: 1px solid rgba(128, 128, 128, .22); white-space: nowrap; overflow-x: auto; }
+.ide-status-right { margin-left: auto; }

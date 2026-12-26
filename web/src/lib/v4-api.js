@@ -24,7 +24,7 @@ export const v4 = {
   },
   harness: {
     status: (workspace) => callV4('harness', { op: 'status', workspace }),
-    createGoal: (goal, mode = 'workflow') => callV4('harness', { op: 'create_goal', goal, mode }),
+    createGoal: (options) => callV4('harness', { op: 'create_goal', ...options }),
     advancePhase: (task_id, phase_id, status, summary) => callV4('harness', { op: 'advance_phase', task_id, phase_id, status, summary })
   },
   v3code: {

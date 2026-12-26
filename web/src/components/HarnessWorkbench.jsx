@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import { v4 } from '../lib/v4-api.js';
+import './harness.css';
 
 export default function HarnessWorkbench({ onSelectPrompt }) {
   const [meta, setMeta] = useState(null);
@@ -11,6 +12,8 @@ export default function HarnessWorkbench({ onSelectPrompt }) {
   const [previewUrl, setPreviewUrl] = useState('https://anticodex.vercel.app');
   const [selectorNote, setSelectorNote] = useState('');
   const [busy, setBusy] = useState(false);
+  const [filter, setFilter] = useState('');
+  const [error, setError] = useState('');
 
   async function refresh() {
     const r = await v4.harness.status().catch(() => null);
@@ -28,6 +31,7 @@ export default function HarnessWorkbench({ onSelectPrompt }) {
     const g = goal.trim();
     if (!g || busy) return;
     setBusy(true);
+    setError('');
     try {
       const r = await v4.harness.createGoal({
         goal: g, mode, target,
@@ -38,7 +42,9 @@ export default function HarnessWorkbench({ onSelectPrompt }) {
         setActiveId(r.task.id);
         setGoal('');
         onSelectPrompt?.(`/goal [${mode} · ${target}] ${r.task.goal}`);
-      }
+      } else setError(r?.error || 'The harness could not create that goal.');
+    } catch (err) {
+      setError(err?.message || 'The harness did not answer.');
     } finally { setBusy(false); }
   }
 
@@ -50,94 +56,100 @@ export default function HarnessWorkbench({ onSelectPrompt }) {
   const active = tasks.find((t) => t.id === activeId) || tasks[0] || null;
   const ws = meta?.workspace;
 
+  const targets = meta?.targets || [
+    { id: 'local', label: 'Local Window Host' }, { id: 'daytona', label: 'Daytona Cloud Sandbox' },
+    { id: 'ssh', label: 'Remote SSH / WSL Pool' }, { id: 'docker', label: 'Dedicated Docker Container' }
+  ];
+  const modes = meta?.modes || [
+    { id: 'workflow', label: 'Dynamic Workflow' }, { id: 'build', label: 'Build' },
+    { id: 'plan', label: 'Plan' }, { id: 'review', label: 'Diff Review' }
+  ];
+  const shown = tasks.filter((t) => t.goal.toLowerCase().includes(filter.trim().toLowerCase()));
+  const phases = active?.phases || [];
+  const done = phases.filter((p) => p.status === 'done').length;
+
+  function exportTask() {
+    const text = [`# ${active.goal}`, `${active.mode} on ${active.target}`, ...phases.map((p) => `- [${p.status === 'done' ? 'x' : ' '}] ${p.title}`)].join('\n');
+    const url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+    Object.assign(document.createElement('a'), { href: url, download: `${active.id}.md` }).click();
+    URL.revokeObjectURL(url);
+  }
+
   return (
-    <section className="lg-panel" style={{ padding: 16, marginBottom: 16 }} aria-label="ANTICODEX Harness ADE">
-      <div className="row wrap between" style={{ gap: 10, marginBottom: 12 }}>
-        <div>
-          <div className="eco-card-num">ANTICODEX HARNESS · AGENTIC DEVELOPMENT ENVIRONMENT</div>
-          <h3 style={{ margin: '2px 0 0', fontSize: 17 }}>ZCode &amp; QwenWork-Grade Long-Horizon Orchestrator</h3>
-        </div>
-        <div className="row wrap" style={{ gap: 6 }}>
-          {ws?.git?.is_repo && <span className="lg-pill"><span className="toolbelt-dot" />{ws.name} · {ws.git.branch} ({ws.git.dirty_count} modified)</span>}
-          <button type="button" className="btn tiny ghost" onClick={refresh}>Refresh host</button>
-        </div>
-      </div>
+    <section className="hx" aria-label="ANTICODEX Harness">
+      <header className="hx-top">
+        <strong>ANTICODEX <span>Harness</span></strong>
+        <span className="hx-meta">{ws?.git?.is_repo ? `${ws.name} · ${ws.git.branch} · ${ws.git.dirty_count} modified` : 'no repository attached'}</span>
+        <button type="button" className="btn tiny ghost" onClick={refresh}>Refresh host</button>
+      </header>
 
-      <div className="section split" style={{ gridTemplateColumns: 'minmax(220px, 0.85fr) minmax(0, 1.7fr)', gap: 14 }}>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <div className="card" style={{ padding: 12 }}>
-            <div className="eco-card-num" style={{ marginBottom: 6 }}>EXECUTION TARGET</div>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 5 }}>
-              {(meta?.targets || [
-                { id: 'local', label: 'Local Window Host' }, { id: 'daytona', label: 'Daytona Cloud Sandbox' },
-                { id: 'ssh', label: 'Remote SSH / WSL Pool' }, { id: 'docker', label: 'Dedicated Docker Container' }
-              ]).map((t) => (
-                <button key={t.id} type="button" className={`eco-tab${target === t.id ? ' active' : ''}`} style={{ textAlign: 'left', borderRadius: 10, padding: '7px 10px' }} onClick={() => setTarget(t.id)}>{t.label}</button>
-              ))}
-            </div>
-          </div>
-          <div className="card" style={{ padding: 12 }}>
-            <div className="eco-card-num" style={{ marginBottom: 6 }}>WORKSPACE TASKS ({tasks.length})</div>
-            {!tasks.length && <div className="tiny" style={{ opacity: 0.7 }}>Create a /goal workflow to dispatch parallel subagents.</div>}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: 6 }}>
-              {tasks.map((t) => {
-                const done = (t.phases || []).filter((p) => p.status === 'done').length;
-                return (
-                  <button key={t.id} type="button" className={`eco-tab${active?.id === t.id ? ' active' : ''}`} style={{ textAlign: 'left', borderRadius: 10, padding: '8px 10px' }} onClick={() => setActiveId(t.id)}>
-                    <div style={{ fontWeight: 600, fontSize: 12.5 }}>{t.goal.slice(0, 56)}</div>
-                    <div className="tiny" style={{ opacity: 0.7 }}>{t.mode} · {t.target} · {done}/{t.phases?.length || 0} phases</div>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
-        </div>
+      <div className="hx-body">
+        <nav className="hx-rail" aria-label="Harness sessions">
+          <input className="hx-field" value={filter} onChange={(e) => setFilter(e.target.value)} placeholder="Search sessions" aria-label="Search sessions" />
+          {shown.map((t) => (
+            <button key={t.id} type="button" className="hx-session" aria-current={active?.id === t.id ? 'true' : undefined} onClick={() => setActiveId(t.id)}>
+              <b>{t.goal}</b>
+              <small>{t.mode} · {(t.phases || []).filter((p) => p.status === 'done').length}/{t.phases?.length || 0}</small>
+            </button>
+          ))}
+          {!shown.length && <p className="hx-empty">{tasks.length ? 'No match.' : 'No sessions yet.'}</p>}
+        </nav>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
-          <form className="card" style={{ padding: 12 }} onSubmit={launchGoal}>
-            <div className="row wrap" style={{ gap: 6, marginBottom: 8 }}>
-              {(meta?.modes || [
-                { id: 'workflow', label: 'Dynamic Workflow' }, { id: 'build', label: 'Build' },
-                { id: 'plan', label: 'Plan' }, { id: 'review', label: 'Diff Review' }
-              ]).map((m) => (
-                <button key={m.id} type="button" className={`eco-tab${mode === m.id ? ' active' : ''}`} onClick={() => setMode(m.id)}>{m.label}</button>
-              ))}
-            </div>
-            <div className="toolbelt-input-row">
-              <input className="toolbelt-input" value={goal} onChange={(e) => setGoal(e.target.value)} placeholder="/goal Describe a multi-file, long-horizon engineering goal…" />
-              <button type="submit" className="btn small primary" disabled={busy || !goal.trim()}>{busy ? 'Dispatching…' : 'Launch /goal'}</button>
-            </div>
-            <div className="row wrap" style={{ gap: 6, marginTop: 8 }}>
-              <input className="toolbelt-input" style={{ flex: 1 }} value={previewUrl} onChange={(e) => setPreviewUrl(e.target.value)} placeholder="Preview URL" />
-              <input className="toolbelt-input" style={{ flex: 1 }} value={selectorNote} onChange={(e) => setSelectorNote(e.target.value)} placeholder="Optional browser element selector (e.g. .composer)" />
+        <div className="hx-main">
+          <div className="hx-stream">
+            {!active && <p className="hx-empty">Describe a goal below. The harness splits it into phases with their own subagents.</p>}
+            {active && (
+              <>
+                <div className="hx-goal">{active.goal}</div>
+                <progress max={phases.length || 1} value={done} aria-label="Phases complete" />
+                <ol className="hx-steps">
+                  {phases.map((p) => (
+                    <li key={p.id} data-status={p.status}>
+                      <div className="hx-step-head"><b>{p.title}</b><small>{p.kind} · {p.status}</small></div>
+                      {(p.subagents || []).map((sa) => <div key={sa.id} className="hx-agent"><b>{sa.role}</b> {sa.scope}</div>)}
+                      <div className="hx-actions">
+                        {p.status !== 'done' && <button type="button" className="btn tiny primary" onClick={() => markPhase(active.id, p.id, 'done')}>Complete phase</button>}
+                        {onSelectPrompt && <button type="button" className="btn tiny ghost" onClick={() => onSelectPrompt(`${active.goal} - focus on phase: ${p.title}`)}>Run in Agent</button>}
+                      </div>
+                    </li>
+                  ))}
+                </ol>
+              </>
+            )}
+          </div>
+
+          <form className="hx-composer" onSubmit={launchGoal}>
+            {error && <p className="hx-error" role="alert">{error}</p>}
+            <textarea className="hx-field" rows={2} value={goal} aria-label="Goal" placeholder="Describe the goal. Ctrl+Enter to launch."
+              onChange={(e) => setGoal(e.target.value)}
+              onKeyDown={(e) => { if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) launchGoal(e); }} />
+            <div className="hx-controls">
+              <select className="hx-field" value={mode} onChange={(e) => setMode(e.target.value)} aria-label="Mode">
+                {modes.map((m) => <option key={m.id} value={m.id}>{m.label}</option>)}
+              </select>
+              <select className="hx-field" value={target} onChange={(e) => setTarget(e.target.value)} aria-label="Execution target">
+                {targets.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+              </select>
+              <button type="submit" className="btn small primary" disabled={busy || !goal.trim()}>{busy ? 'Dispatching…' : 'Launch goal'}</button>
             </div>
           </form>
-
-          {active && (
-            <div className="card" style={{ padding: 12 }}>
-              <div className="row between" style={{ marginBottom: 10 }}>
-                <div><div className="eco-card-num">ACTIVE ORCHESTRATION · {active.id}</div><div style={{ fontWeight: 650, fontSize: 14 }}>{active.goal}</div></div>
-                <span className="lg-pill">{active.status}</span>
-              </div>
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(190px, 1fr))', gap: 8 }}>
-                {(active.phases || []).map((p) => (
-                  <div key={p.id} className="eco-card" style={{ padding: 10, gap: 6 }}>
-                    <div className="row between">
-                      <span className="eco-card-num">{p.kind.toUpperCase()}</span>
-                      <span className="tiny" style={{ fontWeight: 600, color: p.status === 'done' ? 'var(--ok)' : p.status === 'ready' ? 'var(--cyan)' : 'var(--text-2)' }}>{p.status}</span>
-                    </div>
-                    <div style={{ fontWeight: 600, fontSize: 13 }}>{p.title}</div>
-                    {(p.subagents || []).map((sa) => <div key={sa.id} className="tiny" style={{ opacity: 0.78 }}>· <b>{sa.role}:</b> {sa.scope}</div>)}
-                    <div className="row" style={{ gap: 5, marginTop: 'auto', paddingTop: 4 }}>
-                      {p.status !== 'done' && <button type="button" className="btn tiny primary" onClick={() => markPhase(active.id, p.id, 'done')}>Complete phase</button>}
-                      {onSelectPrompt && <button type="button" className="btn tiny ghost" onClick={() => onSelectPrompt(`${active.goal} - focus on phase: ${p.title}`)}>Run in Agent</button>}
-                    </div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
         </div>
+
+        <aside className="hx-inspect" aria-label="Inspector">
+          <h4>Session</h4>
+          {active ? (
+            <dl>
+              <dt>Status</dt><dd>{active.status}</dd>
+              <dt>Target</dt><dd>{active.target}</dd>
+              <dt>Phases</dt><dd>{done} of {phases.length}</dd>
+              <dt>Subagents</dt><dd>{phases.reduce((n, p) => n + (p.subagents?.length || 0), 0)}</dd>
+            </dl>
+          ) : <p className="hx-empty">Nothing selected.</p>}
+          {active && <button type="button" className="btn tiny ghost" onClick={exportTask}>Export plan</button>}
+          <h4>Browser context</h4>
+          <input className="hx-field" value={previewUrl} onChange={(e) => setPreviewUrl(e.target.value)} aria-label="Preview URL" placeholder="Preview URL" />
+          <input className="hx-field" value={selectorNote} onChange={(e) => setSelectorNote(e.target.value)} aria-label="Element selector" placeholder="Element selector (optional)" />
+        </aside>
       </div>
     </section>
   );

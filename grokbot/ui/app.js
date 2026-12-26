@@ -306,6 +306,19 @@
     }).catch(function () { S.models = []; return []; });
   }
 
+  // --- export --------------------------------------------------------------
+  function exportChat() {
+    var turns = S.messages.filter(function (m) { return m.role !== 'system'; });
+    if (!turns.length) return;
+    var s = activeSession();
+    var text = '# ' + ((s && s.name) || 'GROK BOT chat') + '\n\n' + turns.map(function (m) {
+      return (m.role === 'user' ? '**You:** ' : '**Bot:** ') + m.content;
+    }).join('\n\n');
+    var url = URL.createObjectURL(new Blob([text], { type: 'text/markdown' }));
+    var a = document.createElement('a'); a.href = url; a.download = 'grokbot-chat.md'; a.click();
+    URL.revokeObjectURL(url);
+  }
+
   // --- init ----------------------------------------------------------------
   function init() {
     // brand mark = the v4 ANTICODEX "a·c" squircle mark (the Grokkit mascot
@@ -313,6 +326,11 @@
     $('brandMark').innerHTML = '<img src="/acx-mark.svg" alt="ANTICODEX" draggable="false" />';
 
     $('newBot').onclick = newBot;
+    $('exportChat').onclick = exportChat;
+    $('botSearch').addEventListener('input', function () {
+      var q = this.value.trim().toLowerCase();
+      Array.prototype.forEach.call($('botList').children, function (el) { el.hidden = !!q && el.textContent.toLowerCase().indexOf(q) < 0; });
+    });
     $('send').onclick = send;
     $('togglePanel').onclick = function () { $('app').classList.toggle('panel-closed'); };
     $('closePanel').onclick = function () { $('app').classList.add('panel-closed'); };
@@ -345,6 +363,7 @@
 
     document.addEventListener('keydown', function (e) {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'n') { e.preventDefault(); newBot(); }
+      else if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'e') { e.preventDefault(); exportChat(); }
       else if ((e.metaKey || e.ctrlKey) && e.key === ',') { e.preventDefault(); $('app').classList.toggle('panel-closed'); }
       else if (e.key === 'Escape' && window.innerWidth <= 1080) { $('app').classList.add('panel-closed'); }
     });

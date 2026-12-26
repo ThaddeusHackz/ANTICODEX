@@ -254,3 +254,8 @@ button { font-family: inherit; }
 @media (prefers-reduced-motion: reduce) {
   * { animation-duration: .001ms !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
 }
+
+/* --- search, softer depth -------------------------------------------------- */
+.bot-search { margin: 8px 12px 4px; padding: 8px 10px; border-radius: 9px; border: 1px solid var(--hairline); background: var(--inset); color: var(--ink); font: inherit; font-size: 13px; }
+.chat { background: radial-gradient(900px 420px at 50% -10%, rgba(59, 130, 246, .09), transparent), var(--app); }
+.composer-inner:focus-within { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(59, 130, 246, .18); }
