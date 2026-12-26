@@ -5,6 +5,7 @@ import App from './App.jsx';
 import { AppProvider } from './lib/state.jsx';
 import { watchInstallability } from './lib/pwa.js';
 import ConversationSearch from './ConversationSearch.jsx';
+import { startSignatureMotion } from './signature-motion.js';
 import './styles.css';
 import './craft.css';
 import './logo-motion.css';
@@ -13,6 +14,12 @@ import './auth-glass.css';
 import './workspace.css';
 
 watchInstallability();
+startSignatureMotion({
+  scene: 'orbit', colors: ['#0891b2', '#4f6bff', '#8b5cf6'], blend: 'normal', strength: 0.6,
+  only: '.lp, [class*="auth"]',
+  reveal: '.lp section, .lp article',
+  tilt: '.lp article, [class*="card"]',
+});
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
