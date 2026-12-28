@@ -1,0 +1,9 @@
+.chat-wrap .chat-start-kicker { margin: 0 0 .65rem; font: 600 .75rem/1.4 ui-monospace, monospace; letter-spacing: .1em; text-transform: uppercase; }
+.chat-start-details { margin: .75rem auto 0; width: fit-content; max-width: 100%; }
+.chat-start-details summary { cursor: pointer; padding: .45rem .75rem; font-size: .875rem; }
+.chat-wrap .suggest-grid.chat-start-tasks { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: .65rem; }
+.chat-start-tasks .suggest-card { min-width: 0; text-align: start; padding: .85rem 1rem; }
+.chat-start-tasks strong { display: flex; align-items: center; gap: .55rem; }
+.chat-start-icon { display: inline-grid; place-items: center; inline-size: 1.65rem; block-size: 1.65rem; border: 1px solid currentColor; border-radius: .45rem; flex: none; }
+.chat-start-tasks button:focus-visible, .chat-start-details summary:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+@media (max-width: 540px) { .chat-wrap .suggest-grid.chat-start-tasks { grid-template-columns: minmax(0,1fr); } }
