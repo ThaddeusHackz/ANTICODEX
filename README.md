@@ -1,3 +1,9 @@
+<p align="center"><img src="docs/readme/banner.svg" alt="ANTICODEX. Every model. One workspace. Your keys." width="100%"></p>
+
+<p align="center"><a href="https://anticodex.vercel.app"><b>Open the live site</b></a></p>
+
+<p align="center"><a href="https://anticodex.vercel.app"><img src="docs/readme/preview.gif" alt="ANTICODEX interface in motion" width="85%"></a></p>
+
 <div align="center">
 
 <picture>

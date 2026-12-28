@@ -6,7 +6,6 @@ import * as api from '../lib/api.js';
 import { renderMarkdown } from '../lib/markdown.js'
 import { RichContent, PinButton, DotsPanel } from '../UICore.jsx';;
 import { Logo, Modal } from '../ui.jsx';
-import './chat-start.css';
 
 const SUGGESTIONS = [
   { icon: '⌘', title: 'Write code with Codex', text: 'Build me a REST API scaffold with auth and tests', to: '/codex' },
@@ -31,7 +30,6 @@ function ToolChips({ active, setActive }) {
           key={c.id}
           type="button"
           className={`chip-toggle ${active[c.id] ? 'on' : ''}`}
-          aria-pressed={!!active[c.id]}
           onClick={() => setActive((a) => ({ ...a, [c.id]: !a[c.id] }))}
         >
           {c.label}
@@ -389,17 +387,14 @@ export default function ChatPage() {
 
   return (
     <div className="chat-wrap" ref={scrollRef} style={{ display: 'flex', flexDirection: 'column' }}>
-      <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: '100%' } : {}}>
+      <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: 'min(100%, 52rem)', minWidth: 0, boxSizing: 'border-box', marginInline: 'auto' } : {}}>
         {empty && (
-          <div className="hero">
-            <p className="chat-start-kicker">ANTICODEX / Workspace</p>
-            <h1>What are you working on?</h1>
+          <div className="hero" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box', paddingInline: 0, textAlign: 'start' }}>
+            <h1>What would you like to work on?</h1>
             <div className="sub">
-              Start a conversation below, or choose a task to get going.
+              Chat, code, agents and media, powered by the models you connect.
             </div>
-            <details className="chat-start-details">
-              <summary>Workspace details</summary>
-              <div className="hero-stats">
+            <div className="hero-stats">
               {[
                 { label: 'Skills', value: stats ? stats.count.toLocaleString() : '…', to: '/skills', hint: 'retrievable, and grounded into every turn' },
                 { label: 'Sandbox', value: stats ? `${stats.sandbox} local · ${stats.daytona}` : '…', to: '/sandbox', hint: 'this machine, or Daytona over SSH' },
@@ -416,8 +411,7 @@ export default function ChatPage() {
                   {tile.label} <b>{tile.value}</b>
                 </button>
               ))}
-              </div>
-            </details>
+            </div>
           </div>
         )}
         {!empty && (
@@ -535,7 +529,7 @@ export default function ChatPage() {
           </div>
         )}
 
-        <div className="composer" style={empty ? { marginTop: 18 } : {}}>
+        <div className="composer" style={empty ? { marginTop: 18, width: '100%', maxWidth: 'none', boxSizing: 'border-box', alignSelf: 'stretch' } : {}}>
           {template && (
             <div className="row between" style={{ padding: '8px 10px 0' }}>
               <span className="pill" title={template.skill_path || ''}>
@@ -545,7 +539,8 @@ export default function ChatPage() {
             </div>
           )}
           <textarea
-            aria-label="Message to ANTICODEX"
+            aria-label="Message"
+            style={{ display: 'block', width: '100%', boxSizing: 'border-box' }}
             ref={taRef}
             rows={1}
             value={input}
@@ -623,7 +618,7 @@ export default function ChatPage() {
 
         {empty && (
           <>
-            <div className="suggest-grid chat-start-tasks" role="group" aria-label="Starter tasks">
+            <div className="suggest-grid">
               {SUGGESTIONS.map((s) => (
                 <button key={s.title} className="suggest-card" onClick={() => {
                   if (s.to) { window.location.href = s.to + (s.text ? `?q=${encodeURIComponent(s.text)}` : ''); return; }
@@ -636,7 +631,7 @@ export default function ChatPage() {
                   }
                   send(s.text);
                 }}>
-                  <strong><span className="chat-start-icon" aria-hidden="true">{s.icon}</span>{s.title}</strong>
+                  <strong>{s.icon} {s.title}</strong>
                   <div className="tiny" style={{ marginTop: 4 }}>{s.text}</div>
                 </button>
               ))}

@@ -1,0 +1,59 @@
+name: Merge pull requests
+
+on:
+  workflow_dispatch:
+    inputs:
+      prs:
+        description: "Comma-separated pull request numbers, merged in this order"
+        required: true
+        type: string
+      method:
+        description: "Merge method"
+        required: false
+        default: squash
+        type: choice
+        options:
+          - squash
+          - merge
+          - rebase
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: merge-prs
+  cancel-in-progress: false
+
+jobs:
+  merge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Merge pull requests in order
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PRS: ${{ inputs.prs }}
+          METHOD: ${{ inputs.method }}
+        run: |
+          set -u
+          flag="--${METHOD:-squash}"
+          failed=""
+          merged=""
+          for pr in $(printf '%s' "$PRS" | tr ',' ' '); do
+            case "$pr" in ''|*[!0-9]*) continue ;; esac
+            echo "::group::PR #$pr"
+            if gh pr merge "$pr" --repo "$GITHUB_REPOSITORY" "$flag"; then
+              echo "MERGED #$pr"
+              merged="$merged #$pr"
+            else
+              echo "::warning title=Merge failed::PR #$pr could not be merged (conflict, stale base, or API refusal)"
+              failed="$failed #$pr"
+            fi
+            echo "::endgroup::"
+          done
+          echo "Merged:$merged"
+          if [ -n "$failed" ]; then
+            echo "Not merged:$failed"
+            exit 1
+          fi
+          echo "All requested pull requests merged."
