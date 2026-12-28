@@ -1,0 +1,23 @@
+name: Siteglade apply fix
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          token: ${{ secrets.GITHUB_TOKEN }}
+      - name: Apply prepared bundle
+        env:
+          TARGET: 'ui/chat-start'
+        run: |
+          set -euo pipefail
+          git fetch origin '+refs/heads/*:refs/remotes/origin/*'
+          base64 -d .siteglade/fix.bundle.b64 > /tmp/fix.bundle
+          git bundle verify /tmp/fix.bundle
+          git fetch /tmp/fix.bundle "refs/heads/$TARGET:refs/remotes/incoming/$TARGET"
+          git push --force-with-lease="refs/heads/$TARGET:$(git rev-parse refs/remotes/origin/$TARGET)" origin "refs/remotes/incoming/$TARGET:refs/heads/$TARGET"
