@@ -134,13 +134,6 @@ impl SpringValue {
         Self { position, velocity: 0.0 }
     }
 
-    /// Retarget: the value keeps its velocity, which is what makes a transition
-    /// interruptible without a visible snap.
-    pub fn retarget(&mut self, _to: f32) {
-        // Retargeting is deliberately a no-op on the value itself — the target
-        // lives at the call site, and the retained velocity is the whole point.
-        // It exists as a named operation so call sites say what they mean.
-    }
 }
 
 /// Two coupled springs, for positions and sizes.

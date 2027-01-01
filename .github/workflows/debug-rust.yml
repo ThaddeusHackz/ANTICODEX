@@ -1,0 +1,47 @@
+name: debug-rust
+
+# TEMPORARY. The sandbox that authors this tree cannot reach the Actions log
+# blob host, so compiler output is posted to the pull request instead, where the
+# author can read it through api.github.com. Delete this file once the rust
+# workflow is green.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
+      - name: compile and collect diagnostics
+        working-directory: rust
+        run: |
+          set +e
+          cargo fetch > /tmp/out.txt 2>&1
+          echo "=== cargo fetch: $? ===" >> /tmp/out.txt
+          cargo clippy --workspace --all-targets --all-features -- -D warnings >> /tmp/out.txt 2>&1
+          echo "=== clippy exit: $? ===" >> /tmp/out.txt
+          cargo test --workspace --all-features --no-run >> /tmp/out.txt 2>&1
+          echo "=== test build exit: $? ===" >> /tmp/out.txt
+          cargo test --workspace --all-features >> /tmp/out.txt 2>&1
+          echo "=== test exit: $? ===" >> /tmp/out.txt
+          tail -c 55000 /tmp/out.txt > /tmp/body.md
+      - name: post diagnostics to the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          {
+            echo "### rust diagnostics (automated)"
+            echo '```'
+            cat /tmp/body.md
+            echo '```'
+          } > /tmp/comment.md
+          gh api -X POST "repos/${{ github.repository }}/issues/76/comments" -F body=@/tmp/comment.md

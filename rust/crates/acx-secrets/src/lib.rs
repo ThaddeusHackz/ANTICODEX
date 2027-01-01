@@ -310,7 +310,7 @@ fn derive_key(passphrase: &str, salt: &[u8]) -> Result<Zeroizing<[u8; KEY_LEN]>>
     let mut key = Zeroizing::new([0u8; KEY_LEN]);
     // Argon2::default() is Argon2id v19 with m=19456 KiB, t=2, p=1.
     Argon2::default()
-        .hash_password_into(passphrase.as_bytes(), salt, key.as_mut())
+        .hash_password_into(passphrase.as_bytes(), salt, &mut key[..])
         .map_err(|e| SecretError::Io(format!("key derivation failed: {e}")))?;
     Ok(key)
 }
