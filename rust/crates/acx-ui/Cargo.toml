@@ -1,0 +1,12 @@
+[package]
+name = "acx-ui"
+description = "Theme tokens, the Nib mascot rig and layout springs shared by every ANTICODEX app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+acx-motion.workspace = true
+
+[dev-dependencies]

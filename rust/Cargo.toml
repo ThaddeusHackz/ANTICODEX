@@ -2,6 +2,7 @@
 resolver = "2"
 members = [
   "crates/acx-motion",
+  "crates/acx-ui",
   "crates/acx-secrets",
   "crates/acx-oauth",
   "crates/acx-providers",
@@ -16,6 +17,7 @@ rust-version = "1.80"
 
 [workspace.dependencies]
 acx-motion = { version = "0.1.0", path = "crates/acx-motion" }
+acx-ui = { version = "0.1.0", path = "crates/acx-ui" }
 acx-secrets = { version = "0.1.0", path = "crates/acx-secrets" }
 acx-oauth = { version = "0.1.0", path = "crates/acx-oauth" }
 acx-providers = { version = "0.1.0", path = "crates/acx-providers" }
