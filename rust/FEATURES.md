@@ -1,40 +1,44 @@
 # Feature status — no placeholders, no grey buttons
 
-Legend: **done** (written and unit-tested) · **written** (code exists, not yet
-compiled anywhere) · **partial** · **absent** (not written, and not shown in any
-UI). A feature that is absent is not rendered as a disabled control.
+Legend: **done** (written, compiles, and its behaviour is asserted by a test that
+runs in CI) · **compiles** (written and built on three OSes, but no test asserts
+its behaviour) · **partial** (some of it exists) · **absent** (not written, and
+not shown in any UI). A feature that is absent is not rendered as a disabled
+control.
 
-Last updated with the first Rust slice. Nothing in this table has been compiled:
-the authoring environment has no Rust toolchain and no crates.io access. The
-first green `rust` workflow run is what moves a row out of "written".
+Everything below was compiled and tested by the `rust` workflow, run
+**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 53 unit
+tests with all features, the same tests with no optional features, a real
+invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 
 ## Foundation crates
 
 | Capability | State | Notes |
 |---|---|---|
-| Spring transitions, interruptible retarget, overshoot presets | done | `acx-motion`, 11 tests |
-| Frame-budget guard (skip animation, never input) | done | 60/120 fps budgets |
+| Spring transitions, retarget mid-flight, overshoot presets | done | `acx-motion`, 11 tests; a retarget never jumps the value |
+| Frame-budget guard (skip animation, never input) | done | one skipped step per late frame, never two |
 | Reduced motion (duration 0, particles off) | done | platform flag → policy |
-| OS keychain storage | written | `keychain` feature; `keyring` v3; off by default so CI can build |
-| Sealed-file storage (Argon2id + XChaCha20-Poly1305) | done | 9 tests incl. tamper + plaintext-on-disk |
-| Honest storage reporting (`StoreMode`) | done | UI must print `describe()` verbatim |
-| OpenRouter PKCE connect | done | RFC 7636 vector test; real-socket loopback tests |
-| Loopback callback with CSRF `state` | done | mismatched state, missing code, browser error, timeout all tested |
-| Code exchange + typed error mapping (400/403/405) | written | transport injectable; `ureq` backend behind `http` |
-| Key metadata (label, usage, limit) | written | `GET /api/v1/key` |
-| Paste-the-code fallback | **absent** | required by the brief; open question below |
-| 8 providers, 3 protocols | done | OpenRouter, OpenAI, Anthropic, Google, DeepSeek, xAI, Ollama, custom URL |
-| SSE decoder surviving arbitrary chunk splits | done | 11 tests |
+| Sealed-file storage (Argon2id + XChaCha20-Poly1305) | done | 10 tests incl. tamper detection and “the plaintext never reaches the disk” |
+| Honest storage reporting (`StoreMode`) | done | the UI must print `describe()` verbatim |
+| OS keychain storage | **compiles** | `keyring` v3 links on all three OSes; the round-trip cannot be tested on a CI runner, which has no login keychain |
+| OpenRouter PKCE connect | done | RFC 7636 vector test; loopback exercised over a real socket |
+| Loopback callback with CSRF `state` | done | mismatched state, missing code, browser-side error and timeout all tested |
+| Code exchange + typed error mapping (400/403/405) | done | logic tested through an injectable transport |
+| The real `ureq` transport | **compiles** | no test dials OpenRouter for real — that needs a key and a human |
+| Key metadata (label, usage, limit) | done | `GET /api/v1/key`, tested through the fake transport |
+| 8 providers, 3 protocols | done | OpenRouter, OpenAI, Anthropic, Google, DeepSeek, xAI, Ollama, custom OpenAI-compatible URL |
+| SSE decoder surviving arbitrary chunk splits | done | 13 tests in `acx-providers` |
 | Streaming text / reasoning / tool calls / usage | done | OpenAI, Anthropic and Gemini shapes |
-| Live cost meter | **absent** | needs a *verified* price table; showing $0.00 for an unknown model would be a lie |
+| Paste-the-code fallback | **absent** | required by the brief; open question 1 below |
+| Live cost meter | **absent** | needs a *verified* price table; showing $0.00 for an unknown model would be a lie (open question 2) |
 
 ## Apps
 
 | App | State | What exists | What does not |
 |---|---|---|---|
-| ANTICODEX Harness | **partial** | `acx` CLI: provider table, motion self-check, OpenRouter connect/key-info/disconnect | the GPUI window, sessions, agent loop, tools, approvals, diffs, terminal, plugins, MCP, scheduler, computer use |
+| ANTICODEX Harness | **partial** | `acx` CLI: provider table, motion self-check, OpenRouter connect / key-info / disconnect | the GPUI window, sessions, agent loop, tools, approvals, diffs, terminal, plugins, MCP, scheduler, computer use |
 | ANTICODEX BOT | **absent** | — | roster, rooms, memory, voice, Descent/Ink/Perch |
-| ANTICODEX (PC) | **absent** | — | wry shell, account, tray, updater |
+| ANTICODEX (PC) | **absent** | — | `wry` shell, account, tray, updater |
 | ANTICODEX IDE | **absent** | — | editor core, LSP, DAP, index, extensions |
 
 ## Cross-cutting
@@ -44,17 +48,26 @@ first green `rust` workflow run is what moves a row out of "written".
 | Chibi mascot with eight states | **absent** (design fixed in `docs/rust-desktop/PLAN.md`; no rig written) |
 | Undo / rewind journal | **absent** |
 | Approval gate | **absent** |
-| Offline mode | **partial**: Ollama is in the provider table; nothing switches modes yet |
+| Offline mode | **partial**: Ollama is in the provider table and the workspace builds with `--no-default-features`; nothing switches modes yet |
 | Themes | **absent** |
 | Auto-update | **absent** |
 | Screenshots | **absent** until the first GPUI window renders |
+
+## What the green run does not prove
+
+- Gates are open on three OSes, not that the apps work: there is no window yet.
+- The keychain crate compiles and links; nobody has read a secret back out of a
+  real Keychain, Credential Manager or Secret Service.
+- No request has ever left a machine: the HTTP layer is tested against a fake
+  transport and a loopback socket, never against OpenRouter.
+- The provider table is a table. No conversation has been streamed.
 
 ## Open questions this file is waiting on
 
 1. The paste-the-code fallback for `connect`: OpenRouter's documented exchange
    needs the PKCE verifier that produced the challenge, so a code pasted from a
-   *different* machine cannot be exchanged. The honest version is "start the
-   flow here, paste the callback URL from the machine that has the browser",
+   *different* machine cannot be exchanged. The honest version is “start the
+   flow here, paste the callback URL from the machine that has the browser”,
    which keeps the verifier local. Confirming that shape before building it.
 2. The price table needs a source the project is willing to print money figures
    from. Until then the cost surface shows tokens only.

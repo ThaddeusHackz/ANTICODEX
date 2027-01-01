@@ -10,15 +10,22 @@ Research and licence ledger: [`RESEARCH.md`](./RESEARCH.md). Archive state: [`..
 | Step | State |
 |---|---|
 | 0. Inventory + archive the Electron apps | **done** - tag `archive/electron-desktop-3.2.1`, manifest executed, see [`../desktop-archive.md`](../desktop-archive.md) |
-| Foundation crates (`acx-motion`, `acx-secrets`, `acx-oauth`, `acx-providers`) | **written, unit-tested, never compiled** - no Rust toolchain in the authoring environment |
-| `acx` CLI (providers / spring / OpenRouter connect / key-info / disconnect) | **written**, same caveat |
-| Rust CI (`clippy -D warnings`, tests on three OSes, `cargo deny`) | **written** - this workflow is the first place a build can be claimed |
-| GPUI window with the mascot | **next** - deliberately after the crates, because it is the one part that cannot be syntax-verified, let alone compiled |
+| Foundation crates (`acx-motion`, `acx-secrets`, `acx-oauth`, `acx-providers`) | **done** - 50 tests, green on Ubuntu, macOS and Windows (run `53161769784`) |
+| `acx` CLI (providers / spring / OpenRouter connect / key-info / disconnect) | **done** - 3 tests, and CI executes the binary rather than only linking it |
+| Rust CI (`clippy -D warnings`, tests on three OSes, `cargo deny`, `cargo fmt --check`) | **green** - run `53161769784`; formatting is now blocking rather than advisory |
+| GPUI window with the mascot | **next** - the foundation it needs is now proven, so the first window is M1's first commit |
 
-One deliberate change to the milestone order below: the first slice ships a **CLI** over the
-shared crates rather than an empty window, so that "connect OpenRouter" is provably wired
-before a renderer exists. A window that cannot yet act would be the placeholder this project
+One deliberate change to the milestone order below: the first slice shipped a **CLI** over the
+shared crates rather than an empty window, so that "connect OpenRouter" would be provably wired
+before a renderer existed. A window that cannot yet act would be the placeholder this project
 refuses to ship. Row-by-row truth lives in [`../../rust/FEATURES.md`](../../rust/FEATURES.md).
+
+The first compile cost four CI rounds. Written without a Rust toolchain and validated only by a
+tree-sitter parse, the tree still had four type errors (a `Zeroizing` deref that Rust will not
+chain with an unsize coercion, a `&self` method that wrote, a missing `Debug` bound, a wildcard
+rule in `cargo deny`), four clippy lints under `-D warnings`, two wrong test expectations of our
+own `redact` contract, and a frame-guard test that disagreed with the frame guard's own doc
+comment. "It parses" is not "it builds", and neither is "it works".
 
 ---
 
@@ -179,7 +186,7 @@ a `FEATURES.md` row stating what is done, partial, or absent.
 
 | # | Milestone | Contents | Done when |
 |---|---|---|---|
-| **M0** | Foundation | workspace, CI matrix, `acx-ui`/`acx-motion`/`acx-secrets`/`acx-oauth`/`acx-providers`, one GPUI window with Nib idle + spring demo, OpenRouter connect proven end-to-end on a real account | connect → key in keychain → model list → credit shown → disconnect, on macOS/Windows/Linux |
+| **M0** | Foundation | workspace, CI matrix, `acx-motion`/`acx-secrets`/`acx-oauth`/`acx-providers` + the `acx` CLI | **met**: green on three OSes, binary executed, licences enforced. Two parts of the original row move into M1 because they need a renderer and a human: the GPUI window with Nib idle, and a connect proven on a real account |
 | **M1** | Harness alpha | sessions/projects, agent loop, tools (read/write/edit/patch/grep/glob/shell/todo/web), approval gate, diff pane, cost meter, rewind, MCP client, model picker | a real task from an empty repo to a correct diff, with approval, under 3 providers |
 | **M2** | Harness beta | plugin runtime + manager, scheduled tasks + history, terminal, previews, themes, computer use, MCP server, auto-update, onboarding | fresh install → connected → first scheduled task fires; plugin install/disable/uninstall |
 | **M3** | BOT | roster, rooms, per-bot memory/models/tools, approval cards, routines, voice, connectors, then **Descent + Ink + Perch** | a bot completes a task with approval; live voice+screen task interrupted mid-flight; overlay draws correctly under Wayland/X11/Win32 |

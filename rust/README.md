@@ -5,23 +5,21 @@ rebuild; the Electron shells it replaces are archived at the git tag
 `archive/electron-desktop-3.2.1`.
 
 **Read the honest status first: [`FEATURES.md`](./FEATURES.md).** It says what
-runs, what does not, and what has never been compiled.
+runs, what does not, and what has only been compiled but never exercised.
 
 ## What is here
 
 | Path | What it is | State |
 |---|---|---|
-| `crates/acx-motion` | spring physics, reduced-motion policy, frame budget guard | written, unit-tested |
-| `crates/acx-secrets` | OS keychain / Argon2id+XChaCha20-Poly1305 file / memory, with an honest `StoreMode` | written, unit-tested |
-| `crates/acx-oauth` | OpenRouter PKCE: verifier, S256 challenge, state, loopback listener, code exchange, key info | written, unit-tested (loopback exercised over a real socket) |
-| `crates/acx-providers` | the eight providers, three wire protocols, SSE decoder, per-protocol event mapping | written, unit-tested |
-| `apps/harness-cli` | `acx` — providers, motion self-check, OpenRouter connect, key info, disconnect | written |
+| `crates/acx-motion` | spring physics, reduced-motion policy, frame budget guard | 11 tests, green on 3 OSes |
+| `crates/acx-secrets` | OS keychain / Argon2id+XChaCha20-Poly1305 file / memory, with an honest `StoreMode` | 10 tests, green on 3 OSes; the keychain round-trip itself is untested (no login keychain on a CI runner) |
+| `crates/acx-oauth` | OpenRouter PKCE: verifier, S256 challenge, state, loopback listener, code exchange, key info | 16 tests, green on 3 OSes (loopback exercised over a real socket); the `ureq` transport is compiled, not exercised |
+| `crates/acx-providers` | the eight providers, three wire protocols, SSE decoder, per-protocol event mapping | 13 tests, green on 3 OSes |
+| `apps/harness-cli` | `acx` — providers, motion self-check, OpenRouter connect, key info, disconnect | 3 tests; the binary is executed by CI, not just linked |
 | `apps/{harness,bot,ide,anticodex}` | the GPUI apps | **not written yet** |
 
-The GPUI apps are deliberately last in this first slice: they are the part that
-cannot be compiled in the environment this was authored in, and shipping
-unverifiable UI code would be exactly the kind of claim this project rejects.
-Everything above compiles into a binary that proves the same crates work.
+53 tests total. The GPUI apps come next because they need the foundation these
+crates provide — the window is M1's first commit, not an empty file parked here.
 
 ## Build and test
 
@@ -56,11 +54,18 @@ pointing at `openrouter.ai/settings/keys` — a user key cannot revoke itself.
 
 ## CI
 
-`.github/workflows/rust.yml` runs `clippy -D warnings`, `cargo test --workspace`,
-`cargo deny` and a smoke run of the CLI on Ubuntu, macOS and Windows. That
-workflow is the only place a build is claimed. In the sandbox these files were
-written in there is no `cargo` and no crates.io access, so the code was checked
-with a tree-sitter Rust parse (`tools/syntax-check.mjs`) and nothing more.
+`.github/workflows/rust.yml` is the only place a build is claimed, and it is
+green: run **53161769784** on Ubuntu, macOS and Windows — clippy with
+`-D warnings`, `cargo test --workspace --all-features` (53 tests),
+`cargo test --workspace --no-default-features` (the offline path with no
+keychain and no HTTP), a real invocation of the `acx` binary, `cargo deny`
+(licences, bans, sources) and a now-blocking `cargo fmt --check`.
+
+Getting there took four rounds, which is worth knowing: the tree was written
+without a Rust toolchain, a tree-sitter parse proved only that it was valid
+syntax, and the first compile still found four type errors, four clippy lints,
+a wrong test expectation and two deny-policy gaps. "Parses" and "builds" are
+different claims.
 
 ## Layout conventions
 

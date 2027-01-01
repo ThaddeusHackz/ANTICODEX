@@ -19,9 +19,11 @@ invented values, keys never committed, registry-only local spawning, and
   code exchange, key metadata) and `acx-providers` (eight providers, three wire protocols,
   an SSE decoder that survives arbitrary chunk splits). `apps/harness-cli` builds the `acx`
   binary: `acx providers`, `acx spring`, `acx connect openrouter`, `acx key-info`,
-  `acx disconnect`. None of it has been compiled yet - there is no Rust toolchain in the
-  environment it was written in, so `.github/workflows/rust.yml` is the only place a build
-  can be claimed. See `rust/FEATURES.md` for the row-by-row truth.
+  `acx disconnect`. It builds and passes 53 tests on Ubuntu, macOS and Windows (rust workflow
+  run 53161769784), under `clippy -D warnings`, with the same suites re-run without the
+  optional `http`/`keychain` features, `cargo deny` for licences and `cargo fmt --check`.
+  The OS keychain and the real HTTP transport are compiled, not exercised: a CI runner has no
+  login keychain and no OpenRouter key. See `rust/FEATURES.md` for the row-by-row truth.
 
 ### Removed
 - **The three Electron apps.** `desktop/` (productName "ANTICODEX Harness"), `grokbot/`

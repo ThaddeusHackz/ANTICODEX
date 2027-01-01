@@ -54,10 +54,9 @@ jobs:
   fmt:
     name: rustfmt
     runs-on: ubuntu-latest
-    # ADVISORY on purpose: this tree was written without a Rust toolchain, so it
-    # has never been through rustfmt. Flip this to blocking (delete the line
-    # below) as soon as one green run has reformatted the workspace.
-    continue-on-error: true
+    # Blocking. It was advisory for exactly one round, while the first cargo fmt
+    # run reformatted a tree written without a Rust toolchain; that run is green
+    # (53161769784), so formatting is now a contract like everything else.
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
