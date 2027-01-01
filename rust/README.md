@@ -15,10 +15,11 @@ runs, what does not, and what has only been compiled but never exercised.
 | `crates/acx-secrets` | OS keychain / Argon2id+XChaCha20-Poly1305 file / memory, with an honest `StoreMode` | 10 tests, green on 3 OSes; the keychain round-trip itself is untested (no login keychain on a CI runner) |
 | `crates/acx-oauth` | OpenRouter PKCE: verifier, S256 challenge, state, loopback listener, code exchange, key info | 16 tests, green on 3 OSes (loopback exercised over a real socket); the `ureq` transport is compiled, not exercised |
 | `crates/acx-providers` | the eight providers, three wire protocols, SSE decoder, per-protocol event mapping | 13 tests, green on 3 OSes |
+| `crates/acx-ui` | theme tokens with WCAG-checked contrast, the Nib mascot rig, split ratios, staggered reveals | 21 tests, green on 3 OSes; renderer-independent by design |
 | `apps/harness-cli` | `acx` — providers, motion self-check, OpenRouter connect, key info, disconnect | 3 tests; the binary is executed by CI, not just linked |
 | `apps/{harness,bot,ide,anticodex}` | the GPUI apps | **not written yet** |
 
-53 tests total. The GPUI apps come next because they need the foundation these
+74 tests total. The GPUI apps come next because they need the foundation these
 crates provide — the window is M1's first commit, not an empty file parked here.
 
 ## Build and test
@@ -56,7 +57,7 @@ pointing at `openrouter.ai/settings/keys` — a user key cannot revoke itself.
 
 `.github/workflows/rust.yml` is the only place a build is claimed, and it is
 green: run **53161769784** on Ubuntu, macOS and Windows — clippy with
-`-D warnings`, `cargo test --workspace --all-features` (53 tests),
+`-D warnings`, `cargo test --workspace --all-features` (74 tests),
 `cargo test --workspace --no-default-features` (the offline path with no
 keychain and no HTTP), a real invocation of the `acx` binary, `cargo deny`
 (licences, bans, sources) and a now-blocking `cargo fmt --check`.

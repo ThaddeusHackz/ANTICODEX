@@ -7,7 +7,7 @@ not shown in any UI). A feature that is absent is not rendered as a disabled
 control.
 
 Everything below was compiled and tested by the `rust` workflow, run
-**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 53 unit
+**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 74 unit
 tests with all features, the same tests with no optional features, a real
 invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 
@@ -31,6 +31,11 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 | Streaming text / reasoning / tool calls / usage | done | OpenAI, Anthropic and Gemini shapes |
 | Paste-the-code fallback | **absent** | required by the brief; open question 1 below |
 | Live cost meter | **absent** | needs a *verified* price table; showing $0.00 for an unknown model would be a lie (open question 2) |
+| Theme tokens, three themes, WCAG-checked | done | `acx-ui`, 21 tests: body text ≥ 7:1, secondary ≥ 4.5:1, tertiary ≥ 3:1 on every surface; the Harness theme is asserted greyscale |
+| Nib: eight moods, springs, blink, burst, shake | done | `acx-ui` rig, deterministic per seed; the pose is plain numbers, so it is tested without a GPU |
+| Reduced motion across the rig and panels | done | snaps every value in one tick and drops particles mid-burst |
+| Draggable split ratios (spring-tracked, clamped) | done | intent clamps instantly; the drawn value can never leave its range |
+| Staggered reveals | done | 22 ms apart, capped at 220 ms, zero under reduced motion |
 
 ## Apps
 
@@ -45,7 +50,7 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 
 | Capability | State |
 |---|---|
-| Chibi mascot with eight states | **absent** (design fixed in `docs/rust-desktop/PLAN.md`; no rig written) |
+| Chibi mascot with eight states | **partial**: rig, moods and timing are done and tested (`acx-ui`); no art is drawn yet, because there is no window to draw it in |
 | Undo / rewind journal | **absent** |
 | Approval gate | **absent** |
 | Offline mode | **partial**: Ollama is in the provider table and the workspace builds with `--no-default-features`; nothing switches modes yet |
@@ -61,6 +66,8 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 - No request has ever left a machine: the HTTP layer is tested against a fake
   transport and a loopback socket, never against OpenRouter.
 - The provider table is a table. No conversation has been streamed.
+- Nib is a rig, not a drawing: the tests assert numbers a renderer will read,
+  and no pixel of the mascot has been rendered.
 
 ## Open questions this file is waiting on
 

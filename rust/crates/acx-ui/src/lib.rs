@@ -557,8 +557,20 @@ impl Nib {
 
         let preference = self.preference;
         integrate(preference, Spring::SNAPPY, &mut self.lift, lift, dt);
-        integrate(preference, Spring::SNAPPY, &mut self.tilt, tilt + sway + shake, dt);
-        integrate(preference, Spring::GENTLE, &mut self.scale, scale + breath, dt);
+        integrate(
+            preference,
+            Spring::SNAPPY,
+            &mut self.tilt,
+            tilt + sway + shake,
+            dt,
+        );
+        integrate(
+            preference,
+            Spring::GENTLE,
+            &mut self.scale,
+            scale + breath,
+            dt,
+        );
         integrate(preference, Spring::SNAPPY, &mut self.eyes, eyes, dt);
         integrate(preference, Spring::GENTLE, &mut self.mouth, mouth, dt);
         integrate(preference, Spring::GENTLE, &mut self.glow, glow, dt);
@@ -793,7 +805,8 @@ mod tests {
         // status colours are the only saturated tokens, and they are muted.
         let grey = [HARNESS.canvas, HARNESS.panel, HARNESS.raised, HARNESS.text];
         for colour in grey {
-            let spread = colour.r.max(colour.g).max(colour.b) - colour.r.min(colour.g).min(colour.b);
+            let spread =
+                colour.r.max(colour.g).max(colour.b) - colour.r.min(colour.g).min(colour.b);
             assert!(spread <= 4, "{} is not grey", colour.css());
         }
     }
