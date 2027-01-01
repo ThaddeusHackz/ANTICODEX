@@ -1,0 +1,12 @@
+[package]
+name = "acx-agent"
+description = "The agent core: turns, streaming assembly, the approval gate and the undo journal"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+acx-providers.workspace = true
+
+[dev-dependencies]

@@ -7,7 +7,6 @@ import path from 'node:path';
 import { HARDCODED, getKey, getKeyCandidates, parseEnvBlock, getKeyStatusMap } from '../lib/keys.js';
 import { UNIVERSAL_TOOLS, serviceHubStatus, universalToolDefs, runUniversalTool, isUniversalTool } from '../lib/universal-tools.js';
 import { createSharedVault } from '../lib/shared-vault.js';
-import { createKeychain } from '../desktop/keychain.mjs';
 import v4Handler from '../api/v4.js';
 
 let pass = 0, fail = 0;
@@ -66,7 +65,7 @@ await v4Handler({ method: 'GET', url: '/api/v4?action=universal_tools&op=status'
 const j1 = JSON.parse(r1.body);
 ok('/api/v4 universal_tools status returns 20 services', r1.statusCode === 200 && j1.ok === true && j1.total === 20);
 
-console.log('\n- shared encrypted desktop vault & keychain sync -');
+console.log('\n- shared encrypted vault -');
 const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-vault-'));
 const mockSafeStorage = {
   isEncryptionAvailable: () => true,
@@ -81,10 +80,6 @@ ok('shared vault decrypts saved keys cleanly', loaded.encrypted === true && load
 const rawDisk = fs.readFileSync(vault.status().path, 'utf8');
 ok('plaintext secret never written on disk when safeStorage is active', !rawDisk.includes('test_finnhub_123'));
 
-let memState = {};
-const kc = createKeychain({ safeStorage: mockSafeStorage, readState: () => memState, writeState: (patch) => { memState = { ...memState, ...patch }; }, sharedVaultDir: tmpDir });
-kc.setOne('TAVILY_API_KEY', 'tvly_sync_test');
-ok('desktop keychain mirrors updates into shared vault', vault.load().keys.TAVILY_API_KEY === 'tvly_sync_test');
 fs.rmSync(tmpDir, { recursive: true, force: true });
 
 console.log(`\n${pass} passed, ${fail} failed`);

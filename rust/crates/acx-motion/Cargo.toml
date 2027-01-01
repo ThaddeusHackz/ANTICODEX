@@ -1,0 +1,11 @@
+[package]
+name = "acx-motion"
+description = "Spring physics, reduced motion and frame budgeting for every ANTICODEX app"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[dependencies]
+
+[dev-dependencies]

@@ -1,0 +1,23 @@
+[package]
+name = "acx-harness-cli"
+description = "The Harness command line: provider table, OpenRouter connect, motion self-check"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[[bin]]
+name = "acx"
+path = "src/main.rs"
+
+[features]
+default = ["http", "keychain"]
+http = ["acx-oauth/http"]
+keychain = ["acx-secrets/keychain"]
+
+[dependencies]
+acx-motion.workspace = true
+acx-oauth.workspace = true
+acx-providers.workspace = true
+acx-secrets.workspace = true
+serde_json.workspace = true

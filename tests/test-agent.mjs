@@ -315,7 +315,7 @@ console.log('\n- the bridge and the UI are wired to all of it -');
 console.log('\n- Glasser is gone -');
 {
   const offenders = [];
-  for (const dir of ['web/src', 'lib', 'api', 'desktop', 'scripts']) {
+  for (const dir of ['web/src', 'lib', 'api', 'scripts', 'rust']) {
     const walk = (rel) => {
       const abs = path.join(ROOT, rel);
       if (!fs.existsSync(abs)) return;
@@ -391,8 +391,6 @@ console.log('\n- the connection doctor -');
   const bridge = fs.readFileSync(path.join(ROOT, 'api', 'bridge.js'), 'utf8');
   ok('the bridge exposes it as an op', /op === 'diagnose'/.test(bridge) && /await diagnose\(/.test(bridge));
   ok('…and audits the outcome', /daytona\.diagnose/.test(bridge));
-  const desktop = fs.readFileSync(path.join(ROOT, 'desktop', 'main.mjs'), 'utf8');
-  ok('the desktop shell answers it', /case 'diagnose'/.test(desktop));
   const sb = fs.readFileSync(path.join(ROOT, 'web', 'src', 'pages', 'Sandbox.jsx'), 'utf8');
   ok('the Sandbox page has a Diagnose button', /runDiagnose/.test(sb) && />\{diagBusy \? 'Checking…' : 'Diagnose'\}</.test(sb));
   ok('…that prints the layer table and the failing layer', /diag\.rows/.test(sb) && /Stopped at <b>\{diag\.failed_at\}/.test(sb));

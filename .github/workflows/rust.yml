@@ -1,0 +1,135 @@
+name: rust
+
+# The Rust apps are built and tested here and nowhere else. The authoring
+# environment for this tree had no cargo and no crates.io access, so this file is
+# the only place a build may be claimed.
+#
+# The matrix runs the library crates and the CLI on three operating systems; the
+# GPUI window has its own job because it needs a display, a GPU stack and a set
+# of native libraries that only Linux CI can install for free.
+
+on:
+  push:
+    branches: [main]
+    paths: ['rust/**', '.github/workflows/rust.yml']
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: clippy (warnings are errors)
+        # The GPUI app has its own job: building a GPU stack on three operating
+        # systems to run unit tests that need no window would be waste.
+        run: cargo clippy --workspace --exclude acx-harness --all-targets --all-features -- -D warnings
+      - name: unit tests
+        run: cargo test --workspace --exclude acx-harness --all-features
+      - name: tests without the optional features
+        # Proves the offline path: no keychain, no HTTP, still builds and tests.
+        run: cargo test --workspace --exclude acx-harness --no-default-features
+      - name: the binary actually runs
+        # A test suite can pass while the binary panics on `main`. These two
+        # commands are the difference between "compiles" and "works".
+        run: |
+          cargo run -q -p acx-harness-cli -- providers
+          cargo run -q -p acx-harness-cli -- spring
+      - name: the motion engine keeps its frame budget
+        run: cargo run -q -p acx-harness-cli -- spring | tail -2
+
+  window:
+    name: window (${{ matrix.os }})
+    # A first GPUI build compiles a renderer and a windowing stack from scratch.
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: the native libraries GPUI needs on Linux
+        if: runner.os == 'Linux'
+        # The list is GPUI's own linux-deps action, plus a virtual display, a
+        # software Vulkan driver and ImageMagick for the screenshot.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential libfontconfig-dev libwayland-dev libx11-xcb-dev \
+            libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev \
+            libxkbcommon-x11-dev pkg-config xvfb xauth imagemagick \
+            mesa-vulkan-drivers libvulkan1
+      - name: build the window
+        run: cargo build -p acx-harness
+      - name: open it, draw it, capture it, close it
+        # --smoke walks Nib's moods, requests every frame and quits by itself, so
+        # this proves the platform layer starts, presents and shuts down on a
+        # machine with no user - not that a binary linked.
+        #
+        # Linux only: a GitHub macOS runner has a session but no window server
+        # worth trusting, and a Windows runner has no interactive desktop at all.
+        # On those two the build above is the honest claim: it compiles and
+        # links, and the frame loop is exercised on Linux.
+        if: runner.os == 'Linux'
+        run: |
+          xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            set -euo pipefail
+            cargo run -q -p acx-harness -- --smoke &
+            app=$!
+            sleep 4
+            import -window root /tmp/harness-window.png
+            wait $app
+            test -s /tmp/harness-window.png
+          '
+      - name: keep the screenshot
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-window-linux
+          path: /tmp/harness-window.png
+          if-no-files-found: error
+
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    # Blocking. It was advisory for exactly one round, while the first cargo fmt
+    # run reformatted a tree written without a Rust toolchain; that run is green
+    # (53161769784), so formatting is now a contract like everything else.
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  licences:
+    name: licences (cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-deny
+      - run: cargo deny --all-features check licenses bans sources

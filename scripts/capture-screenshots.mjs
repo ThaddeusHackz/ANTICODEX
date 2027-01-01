@@ -41,33 +41,6 @@ async function waitHealth(base) {
   throw new Error(`bridge at ${base} did not start`);
 }
 
-function startGrokbotProxy(bridgeBase) {
-  const uiDir = path.join(ROOT, 'grokbot', 'ui');
-  const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png' };
-  return new Promise((resolve) => {
-    const srv = http.createServer(async (req, res) => {
-      const url = new URL(req.url, 'http://127.0.0.1');
-      if (url.pathname.startsWith('/api/')) {
-        const chunks = [];
-        for await (const c of req) chunks.push(c);
-        const upstream = await fetch(`${bridgeBase}${url.pathname}`, {
-          method: req.method,
-          headers: { 'Content-Type': req.headers['content-type'] || 'application/json' },
-          body: chunks.length ? Buffer.concat(chunks) : undefined
-        });
-        res.writeHead(upstream.status, { 'Content-Type': upstream.headers.get('content-type') || 'application/json' });
-        res.end(Buffer.from(await upstream.arrayBuffer()));
-        return;
-      }
-      const rel = url.pathname === '/' ? 'index.html' : url.pathname.replace(/^\/+/, '');
-      const full = path.join(uiDir, rel);
-      if (!fs.existsSync(full)) { res.writeHead(404); return res.end('Not found'); }
-      res.writeHead(200, { 'Content-Type': MIME[path.extname(full)] || 'application/octet-stream' });
-      fs.createReadStream(full).pipe(res);
-    });
-    srv.listen(0, '127.0.0.1', () => resolve({ server: srv, url: `http://127.0.0.1:${srv.address().port}` }));
-  });
-}
 
 const { chromium } = await import('playwright');
 const tmpData = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-shots-'));
@@ -79,11 +52,9 @@ const server = spawn(process.execPath, ['server.mjs'], {
   stdio: 'ignore'
 });
 
-let gbProxy = null;
 let browser = null;
 try {
   await waitHealth(base);
-  gbProxy = await startGrokbotProxy(base);
 
   // Seed a clean local account so authenticated workspaces render realistic UI
   const reg = await (await fetch(`${base}/api/bridge`, {
@@ -126,15 +97,8 @@ try {
   await page.screenshot({ path: path.join(OUT, 'app-agent.png') });
   console.log('✓ captured web/public/landing/app-agent.png');
 
-  // 5. Redesigned GROK BOT Messenger
-  const gbPage = await ctx.newPage();
-  await gbPage.goto(gbProxy.url, { waitUntil: 'networkidle' });
-  await gbPage.waitForTimeout(900);
-  await gbPage.screenshot({ path: path.join(OUT, 'app-grokbot.png') });
-  console.log('✓ captured web/public/landing/app-grokbot.png');
 } finally {
   if (browser) await browser.close();
-  if (gbProxy) gbProxy.server.close();
   server.kill();
   fs.rmSync(tmpData, { recursive: true, force: true });
 }

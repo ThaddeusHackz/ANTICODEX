@@ -1,0 +1,53 @@
+# cargo-deny — the licence ledger, enforced instead of remembered.
+#
+# docs/rust-desktop/RESEARCH.md explains why each upstream is safe to study.
+# This file is the machine-checkable half: only these licences may enter the
+# dependency graph.
+
+[graph]
+all-features = true
+
+[advisories]
+version = 2
+yanked = "warn"
+
+[licenses]
+version = 2
+confidence-threshold = 0.9
+# Every entry is OSI-approved or public-domain-equivalent. Copyleft is allowed
+# only for MPL-2.0, which is file-scoped and does not reach our source.
+allow = [
+  "MIT",
+  "MIT-0",
+  "Apache-2.0",
+  "Apache-2.0 WITH LLVM-exception",
+  "BSD-2-Clause",
+  "BSD-3-Clause",
+  "ISC",
+  "Unicode-3.0",
+  "Unicode-DFS-2016",
+  "Zlib",
+  "MPL-2.0",
+  "CC0-1.0",
+  "Unlicense",
+  "BSL-1.0",
+  # The Mozilla root-certificate program's data licence. Permissive, no
+  # copyleft, and the only reason it appears at all is webpki-roots.
+  "CDLA-Permissive-2.0",
+]
+
+[[licenses.exceptions]]
+# ring/rustls and friends ship under this combination.
+name = "ring"
+allow = ["ISC", "MIT", "Apache-2.0", "OpenSSL"]
+
+[bans]
+multiple-versions = "warn"
+wildcards = "deny"
+# A crate that shells out at build time is a supply-chain surface we want to see.
+deny = []
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

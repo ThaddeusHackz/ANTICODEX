@@ -31,8 +31,8 @@ const GROUPS = [
   ['core bridge & auth', /^test-(api|auth|owner-bootstrap|login-guard)\./],
   ['web & renderer', /^test-(web|web-mount|pwa|a11y|uicore|ui27|v3-ui|transform-ui|brands|studios)\./],
   ['workspace & files', /^test-(workspace|workspace-fs|import-config|artifacts|library)\./],
-  ['agents & skills', /^test-(agent|skills|rea|atlas|qoder|qoder-catalog|qoder-atlas|qoder-ladder|codex-parity|cli|grok|grokbot)\./],
-  ['desktop & apps', /^test-(desktop|desktop-accounts|v3)\./],
+  ['agents & skills', /^test-(agent|skills|rea|atlas|qoder|qoder-catalog|qoder-atlas|qoder-ladder|codex-parity|cli|grok)\./],
+  ['app parity', /^test-v3\./],
   ['security & network', /^test-(mcp-stdio|egress|sandbox|remote|net-guard|streaming|fast)\./],
   ['release & deploy', /^test-(releases|smoke)\./]
 ];

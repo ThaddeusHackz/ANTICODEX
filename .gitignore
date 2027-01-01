@@ -9,9 +9,10 @@ data/
 .DS_Store
 vendor/
 web/dist/
-desktop/dist/
-desktop/out/
-desktop/release/
+# the Rust workspace (cargo output and the dev-only syntax checker's deps)
+rust/target/
+rust/tools/node_modules/
+rust/tools/package-lock.json
 coverage/
 .vite/
 *.zip
