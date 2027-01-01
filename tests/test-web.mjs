@@ -260,6 +260,28 @@ ok('the workspace skin is the last sheet in the cascade', (() => {
   const i = main.indexOf("'./app-ui.css'");
   return i > 0 && main.indexOf("'./workspace.css'") < i && i > main.indexOf("'./craft.css'");
 })());
+// Typography: the product ships its own faces. A CDN reference would mean an
+// offline install falls back to whatever the OS calls a sans-serif, and a page
+// view would disclose itself to a font host - both contradict the local-first
+// claim on the landing page.
+{
+  const fontCss = fs.readFileSync(path.join(root, 'web', 'src', 'fonts.css'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
+  const shell = [fontCss, indexHtml, cssSrc].join('\n');
+  ok('no third-party font CDN is referenced', !/fonts\.(googleapis|gstatic)\.com/.test(shell));
+  ok('the three self-hosted families are declared', ['Inter Variable', 'JetBrains Mono Variable', 'Instrument Serif']
+    .every((f) => new RegExp(`font-family: '${f}'`).test(fontCss)));
+  ok('every face swaps instead of hiding text', (fontCss.match(/font-display: ?swap/g) || []).length >= 6);
+  const files = fs.readdirSync(path.join(root, 'web', 'public', 'fonts'));
+  ok('the woff2 files ship in the repo', ['inter-latin-var.woff2', 'jetbrains-mono-latin-var.woff2', 'instrument-serif-400.woff2']
+    .every((f) => files.includes(f)));
+  ok('the OFL licences travel with the fonts', ['OFL-Inter.txt', 'OFL-JetBrainsMono.txt', 'OFL-InstrumentSerif.txt']
+    .every((f) => files.includes(f)));
+  ok('the first paint is preloaded', /rel="preload"[^>]+as="font"/.test(indexHtml) && /inter-latin-var\.woff2/.test(indexHtml));
+  ok('display is a token, not a hard-coded family', /--display:\s*'Instrument Serif', Georgia, "Times New Roman", serif/.test(cssSrc));
+  ok('the app and the landing share one token set', /--lx-sans:\s*'Inter Variable'/.test(cssSrc) && /--lx-display:\s*'Instrument Serif'/.test(cssSrc));
+}
+
 ok('the shell has a route transition surface', /\.route-stage\s*\{[^}]*animation: nx-route-in/.test(cssSrc)
   && /\.route-sweep\s*\{/.test(cssSrc) && /\.app \.route-stage\s*\{\s*animation: none/.test(cssSrc));
 ok('the motion toggle can still the whole workspace', /\.app\.app-calm \*[\s\S]{0,120}animation: none !important/.test(cssSrc)

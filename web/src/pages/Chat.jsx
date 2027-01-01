@@ -392,7 +392,7 @@ export default function ChatPage() {
           <div className="hero nx-hero" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box', paddingInline: 0, textAlign: 'start' }}>
             <div className="nx-hero-copy">
             <span className="nx-hero-badge"><span className="nx-dot" aria-hidden="true" /> workspace ready</span>
-            <h1>What can I do for you?</h1>
+            <h1>What can I do for <em>you</em>?</h1>
             <div className="sub">
               Chat, code, agents and media, powered by the models you connect.
             </div>

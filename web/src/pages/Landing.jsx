@@ -162,25 +162,6 @@ function LandingInner() {
     };
   }, [enabled]);
 
-  // Display type is progressive enhancement: the stack in landing-x.css falls
-  // back to ui-sans-serif / ui-monospace if the CDN is slow, blocked or offline,
-  // so the page never waits on a font to paint.
-  React.useEffect(() => {
-    const made = [];
-    const add = (rel, href, extra) => {
-      const el = document.createElement('link');
-      el.rel = rel;
-      el.href = href;
-      if (extra) Object.assign(el, extra);
-      document.head.appendChild(el);
-      made.push(el);
-    };
-    add('preconnect', 'https://fonts.googleapis.com');
-    add('preconnect', 'https://fonts.gstatic.com', { crossOrigin: 'anonymous' });
-    add('stylesheet', 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
-    return () => { made.forEach((el) => { if (el.parentNode) el.parentNode.removeChild(el); }); };
-  }, []);
-
   return (
     <div className={`lx${enabled ? ' lx-cinematic' : ' lx-calm'}`} ref={rootRef}>
       <ChromeFX chapters={CHAPTERS} />

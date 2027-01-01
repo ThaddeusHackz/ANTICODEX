@@ -3,9 +3,10 @@
 // background. The /api/* bridge is live server traffic (provider calls, keys,
 // sessions) and must NEVER be proxied, cached or replayed by this worker.
 
-// Bumped from v1: the v4 brand assets are now part of the shell, and the old
-// cached favicons/mark (v3.2) must not survive the update.
-const CACHE = 'anticodex-shell-v2';
+// Bumped from v2: the typefaces are now self-hosted, so the shell precaches the
+// two that paint first. An offline install should open in the product voice, not
+// in whatever the OS calls a sans-serif.
+const CACHE = 'anticodex-shell-v3';
 
 // Everything needed to paint the app without a network.
 const SHELL = [
@@ -19,6 +20,8 @@ const SHELL = [
   '/apple-touch-icon.png',
   '/brand/anticodex-mark.svg',
   '/brand/anticodex-mark-animated.svg',
+  '/fonts/inter-latin-var.woff2',
+  '/fonts/instrument-serif-400.woff2',
 ];
 
 self.addEventListener('install', (event) => {

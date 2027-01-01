@@ -7,6 +7,7 @@ import { AppMotionProvider } from './app-motion.jsx';
 import { watchInstallability } from './lib/pwa.js';
 import ConversationSearch from './ConversationSearch.jsx';
 import { startSignatureMotion } from './signature-motion.js';
+import './fonts.css';
 import './styles.css';
 import './craft.css';
 import './logo-motion.css';
