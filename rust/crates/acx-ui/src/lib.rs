@@ -425,7 +425,9 @@ fn integrate(
 
 const BLINK_PERIOD: f32 = 4.2;
 const BLINK_DURATION: f32 = 0.12;
-const BURST_PARTICLES: f32 = 28.0;
+/// How many particles a success burst starts with. Views normalise against this
+/// rather than hard-coding the number.
+pub const BURST_PARTICLES: f32 = 28.0;
 const BURST_DECAY: f32 = 46.0;
 
 /// Nib, the mascot: eight moods, one rig, no renderer.
@@ -525,6 +527,25 @@ impl Nib {
     #[must_use]
     pub const fn preference(&self) -> MotionPreference {
         self.preference
+    }
+
+    /// Whether another frame would change anything visible.
+    ///
+    /// A view uses this to stop asking for frames instead of burning a core on a
+    /// mascot that is asleep. Idle and Sleeping are deliberately static: the rig
+    /// still describes idle breathing, but nothing asks the compositor for
+    /// frames, so an untouched window costs nothing.
+    #[must_use]
+    pub fn wants_frames(&self) -> bool {
+        matches!(
+            self.mood,
+            Mood::Thinking
+                | Mood::Typing
+                | Mood::RunningTool
+                | Mood::WaitingForApproval
+                | Mood::Success
+                | Mood::Error
+        ) || self.particles > 0.0
     }
 
     /// Advance the rig by `dt` seconds and return the new pose.
@@ -898,6 +919,26 @@ mod tests {
             let pose = nib.tick(1.0 / 60.0);
             assert!(pose.eyes_open < 0.05, "eyes opened while asleep");
         }
+    }
+
+    #[test]
+    fn a_window_only_asks_for_frames_when_a_frame_would_show_something() {
+        let mut nib = Nib::new(MotionPreference::Full);
+        assert!(!nib.wants_frames(), "an idle mascot must not animate forever");
+        nib.set_mood(Mood::Sleeping);
+        assert!(!nib.wants_frames());
+        nib.set_mood(Mood::RunningTool);
+        assert!(nib.wants_frames());
+        nib.set_mood(Mood::Idle);
+        assert!(!nib.wants_frames(), "back to rest, back to no frames");
+
+        // A burst keeps the frames coming until the last particle is gone.
+        nib.set_mood(Mood::Success);
+        assert!(nib.wants_frames());
+        for _ in 0..90 {
+            nib.tick(1.0 / 60.0);
+        }
+        assert!(!nib.wants_frames(), "the burst is over; stop drawing");
     }
 
     #[test]

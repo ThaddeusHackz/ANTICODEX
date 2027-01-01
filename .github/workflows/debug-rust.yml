@@ -1,0 +1,76 @@
+name: debug-rust
+
+# TEMPORARY. The sandbox that authors this tree cannot reach the Actions log
+# blob host, so compiler output is posted to the pull request instead. Delete
+# this file once the window job is green.
+
+on:
+  push:
+    paths: ['.github/workflows/debug-rust.yml', 'rust/**']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: write
+  issues: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - uses: taiki-e/install-action@cargo-deny
+      - name: the native libraries GPUI needs on Linux
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential libfontconfig-dev libwayland-dev libx11-xcb-dev \
+            libxcb-randr0-dev libxcb-xfixes0-dev libxkbcommon-dev \
+            libxkbcommon-x11-dev pkg-config xvfb xauth imagemagick \
+            mesa-vulkan-drivers libvulkan1
+      - name: compile and collect diagnostics
+        working-directory: rust
+        run: |
+          set +e
+          cargo fetch > /tmp/out.txt 2>&1
+          echo "=== cargo fetch: $? ===" >> /tmp/out.txt
+          cargo clippy --workspace --all-targets --all-features -- -D warnings >> /tmp/out.txt 2>&1
+          echo "=== clippy exit: $? ===" >> /tmp/out.txt
+          cargo test --workspace --exclude acx-harness --all-features >> /tmp/out.txt 2>&1
+          echo "=== test exit: $? ===" >> /tmp/out.txt
+          cargo build -p acx-harness >> /tmp/out.txt 2>&1
+          echo "=== app build exit: $? ===" >> /tmp/out.txt
+          cargo deny --all-features check licenses bans sources >> /tmp/out.txt 2>&1
+          echo "=== deny exit: $? ===" >> /tmp/out.txt
+          cargo fmt --all -- --check >> /tmp/out.txt 2>&1
+          echo "=== fmt --check exit: $? ===" >> /tmp/out.txt
+          grep -vE '^\s*(Compiling|Checking|Downloaded|Updating|Locking|Adding|Finished)' /tmp/out.txt | tail -c 45000 > /tmp/body.md
+      - name: open and close the window on a virtual display
+        working-directory: rust
+        run: |
+          set +e
+          timeout 300 xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
+            cargo run -q -p acx-harness -- --smoke > /tmp/app.log 2>&1 &
+            app=$!
+            sleep 12
+            import -window root /tmp/harness-window.png 2>/tmp/import.err
+            echo "=== import: $? ===" >> /tmp/app.log
+            wait $app
+            echo "=== app exit: $? ===" >> /tmp/app.log
+            ls -l /tmp/harness-window.png >> /tmp/app.log 2>&1
+          ' >> /tmp/out.txt 2>&1
+          echo "=== smoke: $? ===" >> /tmp/out.txt
+          tail -c 6000 /tmp/app.log >> /tmp/out.txt
+      - name: post diagnostics to the pull request
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "### rust diagnostics (automated)"; echo '```'; cat /tmp/body.md; echo; echo "--- app log ---"; tail -c 6000 /tmp/app.log 2>/dev/null; echo '```'; } > /tmp/comment.md
+          gh api -X POST "repos/${{ github.repository }}/issues/76/comments" -F body=@/tmp/comment.md

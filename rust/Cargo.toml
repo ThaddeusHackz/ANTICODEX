@@ -6,6 +6,7 @@ members = [
   "crates/acx-secrets",
   "crates/acx-oauth",
   "crates/acx-providers",
+  "apps/harness",
   "apps/harness-cli",
 ]
 

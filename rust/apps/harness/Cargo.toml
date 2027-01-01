@@ -1,0 +1,20 @@
+[package]
+name = "acx-harness"
+description = "ANTICODEX Harness - the first GPUI window: shell layout, Nib and live frame stats"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+# Not inherited: GPUI publishes no MSRV promise, so this crate claims only what
+# the CI toolchain actually is.
+rust-version = "1.85"
+
+[[bin]]
+name = "acx-harness"
+path = "src/main.rs"
+
+[dependencies]
+acx-motion.workspace = true
+acx-ui.workspace = true
+# Pinned exactly: GPUI is pre-1.0 and breaks between minors.
+gpui = "=0.3.0"
+gpui_platform = { version = "=0.3.0", features = ["font-kit", "wayland", "x11"] }
