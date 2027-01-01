@@ -7,7 +7,7 @@ not shown in any UI). A feature that is absent is not rendered as a disabled
 control.
 
 Everything below was compiled and tested by the `rust` workflow, run
-**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 74 unit
+**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 75 unit
 tests with all features, the same tests with no optional features, a real
 invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 
@@ -56,7 +56,7 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 | Offline mode | **partial**: Ollama is in the provider table and the workspace builds with `--no-default-features`; nothing switches modes yet |
 | Themes | **absent** |
 | Auto-update | **absent** |
-| Screenshots | **partial**: the `window` CI job captures the first window under Xvfb as an artifact; it proves the frame renders, not that it looks right to a person |
+| Screenshots | **partial**: the `window` job keeps a real PNG of the first window (`harness-window-linux`, ~75 KB) from an Xvfb run. It proves frames render; nobody has looked at it yet |
 
 ## What the green run does not prove
 
@@ -66,6 +66,8 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 - No request has ever left a machine: the HTTP layer is tested against a fake
   transport and a loopback socket, never against OpenRouter.
 - The provider table is a table. No conversation has been streamed.
+- The window's screenshot is captured, not reviewed: CI can prove that pixels
+  differ from a blank root window, not that the layout is right.
 - Nib is a rig, not a drawing: the tests assert numbers a renderer will read,
   and no pixel of the mascot has been rendered.
 
