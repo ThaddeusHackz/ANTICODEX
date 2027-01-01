@@ -21,7 +21,7 @@
 
 use std::time::Instant;
 
-use acx_motion::{FrameGuard, MotionPreference};
+use acx_motion::{FrameDecision, FrameGuard, MotionPreference};
 use acx_ui::{BURST_PARTICLES, HARNESS, Mood, Nib, NibPose, Theme};
 use gpui::{
     App, Bounds, Context, IntoElement, Render, Window, WindowBounds, WindowOptions, div, prelude::*,
@@ -103,10 +103,18 @@ impl Render for Harness {
         let now = Instant::now();
         let elapsed = now.duration_since(self.last_frame);
         self.last_frame = now;
-        self.guard.record(elapsed);
+        let decision = self.guard.record(elapsed);
         self.frames = self.frames.saturating_add(1);
 
-        let pose = self.nib.tick(elapsed.as_secs_f32());
+        // A late frame costs one skipped animation step, so a slow machine drops
+        // motion and keeps the keyboard. Under --smoke we keep asking, because
+        // the point there is to prove frames arrive at all.
+        let animate = self.smoke || decision == FrameDecision::Animate;
+        let pose = if animate {
+            self.nib.tick(elapsed.as_secs_f32())
+        } else {
+            self.nib.pose()
+        };
 
         if self.smoke {
             let step = (self.frames / SMOKE_STEP) as usize % Mood::all().len();
@@ -118,7 +126,7 @@ impl Render for Harness {
                 cx.quit();
             }
             window.request_animation_frame();
-        } else if self.nib.wants_frames() {
+        } else if self.nib.wants_frames() && animate {
             window.request_animation_frame();
         }
 
@@ -150,6 +158,7 @@ fn sidebar(theme: Theme, pose: NibPose, mood: Mood, stats: &str) -> impl IntoEle
         .flex()
         .flex_col()
         .w(px(SIDEBAR_WIDTH))
+        .h_full()
         .p_4()
         .gap_4()
         .bg(rgb(theme.panel.hex()))
@@ -186,9 +195,9 @@ fn sidebar(theme: Theme, pose: NibPose, mood: Mood, stats: &str) -> impl IntoEle
                         .child(format!("Nib · {}", mood.label())),
                 ),
         )
+        .child(div().flex_1())
         .child(
             div()
-                .mt_auto()
                 .text_sm()
                 .text_color(rgb(theme.faint.hex()))
                 .child(stats.to_string()),
@@ -293,6 +302,7 @@ fn main_panel(
         .flex()
         .flex_col()
         .flex_1()
+        .h_full()
         .gap_4()
         .p_6()
         .child(
