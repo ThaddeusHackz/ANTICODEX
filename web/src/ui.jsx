@@ -317,8 +317,8 @@ export function CommandPalette({ onClose, onNavigate }) {
 
   return (
     <div className="modal-back" role="presentation" onClick={(e) => e.target === e.currentTarget && onClose?.()} style={{ alignItems: 'flex-start', paddingTop: '12vh' }}>
-      <div className="modal" style={{ width: 'min(640px, 100%)', maxHeight: '70vh' }} role="dialog" aria-label="Command palette">
-        <div style={{ padding: '12px 14px', borderBottom: '1px solid var(--border)' }}>
+      <div className="modal palette" role="dialog" aria-label="Command palette">
+        <div className="palette-head">
           <input
             ref={inputRef}
             value={q}
@@ -330,32 +330,28 @@ export function CommandPalette({ onClose, onNavigate }) {
               if (e.key === 'Escape') onClose?.();
             }}
             placeholder="Jump to a page, or type what you need a skill for…"
-            style={{ width: '100%', background: 'transparent', border: 0, color: 'var(--text)', fontSize: 15, outline: 'none' }}
+            className="palette-input"
           />
         </div>
-        <div style={{ overflowY: 'auto', padding: 6 }}>
+        <div className="palette-list">
           {rows.length === 0 && <div className="empty">Nothing matches “{q}”.</div>}
           {rows.map((row, i) => (
             <button
               key={row.key}
               onMouseEnter={() => setSel(i)}
               onClick={() => choose(row)}
-              style={{
-                display: 'flex', alignItems: 'center', gap: 10, width: '100%', textAlign: 'left',
-                padding: '8px 10px', borderRadius: 9, border: 0, cursor: 'pointer',
-                background: i === sel ? 'var(--bg-elev-2)' : 'transparent', color: 'var(--text)'
-              }}
+              className={`palette-row${i === sel ? ' is-active' : ''}`}
             >
-              <span style={{ width: 20, textAlign: 'center', opacity: .85 }}>{row.icon}</span>
-              <span style={{ minWidth: 0, flex: 1 }}>
-                <span style={{ display: 'block', fontSize: 13.5, fontWeight: 550 }}>{row.label}{row.kind === 'skill' && <span className="pill" style={{ marginLeft: 8 }}>skill</span>}</span>
-                <span style={{ display: 'block', fontSize: 11.5, color: 'var(--muted)', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{row.hint}</span>
+              <span className="palette-icon">{row.icon}</span>
+              <span className="palette-main">
+                <span className="palette-label">{row.label}{row.kind === 'skill' && <span className="pill palette-tag">skill</span>}</span>
+                <span className="palette-hint">{row.hint}</span>
               </span>
               {i === sel && <span className="kbd">↵</span>}
             </button>
           ))}
         </div>
-        <div style={{ borderTop: '1px solid var(--border)', padding: '7px 12px', display: 'flex', gap: 12, fontSize: 11.5, color: 'var(--muted)' }}>
+        <div className="palette-foot">
           <span><span className="kbd">↑↓</span> move</span>
           <span><span className="kbd">↵</span> open</span>
           <span><span className="kbd">esc</span> close</span>

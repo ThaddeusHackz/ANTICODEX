@@ -827,6 +827,23 @@ globalThis.__mount = (route) => {
     await settle(2);
     ok('Escape closes it', !win.document.querySelector('#root .modal[aria-label="Command palette"]'));
 
+    // ⌘\\ collapses the rail to icons and back - the canvas without hunting for
+    // the chevron. Asserted through the persisted class the CSS keys off, and
+    // re-mounted so the next assertions start from a normal rail.
+    const root = () => win.document.querySelector('#root .app');
+    const railBefore = root().className;
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: '\\', metaKey: true, bubbles: true }));
+    await settle(4);
+    ok('⌘\\ collapses the rail', Boolean(win.document.querySelector('#root .sidebar.rail')), 'class=' + root().className);
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: '\\', metaKey: true, bubbles: true }));
+    await settle(4);
+    ok('…and restores it', !win.document.querySelector('#root .sidebar.rail'), 'class=' + root().className + ' before=' + railBefore);
+
+    // The top bar states what the bridge actually returned instead of guessing.
+    win.dispatchEvent(new win.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    ok('the top bar carries an honest status chip', Boolean(win.document.querySelector('#root .status-chip')));
+    ok('the workspace offers a Cinematic / Calm switch', Boolean(win.document.querySelector('#root .motion-toggle')));
+
     // Chat search: the drawer input must find a thread by its body, not just title.
     const searchBtn = [...win.document.querySelectorAll('#root .nav-item')].find((b) => /Search chats/.test(b.textContent));
     ok('the rail has a chat search', Boolean(searchBtn));

@@ -110,6 +110,7 @@ for (const [label, file] of [['public/sw.js', path.join(pub, 'sw.js')], ['dist/s
   ok(`${label}: network-first navigations with offline shell fallback`, /request\.mode === 'navigate'/.test(sw) && /caches\.match\(.*index\.html/.test(sw));
   ok(`${label}: stale-while-revalidate for static assets`, /stale-while-revalidate/i.test(sw) && /cache\.put\(request/.test(sw));
   ok(`${label}: activate cleans old caches`, /caches\.delete\(/.test(sw) && /k !== CACHE/.test(sw));
+  ok(`${label}: precaches the typefaces that paint first`, /'\/fonts\/inter-latin-var\.woff2'/.test(sw) && /'\/fonts\/instrument-serif-400\.woff2'/.test(sw));
 }
 
 console.log('\n- registration is conditional (entry source + built bundle) -');

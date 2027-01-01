@@ -10,6 +10,10 @@
     <link rel="manifest" href="/manifest.webmanifest" />
     <meta name="theme-color" content="#6c8cff" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Self-hosted typefaces: preload the two that paint first (UI + mono) so
+         the boot splash and the first frame are already in the product voice. -->
+    <link rel="preload" href="/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/instrument-serif-400.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="apple-mobile-web-app-capable" content="Yes" />
     <meta name="mobile-web-app-capable" content="Yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -26,11 +30,20 @@
       /* Boot splash: the v4 mark plays its entrance while the bundle loads.
          It is dismissed by the `acx:ready` event from App.jsx (and self-dismisses
          after 4 s, so a failed bundle can never leave a permanent cover). */
+      /* The splash paints before the bundle CSS arrives, so it declares the one
+         face it uses. Same file the app loads, so nothing is fetched twice. */
+      @font-face {
+        font-family: 'Inter Variable';
+        font-style: normal;
+        font-weight: 100 900;
+        font-display: swap;
+        src: url('/fonts/inter-latin-var.woff2') format('woff2-variations');
+      }
       #boot {
         position: fixed; inset: 0; z-index: 9999;
         display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 18px;
         background: #0b0d14; color: #f7f7f4;
-        font-family: ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+        font-family: 'Inter Variable', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
         transition: opacity 0.45s ease, visibility 0.45s ease;
       }
       html[data-theme='light'] #boot { background: #f7f7f4; color: #0b0d12; }

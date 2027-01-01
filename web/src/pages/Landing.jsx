@@ -3,7 +3,16 @@ import { Link } from 'react-router-dom';
 import { Logo } from '../ui.jsx';
 import '../landing.css';
 import '../landing-3d.css';
-import Landing3DStage from '../components/Landing3DStage.jsx';
+import '../landing-x.css';
+import {
+  MotionProvider, useLandingMotion, useReveal, useScrollEngine, ChromeFX,
+  CopyBtn, CountUp, Magnetic, SpotlightCard
+} from '../landing-motion.jsx';
+import HeroDeck from '../components/landing/HeroDeck.jsx';
+import AgentLoop from '../components/landing/AgentLoop.jsx';
+import ProviderRouter from '../components/landing/ProviderRouter.jsx';
+import FluxDiagram from '../components/landing/FluxDiagram.jsx';
+import CommandJump from '../components/landing/CommandJump.jsx';
 import ProviderAndOrgShowcase from '../components/ProviderAndOrgShowcase.jsx';
 import EcosystemHub from '../components/EcosystemHub.jsx';
 
@@ -11,13 +20,34 @@ const GITHUB = 'https://github.com/ThaddeusHackz/ANTICODEX';
 const RELEASES = `${GITHUB}/releases`;
 
 const NAV_LINKS = [
-  ['Features', 'features'],
-  ['9 AI Domains', 'ecosystem'],
+  ['Command loop', 'command-loop'],
   ['Architecture', 'architecture'],
+  ['Features', 'features'],
+  ['Domains', 'ecosystem'],
   ['Ways to run', 'ways'],
-  ['Security', 'security'],
-  ['Download', 'download'],
-  ['FAQ', 'faq']
+  ['Download', 'download']
+];
+
+const CHAPTERS = [
+  ['top', 'Launch'],
+  ['command-loop', 'Command loop'],
+  ['architecture', 'Architecture'],
+  ['providers', '28 Endpoints'],
+  ['features', 'Features'],
+  ['ecosystem', '9 Domains'],
+  ['ways', 'Ways to run'],
+  ['security', 'Control'],
+  ['download', 'Download'],
+  ['pricing', 'Pricing'],
+  ['faq', 'FAQ']
+];
+
+const STREAM_LOGOS = [
+  ['NVIDIA NIM', '/logos/nvidia.svg'], ['OpenAI', '/logos/openai.svg'], ['Anthropic', '/logos/anthropic.svg'],
+  ['Gemini', '/logos/googlegemini.svg'], ['Grok', '/orgs/xai-grok.svg'], ['DeepSeek', '/logos/deepseek.svg'],
+  ['Kimi', '/logos/moonshotai.svg'], ['Qwen', '/logos/qwen.svg'], ['Groq', '/orgs/groq.svg'],
+  ['Mistral', '/logos/mistralai.svg'], ['Meta', '/logos/meta.svg'], ['OpenRouter', '/logos/openrouter.svg'],
+  ['Perplexity', '/logos/perplexity.svg'], ['Numes AI', '/orgs/numes.svg'], ['MiniMax', '/logos/minimax.svg']
 ];
 
 function useLatestRelease() {
@@ -49,64 +79,10 @@ function useLatestRelease() {
   return rel;
 }
 
-function CopyBtn({ text, label = 'copy' }) {
-  const [done, setDone] = useState(false);
-  const copy = async () => {
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText) await navigator.clipboard.writeText(text);
-      else throw new Error('no clipboard');
-    } catch {
-      try {
-        const ta = document.createElement('textarea');
-        ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-      } catch {}
-    }
-    setDone(true);
-    setTimeout(() => setDone(false), 1400);
-  };
-  return (
-    <button type="button" className={`lp-copy${done ? ' done' : ''}`} onClick={copy} aria-label={`Copy ${text}`}>
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
-        <rect x="9" y="9" width="13" height="13" rx="2" /><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
-      </svg>
-      <em>{done ? 'copied' : label}</em>
-    </button>
-  );
-}
-
-function Stat({ target, format, suffix = '', label }) {
-  const ref = React.useRef(null);
-  React.useEffect(() => {
-    const el = ref.current;
-    if (!el) return;
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof window.IntersectionObserver !== 'function' || typeof requestAnimationFrame !== 'function') return;
-    const fmt = (n) => (format === 'comma' ? `${n.toLocaleString('en-US')}${suffix}` : `${n}${suffix}`);
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (!entry.isIntersecting) return;
-        io.disconnect();
-        const t0 = performance.now();
-        const tick = (t) => {
-          const p = Math.min(1, (t - t0) / 1100);
-          el.textContent = fmt(Math.round(target * (1 - Math.pow(1 - p, 3))));
-          if (p < 1) requestAnimationFrame(tick);
-        };
-        requestAnimationFrame(tick);
-      });
-    }, { threshold: 0.6 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [target, format, suffix]);
-  const initial = format === 'comma' ? `${target.toLocaleString('en-US')}${suffix}` : `${target}${suffix}`;
-  return <div className="lp-stat"><b ref={ref}>{initial}</b><span>{label}</span></div>;
-}
-
 function Window({ title, img, alt, className }) {
   return (
-    <figure className={`lp-frame ${className || ''}`}>
-      <div className="lp-frame-bar"><i /><i /><i /><span>{title}</span></div>
+    <figure className={`lx-frame ${className || ''}`}>
+      <div className="lx-frame-bar"><i /><i /><i /><span>{title}</span></div>
       <img src={img} alt={alt} loading="lazy" width="1440" height="900" />
     </figure>
   );
@@ -115,12 +91,12 @@ function Window({ title, img, alt, className }) {
 function WayVisual({ id }) {
   if (id === 'cli') {
     return (
-      <div className="lp-term" aria-label="Terminal example">
-        <div className="lp-term-head"><i /><i /><i /> terminal</div>
+      <div className="lx-term" aria-label="Terminal example">
+        <div className="lx-term-head"><i /><i /><i /> terminal</div>
         <pre>
           <i># install once, then talk to your workspace</i>{'\n'}
+          <b>$</b> npx anticodex <u>"explain this repo"</u>{'\n'}
           <b>$</b> npm i -g github:ThaddeusHackz/ANTICODEX{'\n'}
-          <b>$</b> anticodex <u>"explain this repo"</u>{'\n'}
           <b>$</b> anticodex exec <u>"add a test"</u> --json{'\n'}
           <b>$</b> anticodex resume{'\n'}
           <b>$</b> anticodex doctor{'\n'}
@@ -131,10 +107,10 @@ function WayVisual({ id }) {
   }
   if (id === 'sdk') {
     return (
-      <div className="lp-term" aria-label="SDK example">
-        <div className="lp-term-head"><i /><i /><i /> client.mjs</div>
+      <div className="lx-term" aria-label="SDK example">
+        <div className="lx-term-head"><i /><i /><i /> client.mjs</div>
         <pre>
-          <b>import</b> {'{'} createClient {'}'} <b>from</b> <u>'./sdk/index.js'</u>{'\n\n'}
+          <b>import</b> {'{'} createClient {'}'} <b>from</b> <u>'@anticodex/sdk'</u>{'\n\n'}
           <b>const</b> acx = createClient({'{'} baseUrl {'}'}){'\n'}
           <b>await</b> acx.health(){'\n'}
           <b>const</b> {'{'} text {'}'} = <b>await</b> acx.chat({'{'}{'\n'}
@@ -148,367 +124,404 @@ function WayVisual({ id }) {
   return <Window title="ANTICODEX · chat" img="/landing/app-chat.png" alt="ANTICODEX chat workspace" />;
 }
 
-export default function LandingPage() {
+function LandingInner() {
   const [way, setWay] = useState('web');
   const [scrolled, setScrolled] = useState(false);
+  const [cmdOpen, setCmdOpen] = useState(false);
   const rootRef = React.useRef(null);
+  const closeCmd = React.useCallback(() => setCmdOpen(false), []);
   const rel = useLatestRelease();
+  const { enabled, mode, toggleMode } = useLandingMotion();
   const active = WAYS.find((w) => w.id === way) || WAYS[0];
   const releaseUrl = rel ? rel.url : RELEASES;
 
+  useScrollEngine();
+  useReveal(rootRef);
+
   React.useEffect(() => {
-    if (typeof window.matchMedia !== 'function') return;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const links = Array.from(document.querySelectorAll('.lp-nav-links a[href^="#"]'));
+    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const links = Array.from(document.querySelectorAll('.lx-nav-links a[href^="#"]'));
     const onAnchor = (e) => {
       const id = (e.currentTarget.getAttribute('href') || '').slice(1);
       const el = id && document.getElementById(id);
       if (!el) return;
       e.preventDefault();
-      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      if (typeof el.scrollIntoView === 'function') el.scrollIntoView({ behavior: reduced || !enabled ? 'auto' : 'smooth', block: 'start' });
     };
     links.forEach((l) => l.addEventListener('click', onAnchor));
-    const onScroll = () => setScrolled(window.scrollY > 8);
+    const onScroll = () => setScrolled(window.scrollY > 12);
+    const onKey = (e) => {
+      if ((e.metaKey || e.ctrlKey) && (e.key || '').toLowerCase() === 'k') { e.preventDefault(); setCmdOpen((v) => !v); }
+    };
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('keydown', onKey);
     return () => {
       links.forEach((l) => l.removeEventListener('click', onAnchor));
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('keydown', onKey);
     };
-  }, []);
-
-  React.useEffect(() => {
-    const root = rootRef.current;
-    if (!root) return;
-    const els = Array.from(root.querySelectorAll('.lp-reveal'));
-    if (!els.length) return;
-    const reduced = typeof window.matchMedia === 'function' && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    if (reduced || typeof window.IntersectionObserver !== 'function') {
-      els.forEach((el) => el.classList.add('in'));
-      return;
-    }
-    const io = new IntersectionObserver((entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) { entry.target.classList.add('in'); io.unobserve(entry.target); }
-      });
-    }, { threshold: 0.12, rootMargin: '0px 0px -6% 0px' });
-    els.forEach((el) => io.observe(el));
-    return () => io.disconnect();
-  }, []);
-
-  React.useEffect(() => {
-    const link = document.createElement('link');
-    link.rel = 'stylesheet';
-    link.href = 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700;800&display=swap';
-    document.head.appendChild(link);
-    return () => { if (link.parentNode) link.parentNode.removeChild(link); };
-  }, []);
+  }, [enabled]);
 
   return (
-    <div className="lp" ref={rootRef}>
-      <div className="lp-bg" aria-hidden="true">
-        <div className="lp-bg-grid" />
-        <div className="lp-blob lp-blob-a" />
-        <div className="lp-blob lp-blob-b" />
-        <div className="lp-blob lp-blob-c" />
+    <div className={`lx${enabled ? ' lx-cinematic' : ' lx-calm'}`} ref={rootRef}>
+      <ChromeFX chapters={CHAPTERS} />
+      <CommandJump open={cmdOpen} onClose={closeCmd} />
+
+      <div className="lx-ambient" aria-hidden="true">
+        <div className="lx-ambient-grid" />
+        <div className="lx-aurora lx-aurora-a" />
+        <div className="lx-aurora lx-aurora-b" />
+        <div className="lx-aurora lx-aurora-c" />
+        <div className="lx-grain" />
       </div>
 
-      <header className={`lp-nav${scrolled ? ' scrolled' : ''}`} id="top">
-        <div className="lp-wrap lp-nav-in">
-          <Link className="lp-logo" to="/" aria-label="ANTICODEX home">
-            <Logo size={28} />
-            <span className="lp-word">ANTI<span className="lp-grad">CODEX</span></span>
+      <header className={`lx-nav${scrolled ? ' lx-scrolled' : ''}`} id="top" data-chapter="top">
+        <div className="lx-wrap lx-nav-in">
+          <Link className="lx-logo" to="/" aria-label="ANTICODEX home">
+            <Logo size={30} />
+            <span className="lx-word">ANTI<span className="lx-grad">CODEX</span></span>
           </Link>
-          <nav className="lp-nav-links" aria-label="Page sections">
+          <nav className="lx-nav-links" aria-label="Page sections">
             {NAV_LINKS.map(([label, id]) => <a key={id} href={`#${id}`}>{label}</a>)}
           </nav>
-          <div className="lp-nav-cta">
-            <a className="lp-gh" href={GITHUB} rel="noreferrer" target="_blank">
-              <svg width="16" height="16" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
+          <div className="lx-nav-cta">
+            <button type="button" className="lx-cmd-trigger" onClick={() => setCmdOpen(true)} aria-label="Quick jump">
+              <span>Jump</span><kbd>⌘K</kbd>
+            </button>
+            <button type="button" className="lx-motion-toggle" onClick={toggleMode} title="Toggle cinematic or calm motion"
+              aria-label={`Motion: ${mode}. Switch to ${mode === 'cinematic' ? 'calm' : 'cinematic'}`}>
+              <i /><span>{mode === 'cinematic' ? 'Motion: Cinematic' : 'Motion: Calm'}</span>
+            </button>
+            <a className="lx-gh" href={GITHUB} rel="noreferrer" target="_blank">
+              <svg width="15" height="15" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27s1.36.09 2 .27c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z" /></svg>
               Source
             </a>
-            <Link className="lp-signin" to="/login">Sign in</Link>
-            <Link className="lp-btn lp-btn-dark" to="/signup">Get started</Link>
+            <Link className="lx-signin" to="/login">Sign in</Link>
+            <Magnetic as={Link} className="lx-btn lx-btn-primary" to="/signup">Get started <span className="lx-arr">↗</span></Magnetic>
           </div>
         </div>
       </header>
 
       <main>
-        <section className="lp-hero lp-wrap">
-          <div className="lp-hero-copy lp-reveal">
-            <a className="lp-promo" href={releaseUrl} rel="noreferrer" target="_blank">
-              <span className="lp-dot" />
-              {rel ? `${rel.tag} is out: V3Code Context Bridge, Harness ADE, 9-Domain Studio & GROK BOT` : 'Open source release: notes and downloads'}
-              <span className="lp-arr" aria-hidden="true">&#8594;</span>
+        {/* ── HERO ────────────────────────────────────────────────────── */}
+        <section className="lx-hero lx-wrap">
+          <div className="lx-hero-copy">
+            <a className="lx-promo" href={releaseUrl} rel="noreferrer" target="_blank">
+              <span className="lx-promo-pulse" />
+              <span className="lx-promo-text">{rel ? `${rel.tag} is out · V3Code Context Bridge, Harness ADE & GROK BOT` : 'Open source release · notes and downloads'}</span>
+              <span className="lx-arr">→</span>
             </a>
-            <h1>Every model.<br /><span className="lp-grad">One workspace.</span></h1>
-            <p className="lp-sub">
+            <h1 className="lx-title">
+              <span className="lx-line" style={{ '--i': 0 }}>Every model.</span>
+              <span className="lx-line" style={{ '--i': 1 }}>One <span className="lx-grad">workspace.</span></span>
+              <span className="lx-line lx-line-third" style={{ '--i': 2 }}>Your keys. <em>Your rules.</em></span>
+            </h1>
+            <p className="lx-sub">
               Chat, code agents, a 9-domain agent studio, Flux images, Hailuo video, ElevenLabs voice, MCP connectors and
-              computer use, routed through your own keys across <b>28 provider endpoints</b>.
-              Local-first, BYOK, Apache-2.0.
+              computer use — routed through your own keys across <b>28 provider endpoints</b>. Local-first, BYOK, Apache-2.0.
             </p>
-            <div className="lp-hero-cta">
-              <a className="lp-btn lp-btn-dark" href={releaseUrl} rel="noreferrer" target="_blank">Download {rel ? rel.tag : 'the latest'} <span className="lp-arr" aria-hidden="true">&#8595;</span></a>
-              <div className="lp-install" role="group" aria-label="Quick install command">
-                <span className="lp-ps">$</span><code>npx github:ThaddeusHackz/ANTICODEX</code>
-                <CopyBtn text="npx github:ThaddeusHackz/ANTICODEX" />
-              </div>
+            <div className="lx-hero-cta">
+              <Magnetic as="a" className="lx-btn lx-btn-primary lx-btn-lg" href={releaseUrl} rel="noreferrer" target="_blank">
+                Download {rel ? rel.tag : 'the latest'} <span className="lx-arr">↓</span>
+              </Magnetic>
+              <Magnetic as={Link} className="lx-btn lx-btn-outline lx-btn-lg" to="/signup">Open web workspace <span className="lx-arr">↗</span></Magnetic>
             </div>
-            <ul className="lp-badges" aria-label="Engineering facts">
-              <li>Apache-2.0</li>
-              <li>0 runtime dependencies</li>
-              <li>43+ test suites</li>
-              <li>local-first</li>
+            <div className="lx-install" role="group" aria-label="Quick install command">
+              <span className="lx-ps">$</span><code>npx github:ThaddeusHackz/ANTICODEX</code>
+              <CopyBtn text="npx github:ThaddeusHackz/ANTICODEX" />
+            </div>
+            <ul className="lx-badges" aria-label="Engineering facts">
+              <li><i /> Apache-2.0</li>
+              <li><i /> 0 runtime dependencies</li>
+              <li><i /> 43+ test suites</li>
+              <li><i /> local-first</li>
             </ul>
           </div>
-
-          <div className="lp-hero-visual lp-reveal lp-d2">
-            <Landing3DStage />
+          <div className="lx-hero-visual" data-reveal>
+            <HeroDeck />
           </div>
         </section>
 
-        <ProviderAndOrgShowcase />
+        {/* ── PROVIDER STREAM ─────────────────────────────────────────── */}
+        <div className="lx-stream" aria-label="Supported AI provider logos">
+          <div className="lx-stream-label">EVERY MODEL · ONE KEYCHAIN · YOUR PROVIDERS</div>
+          <div className="lx-stream-row">
+            <div className="lx-stream-track lx-track-left">
+              {[...STREAM_LOGOS, ...STREAM_LOGOS].map(([name, src], i) => (
+                <span className="lx-stream-item" key={`${name}-${i}`}><img src={src} alt="" width="20" height="20" loading="lazy" />{name}</span>
+              ))}
+            </div>
+          </div>
+        </div>
 
-        <section className="lp-wrap lp-stats" aria-label="ANTICODEX in numbers">
-          <Stat target={28} label="provider endpoints" />
-          <Stat target={45762} format="comma" label="skills indexed" />
-          <Stat target={2335} format="comma" label="free public APIs" />
-          <Stat target={1500} format="comma" suffix="+" label="connector apps" />
+        {/* ── METRICS ─────────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-metrics" aria-label="ANTICODEX in numbers" data-reveal>
+          <div className="lx-metric"><CountUp target={28} /><span>provider endpoints</span><i>01</i></div>
+          <div className="lx-metric"><CountUp target={45762} format="comma" /><span>skills indexed</span><i>02</i></div>
+          <div className="lx-metric"><CountUp target={2335} format="comma" /><span>free public APIs</span><i>03</i></div>
+          <div className="lx-metric"><CountUp target={1500} format="comma" suffix="+" /><span>connector apps</span><i>04</i></div>
         </section>
 
-        <section className="lp-wrap lp-section" id="architecture">
-          <div className="lp-section-head lp-reveal">
+        {/* ── COMMAND LOOP (INTERACTIVE) ──────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="command-loop" data-chapter="command-loop">
+          <div className="lx-section-head" data-reveal>
             <div>
-              <p className="lp-kicker">Architecture</p>
+              <p className="lx-kicker"><span>01</span> / THE COMMAND LOOP</p>
+              <h2>Nothing happens<br />without your say-so.</h2>
+            </div>
+            <p className="lx-note">Pick a task, watch the plan and tool calls, then make the call at the approval gate. This is an interactive walkthrough of the real bridge contract — not a live agent run.</p>
+          </div>
+          <div data-reveal><AgentLoop /></div>
+        </section>
+
+        {/* ── ARCHITECTURE ────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="architecture" data-chapter="architecture">
+          <div className="lx-section-head" data-reveal>
+            <div>
+              <p className="lx-kicker"><span>02</span> / ARCHITECTURE</p>
               <h2>One bridge. Every surface.</h2>
             </div>
-            <p className="lp-note">Web, desktop, CLI and SDK speak the same action contract, so a fix that lands in one lands in all.</p>
+            <p className="lx-note">Web, desktop, CLI and SDK speak the same action contract, so a fix that lands in one lands in all.</p>
           </div>
-          <div className="lp-arch lp-reveal lp-d1">
-            <div className="lp-arch-col">
-              <div className="lp-arch-node">Web app</div>
-              <div className="lp-arch-node">Desktop · Electron</div>
-              <div className="lp-arch-node">CLI · <code>npx github:ThaddeusHackz/ANTICODEX</code></div>
-              <div className="lp-arch-node">SDK · typed</div>
-            </div>
-            <div className="lp-arch-link" aria-hidden="true" />
-            <div className="lp-arch-core">
-              <div className="lp-arch-node core">
-                <span className="lp-mono">api/bridge.js + api/v4.js</span>
-                <small>one action router · zero deps</small>
-              </div>
-            </div>
-            <div className="lp-arch-link" aria-hidden="true" />
-            <div className="lp-arch-col">
-              <div className="lp-arch-node"><b>28</b> provider endpoints</div>
-              <div className="lp-arch-node">MCP servers · Composio <b>1,500+</b></div>
-              <div className="lp-arch-node">Local tools · registry-only</div>
-            </div>
-          </div>
+          <div data-reveal><FluxDiagram /></div>
         </section>
 
-        <section className="lp-wrap lp-section" id="features">
-          <div className="lp-section-head lp-reveal">
+        {/* ── PROVIDER ROUTER (INTERACTIVE) ───────────────────────────── */}
+        <section className="lx-wrap lx-section" id="providers" data-chapter="providers">
+          <div className="lx-section-head" data-reveal>
             <div>
-              <p className="lp-kicker">What is inside</p>
+              <p className="lx-kicker"><span>03</span> / LIVE CATALOG</p>
+              <h2>28 endpoints.<br />Zero lock-in.</h2>
+            </div>
+            <p className="lx-note">Pulled straight from <code>lib/catalog.js</code>. Filter the real provider directory, inspect each protocol and key slot, and see where your prompt routes.</p>
+          </div>
+          <div data-reveal><ProviderRouter /></div>
+        </section>
+
+        {/* ── FEATURE BENTO ───────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="features" data-chapter="features">
+          <div className="lx-section-head" data-reveal>
+            <div>
+              <p className="lx-kicker"><span>04</span> / WHAT IS INSIDE</p>
               <h2>Everything in one place.</h2>
             </div>
-            <p className="lp-note">Every feature runs through the same bridge and the same approval policy.</p>
+            <p className="lx-note">Every feature runs through the same bridge and the same approval policy.</p>
           </div>
-          <div className="lp-bento">
-            <article className="lp-cell lp-reveal">
-              <div className="lp-mini lp-chat-mini" aria-hidden="true">
-                <div className="lp-bub a">Summarize the failing test</div>
-                <div className="lp-bub b">3 tests fail on <b>egress</b>: the proxy drops CONNECT after redirect…</div>
+          <div className="lx-bento">
+            <SpotlightCard className="lx-cell lx-reveal" data-reveal>
+              <div className="lx-mini lx-chat-mini" aria-hidden="true">
+                <div className="lx-bub a">Summarize the failing test</div>
+                <div className="lx-bub b">3 tests fail on <b>egress</b>: the proxy drops CONNECT after redirect…</div>
+                <div className="lx-typing"><i /><i /><i /></div>
               </div>
               <h3>Multi-model chat</h3>
               <p>One calm thread across 28 provider endpoints. Bring your own keys, switch models mid-conversation, invoke 20 live APIs, and search every chat.</p>
-            </article>
-            <article className="lp-cell lp-reveal lp-d1">
-              <div className="lp-mini lp-diff-mini" aria-hidden="true">
-                <div className="lp-dline add">+ guard against symlink escape</div>
-                <div className="lp-dline del">- naive path join</div>
-                <div className="lp-approve">write · approved ✓</div>
+            </SpotlightCard>
+            <SpotlightCard className="lx-cell lx-reveal" data-reveal>
+              <div className="lx-mini lx-diff-mini" aria-hidden="true">
+                <div className="lx-dline add">+ guard against symlink escape</div>
+                <div className="lx-dline del">- naive path join</div>
+                <div className="lx-approve">write · approved ✓</div>
               </div>
               <h3>Codex workspace</h3>
               <p>V3Code Context Bridge, Semantic Index, patch envelopes, plans and rollouts you can resume from the CLI. Every write asks first.</p>
-            </article>
-            <article className="lp-cell lp-reveal lp-d2">
-              <div className="lp-mini lp-plan-mini" aria-hidden="true">
-                <div className="lp-step ok">Locate failing suite</div>
-                <div className="lp-step ok">Patch egress proxy</div>
-                <div className="lp-step now">Run 43+ test suites</div>
+            </SpotlightCard>
+            <SpotlightCard className="lx-cell lx-reveal" data-reveal>
+              <div className="lx-mini lx-plan-mini" aria-hidden="true">
+                <div className="lx-step ok">Locate failing suite</div>
+                <div className="lx-step ok">Patch egress proxy</div>
+                <div className="lx-step now">Run 43+ test suites</div>
               </div>
               <h3>Agent Studio</h3>
               <p>Plans, memory, 9 AI capability domains, skills and a live tool log in one surface.</p>
-            </article>
-            <article className="lp-cell lp-reveal">
-              <div className="lp-mini lp-media-mini">
-                <div className="lp-mtile img" aria-hidden="true"><span>Flux</span></div>
-                <div className="lp-mtile vid" aria-hidden="true"><span>▶ Hailuo</span></div>
+            </SpotlightCard>
+            <SpotlightCard className="lx-cell lx-reveal" data-reveal>
+              <div className="lx-mini lx-media-mini">
+                <div className="lx-mtile img" aria-hidden="true"><span>Flux</span></div>
+                <div className="lx-mtile vid" aria-hidden="true"><span>▶ Hailuo</span></div>
               </div>
               <h3>Images &amp; video</h3>
               <p>Flux text-to-image, Unsplash visual search, ElevenLabs voice and Hailuo text-to-video beside your thread.</p>
-            </article>
-            <article className="lp-cell lp-reveal lp-d1">
-              <div className="lp-mini lp-chips-mini" aria-hidden="true">
-                <span className="lp-chip">GitHub</span><span className="lp-chip">Slack</span><span className="lp-chip">Notion</span><span className="lp-chip">Postgres</span><span className="lp-chip more">+1,496</span>
+            </SpotlightCard>
+            <SpotlightCard className="lx-cell lx-reveal" data-reveal>
+              <div className="lx-mini lx-chips-mini" aria-hidden="true">
+                <span className="lx-chip">GitHub</span><span className="lx-chip">Slack</span><span className="lx-chip">Notion</span><span className="lx-chip">Postgres</span><span className="lx-chip more">+1,496</span>
               </div>
               <h3>Connectors · MCP</h3>
               <p>MCP servers plus Composio Connect. Local stdio spawning stays registry-only and policy-gated, never from raw user input.</p>
-            </article>
-            <article className="lp-cell lp-reveal lp-d2">
-              <div className="lp-mini lp-num-mini" aria-hidden="true"><b>45,762</b><span>skills indexed</span></div>
+            </SpotlightCard>
+            <SpotlightCard className="lx-cell lx-reveal" data-reveal>
+              <div className="lx-mini lx-num-mini" aria-hidden="true"><b>45,762</b><span>skills indexed</span></div>
               <h3>Skills &amp; REA</h3>
               <p>An indexed skill atlas plus Reverse Engineer Anything: teardowns backed by evidence you can check, not invented findings.</p>
-            </article>
-            <article className="lp-cell lp-c-computer lp-reveal lp-d3">
-              <div className="lp-mini lp-toggle-mini" aria-hidden="true">
-                <div className="lp-trow"><span>shell exec</span><em className="on">ask first</em></div>
-                <div className="lp-trow"><span>file write</span><em className="on">ask first</em></div>
-                <div className="lp-trow"><span>screen control</span><em className="on">ask first</em></div>
+            </SpotlightCard>
+            <SpotlightCard className="lx-cell lx-c-computer lx-reveal" data-reveal>
+              <div className="lx-mini lx-toggle-mini" aria-hidden="true">
+                <div className="lx-trow"><span>shell exec</span><em className="on">ask first</em></div>
+                <div className="lx-trow"><span>file write</span><em className="on">ask first</em></div>
+                <div className="lx-trow"><span>screen control</span><em className="on">ask first</em></div>
               </div>
-              <div className="lp-cell-text">
+              <div className="lx-cell-text">
                 <h3>Computer use</h3>
                 <p>Screen and input control from the desktop app, under the same per-action approval policy as every other tool.</p>
               </div>
-            </article>
+            </SpotlightCard>
           </div>
         </section>
 
-        <section className="lp-wrap lp-section" id="ecosystem">
-          <EcosystemHub mode="landing" />
+        {/* ── ECOSYSTEM & INSTITUTIONAL NETWORK ───────────────────────── */}
+        <section className="lx-wrap lx-section lx-eco-wrap" id="ecosystem" data-chapter="ecosystem">
+          <div className="lx-section-head" data-reveal>
+            <div>
+              <p className="lx-kicker"><span>05</span> / INSTITUTIONAL NETWORK</p>
+              <h2>Built in Ghana.<br />Made for everywhere.</h2>
+            </div>
+            <p className="lx-note">Created by Thaddeus Tagoe (TTECHNOLOGIES) across academic and enterprise touchpoints in Ghana and the UK.</p>
+          </div>
+          <ProviderAndOrgShowcase />
+          <div className="lx-eco-hub" data-reveal><EcosystemHub mode="landing" /></div>
         </section>
 
-        <section className="lp-wrap lp-section" id="cases">
-          <div className="lp-section-head lp-reveal">
+        {/* ── USE CASES ───────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="cases">
+          <div className="lx-section-head" data-reveal>
             <div>
-              <p className="lp-kicker">What you can do with it</p>
+              <p className="lx-kicker"><span>06</span> / IN PRACTICE</p>
               <h2>Put it to work.</h2>
             </div>
-            <p className="lp-note">Four workflows the app ships today, not roadmap promises.</p>
+            <p className="lx-note">Four workflows the app ships today, not roadmap promises.</p>
           </div>
-          <div className="lp-cases">
+          <div className="lx-cases">
             {[
-              { title: 'Ship a feature', body: 'Point Codex at a real folder, inspect callers with V3Code Context Bridge, review the plan and diff, approve each write.', to: '/codex', cta: 'Open Codex' },
-              { title: 'Research with agents', body: 'Agent Studio plans, remembers and logs every tool call. Web search, live markets, weather, satellite data and 2,335 free APIs grounded into every turn.', to: '/agent', cta: 'Open Agent Studio' },
-              { title: 'Make images and video', body: 'Flux text-to-image, Unsplash photography, ElevenLabs voice and Hailuo text-to-video beside the conversation that prompted them.', to: '/images', cta: 'Open Images' },
-              { title: 'Reverse engineer anything', body: 'Clone a repo and let REA tear it down with evidence: file citations, honest limits, no invented findings.', to: '/rea', cta: 'Open REA' }
+              { n: '01', title: 'Ship a feature', body: 'Point Codex at a real folder, inspect callers with V3Code Context Bridge, review the plan and diff, approve each write.', to: '/codex', cta: 'Open Codex' },
+              { n: '02', title: 'Research with agents', body: 'Agent Studio plans, remembers and logs every tool call. Web search, live markets, weather, satellite data and 2,335 free APIs grounded into every turn.', to: '/agent', cta: 'Open Agent Studio' },
+              { n: '03', title: 'Make images and video', body: 'Flux text-to-image, Unsplash photography, ElevenLabs voice and Hailuo text-to-video beside the conversation that prompted them.', to: '/images', cta: 'Open Images' },
+              { n: '04', title: 'Reverse engineer anything', body: 'Clone a repo and let REA tear it down with evidence: file citations, honest limits, no invented findings.', to: '/rea', cta: 'Open REA' }
             ].map((c) => (
-              <div className="lp-case lp-reveal" key={c.title}>
+              <SpotlightCard as="article" className="lx-case lx-reveal" key={c.title} data-reveal>
+                <span className="lx-case-num">{c.n}</span>
                 <h3>{c.title}</h3>
                 <p>{c.body}</p>
-                <Link className="lp-case-link" to={c.to}>{c.cta} <span className="lp-arr" aria-hidden="true">&#8594;</span></Link>
-              </div>
+                <Link className="lx-case-link" to={c.to}>{c.cta} <span className="lx-arr">→</span></Link>
+              </SpotlightCard>
             ))}
           </div>
         </section>
 
-        <section className="lp-wrap lp-section" id="ways">
-          <div className="lp-section-head lp-reveal">
+        {/* ── WAYS TO RUN ─────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="ways" data-chapter="ways">
+          <div className="lx-section-head" data-reveal>
             <div>
-              <p className="lp-kicker">Ways to run</p>
+              <p className="lx-kicker"><span>07</span> / WAYS TO RUN</p>
               <h2>Four front doors.</h2>
             </div>
-            <p className="lp-note">Same bridge, same keys, same approvals. Pick the surface that fits the moment.</p>
+            <p className="lx-note">Same bridge, same keys, same approvals. Pick the surface that fits the moment.</p>
           </div>
 
-          <div className="lp-ways lp-reveal lp-d1" role="tablist" aria-label="Ways to run ANTICODEX">
+          <div className="lx-ways lx-reveal" data-reveal role="tablist" aria-label="Ways to run ANTICODEX">
             {WAYS.map((w) => (
-              <button key={w.id} type="button" role="tab" id={`lp-tab-${w.id}`} aria-selected={way === w.id} aria-controls={`lp-panel-${w.id}`} className={`lp-way${way === w.id ? ' active' : ''}`} onClick={() => setWay(w.id)}>{w.label}</button>
+              <button key={w.id} type="button" role="tab" id={`lp-tab-${w.id}`} aria-selected={way === w.id}
+                aria-controls={`lp-panel-${w.id}`} className={`lx-way${way === w.id ? ' lx-active' : ''}`} onClick={() => setWay(w.id)}>{w.label}</button>
             ))}
           </div>
 
-          <div className="lp-way-panel lp-reveal lp-d2" role="tabpanel" id={`lp-panel-${active.id}`} aria-labelledby={`lp-tab-${active.id}`}>
-            <div className="lp-way-copy">
-              <p className="lp-kicker">{active.kicker}</p>
+          <div className="lx-way-panel lx-reveal" data-reveal role="tabpanel" id={`lp-panel-${active.id}`} aria-labelledby={`lp-tab-${active.id}`} key={active.id}>
+            <div className="lx-way-copy">
+              <p className="lx-kicker">{active.kicker}</p>
               <h3>{active.title}</h3>
               <p>{active.body}</p>
               {active.to
-                ? <Link className="lp-btn lp-btn-ghost" to={active.to}>{active.cta}</Link>
-                : <a className="lp-btn lp-btn-ghost" href={active.href} rel="noreferrer" target="_blank">{active.cta}</a>}
+                ? <Link className="lx-btn lx-btn-outline" to={active.to}>{active.cta} <span className="lx-arr">→</span></Link>
+                : <a className="lx-btn lx-btn-outline" href={active.href} rel="noreferrer" target="_blank">{active.cta} <span className="lx-arr">→</span></a>}
             </div>
             <WayVisual id={active.visual} />
           </div>
         </section>
 
-        <section className="lp-dark" id="security">
-          <div className="lp-wrap lp-dark-grid">
-            <div className="lp-reveal">
-              <p className="lp-kicker">Security &amp; control</p>
+        {/* ── SECURITY ────────────────────────────────────────────────── */}
+        <section className="lx-dark" id="security" data-chapter="security">
+          <div className="lx-dark-scan" aria-hidden="true" />
+          <div className="lx-wrap lx-dark-grid">
+            <div className="lx-reveal" data-reveal>
+              <p className="lx-kicker"><span>08</span> / SECURITY &amp; CONTROL</p>
               <h2>Control stays with you.</h2>
-              <p className="lp-dark-sub">No hosted key broker, no silent writes, no shared accounts. The workspace is built so you can verify every claim in the source.</p>
-              <a className="lp-btn lp-btn-light" href={GITHUB} rel="noreferrer" target="_blank">Read the source <span className="lp-arr" aria-hidden="true">&#8594;</span></a>
+              <p className="lx-dark-sub">No hosted key broker, no silent writes, no shared accounts. The workspace is built so you can verify every claim in the source.</p>
+              <Magnetic as="a" className="lx-btn lx-btn-light" href={GITHUB} rel="noreferrer" target="_blank">Read the source <span className="lx-arr">→</span></Magnetic>
             </div>
-            <ul className="lp-controls lp-reveal lp-d1">
-              <li><span className="lp-check">✓</span><div><b>Keys never touch source.</b><small>Shared OS keychain on desktop, encrypted host env vars, resolved at runtime.</small></div></li>
-              <li><span className="lp-check">✓</span><div><b>The agent asks first.</b><small>Writes, deletes and runs are per-action approvals, not a blanket switch.</small></div></li>
-              <li><span className="lp-check">✓</span><div><b>Scoped per account.</b><small>Workspaces, chats and history are strictly isolated to the signed-in account.</small></div></li>
-              <li><span className="lp-check">✓</span><div><b>Local-first + serverless sync.</b><small>JSON locally on desktop with persistent Upstash Redis / Supabase cloud sync.</small></div></li>
-              <li><span className="lp-check">✓</span><div><b>Network egress is a policy.</b><small>Allowlisting proxy, DNS-aware SSRF checks, redirect re-validation.</small></div></li>
+            <ul className="lx-controls lx-reveal" data-reveal>
+              <li><span className="lx-check">✓</span><div><b>Keys never touch source.</b><small>Shared OS keychain on desktop, encrypted host env vars, resolved at runtime.</small></div></li>
+              <li><span className="lx-check">✓</span><div><b>The agent asks first.</b><small>Writes, deletes and runs are per-action approvals, not a blanket switch.</small></div></li>
+              <li><span className="lx-check">✓</span><div><b>Scoped per account.</b><small>Workspaces, chats and history are strictly isolated to the signed-in account.</small></div></li>
+              <li><span className="lx-check">✓</span><div><b>Local-first + serverless sync.</b><small>JSON locally on desktop with persistent Upstash Redis / Supabase cloud sync.</small></div></li>
+              <li><span className="lx-check">✓</span><div><b>Network egress is a policy.</b><small>Allowlisting proxy, DNS-aware SSRF checks, redirect re-validation.</small></div></li>
             </ul>
           </div>
         </section>
 
-        <section className="lp-wrap lp-section" id="download">
-          <div className="lp-section-head lp-reveal">
+        {/* ── DOWNLOADS ───────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="download" data-chapter="download">
+          <div className="lx-section-head" data-reveal>
             <div>
-              <p className="lp-kicker">{rel ? rel.tag : 'Latest release'}</p>
+              <p className="lx-kicker"><span>09</span> / {rel ? rel.tag : 'LATEST RELEASE'}</p>
               <h2>Download the tools.</h2>
             </div>
-            <p className="lp-note">Packages are attached to the GitHub release. Every artifact is checkable against the source.</p>
+            <p className="lx-note">Packages are attached to the GitHub release. Every artifact is checkable against the source.</p>
           </div>
-          <div className="lp-downloads">
-            <article className="lp-dl lp-reveal">
-              <h3>CLI</h3>
+          <div className="lx-downloads">
+            <SpotlightCard as="article" className="lx-dl lx-reveal" data-reveal>
+              <span className="lx-dl-idx">01</span><h3>CLI</h3>
               <p>The terminal agent plus the Grok bot: tasks, exec --json, resume, doctor. Node 20.3 or newer.</p>
-              <div className="lp-cmd"><code>npm i -g github:ThaddeusHackz/ANTICODEX</code><CopyBtn text="npm i -g github:ThaddeusHackz/ANTICODEX" label="" /></div>
-              <a className="lp-btn lp-btn-ghost lp-small" href={rel && rel.cliUrl ? rel.cliUrl : releaseUrl} rel="noreferrer" target="_blank">Get the CLI</a>
-            </article>
-            <article className="lp-dl lp-reveal lp-d1">
-              <h3>SDK</h3>
+              <div className="lx-cmdline"><code>npm i -g github:ThaddeusHackz/ANTICODEX</code><CopyBtn text="npm i -g github:ThaddeusHackz/ANTICODEX" /></div>
+              <a className="lx-btn lx-btn-outline lx-small" href={rel && rel.cliUrl ? rel.cliUrl : releaseUrl} rel="noreferrer" target="_blank">Get the CLI <span className="lx-arr">↓</span></a>
+            </SpotlightCard>
+            <SpotlightCard as="article" className="lx-dl lx-reveal" data-reveal>
+              <span className="lx-dl-idx">02</span><h3>SDK</h3>
               <p>Typed JS client: health, models, me, chat. No runtime dependencies.</p>
-              <div className="lp-cmd"><code>npm i ./anticodex-sdk-*.tgz</code><CopyBtn text="npm i ./anticodex-sdk-*.tgz" label="" /></div>
-              <a className="lp-btn lp-btn-ghost lp-small" href={rel && rel.sdkUrl ? rel.sdkUrl : releaseUrl} rel="noreferrer" target="_blank">Get the SDK</a>
-            </article>
-            <article className="lp-dl lp-reveal lp-d2">
-              <h3>Desktop Harness</h3>
+              <div className="lx-cmdline"><code>npm i ./anticodex-sdk-*.tgz</code><CopyBtn text="npm i ./anticodex-sdk-*.tgz" /></div>
+              <a className="lx-btn lx-btn-outline lx-small" href={rel && rel.sdkUrl ? rel.sdkUrl : releaseUrl} rel="noreferrer" target="_blank">Get the SDK <span className="lx-arr">↓</span></a>
+            </SpotlightCard>
+            <SpotlightCard as="article" className="lx-dl lx-reveal" data-reveal>
+              <span className="lx-dl-idx">03</span><h3>Desktop Harness</h3>
               <p>Windows x64, macOS arm64/x64, Linux x64/arm64, plus the installable PWA. Shared encrypted OS keychain.</p>
-              <div className="lp-cmd"><code>Windows · macOS · Linux · PWA</code></div>
-              <a className="lp-btn lp-btn-ghost lp-small" href={releaseUrl} rel="noreferrer" target="_blank">Get the desktop</a>
-            </article>
-            <article className="lp-dl lp-reveal lp-d3">
-              <h3>V3Code IDE app</h3>
+              <div className="lx-cmdline"><code>Windows · macOS · Linux · PWA</code></div>
+              <a className="lx-btn lx-btn-outline lx-small" href={releaseUrl} rel="noreferrer" target="_blank">Get the desktop <span className="lx-arr">↓</span></a>
+            </SpotlightCard>
+            <SpotlightCard as="article" className="lx-dl lx-reveal" data-reveal>
+              <span className="lx-dl-idx">04</span><h3>V3Code IDE app</h3>
               <p>Standalone Monaco IDE with Context Bridge, Semantic Index, Design Mode, and terminal runner. Account-free.</p>
-              <div className="lp-cmd"><code>ANTICODEX-V3CODE-*.zip</code></div>
-              <a className="lp-btn lp-btn-ghost lp-small" href={releaseUrl} rel="noreferrer" target="_blank">Get the IDE</a>
-            </article>
-            <article className="lp-dl lp-reveal lp-d4">
-              <h3>GROK BOT app</h3>
+              <div className="lx-cmdline"><code>ANTICODEX-V3CODE-*.zip</code></div>
+              <a className="lx-btn lx-btn-outline lx-small" href={releaseUrl} rel="noreferrer" target="_blank">Get the IDE <span className="lx-arr">↓</span></a>
+            </SpotlightCard>
+            <SpotlightCard as="article" className="lx-dl lx-reveal" data-reveal>
+              <span className="lx-dl-idx">05</span><h3>GROK BOT app</h3>
               <p>Reactive cursor-tracking AI companion with ElevenLabs voice mode, Peek mode, and live API tools. Local-first.</p>
-              <div className="lp-cmd"><code>ANTICODEX-GROKBOT-*.zip</code></div>
-              <a className="lp-btn lp-btn-ghost lp-small" href={releaseUrl} rel="noreferrer" target="_blank">Get GROK BOT</a>
-            </article>
+              <div className="lx-cmdline"><code>ANTICODEX-GROKBOT-*.zip</code></div>
+              <a className="lx-btn lx-btn-outline lx-small" href={releaseUrl} rel="noreferrer" target="_blank">Get GROK BOT <span className="lx-arr">↓</span></a>
+            </SpotlightCard>
           </div>
-          <p className="lp-dl-note">All release artifacts: <a href={RELEASES} rel="noreferrer" target="_blank">github.com/ThaddeusHackz/ANTICODEX/releases</a></p>
+          <p className="lx-dl-note">All release artifacts: <a href={RELEASES} rel="noreferrer" target="_blank">github.com/ThaddeusHackz/ANTICODEX/releases</a></p>
         </section>
 
-        <section className="lp-wrap">
-          <div className="lp-pricing lp-reveal" id="pricing">
-            <p className="lp-kicker">Open source</p>
+        {/* ── PRICING ─────────────────────────────────────────────────── */}
+        <section className="lx-wrap" id="pricing" data-chapter="pricing">
+          <div className="lx-pricing lx-reveal" data-reveal>
+            <div className="lx-pricing-orbit" aria-hidden="true" />
+            <p className="lx-kicker">OPEN SOURCE · APACHE-2.0</p>
             <h2>Free. Open source. You pay your providers directly.</h2>
-            <p>No subscription, no markup on tokens, no bundled credits. Bring your own keys and the workspace is yours. Apache-2.0.</p>
-            <Link className="lp-btn lp-btn-dark" to="/signup">Create free account</Link>
+            <p>No subscription, no markup on tokens, no bundled credits. Bring your own keys and the workspace is yours.</p>
+            <Magnetic as={Link} className="lx-btn lx-btn-primary lx-btn-lg" to="/signup">Create free account <span className="lx-arr">↗</span></Magnetic>
           </div>
         </section>
 
-        <section className="lp-wrap lp-section" id="faq">
-          <div className="lp-section-head lp-reveal">
+        {/* ── FAQ ─────────────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section" id="faq" data-chapter="faq">
+          <div className="lx-section-head" data-reveal>
             <div>
-              <p className="lp-kicker">Questions</p>
+              <p className="lx-kicker"><span>10</span> / QUESTIONS</p>
               <h2>Frequently asked.</h2>
             </div>
           </div>
-          <div className="lp-faq lp-reveal lp-d1">
+          <div className="lp-faq lx-faq lx-reveal" data-reveal>
             <details open>
               <summary>How do I get started?</summary>
               <p>Create a free account and open the web app, or run your own bridge with <code>npm start</code> and point the CLI at it. You do not need a model key to look around: a local demo provider answers without one.</p>
@@ -532,23 +545,25 @@ export default function LandingPage() {
           </div>
         </section>
 
-        <section className="lp-wrap lp-section">
-          <div className="lp-cta lp-reveal">
-            <p className="lp-kicker">Free · open source · Apache-2.0</p>
+        {/* ── FINAL CTA ───────────────────────────────────────────────── */}
+        <section className="lx-wrap lx-section">
+          <div className="lx-cta lx-reveal" data-reveal>
+            <div className="lx-cta-beam" aria-hidden="true" />
+            <p className="lx-kicker">FREE · OPEN SOURCE · APACHE-2.0</p>
             <h2>Run it anywhere you work.</h2>
-            <p className="lp-cta-sub">No subscription. No markup on tokens. Bring your own keys and the workspace is yours.</p>
-            <div className="lp-cta-btns">
-              <Link className="lp-btn lp-btn-dark" to="/install">Install options</Link>
-              <a className="lp-btn lp-btn-ghost" href={GITHUB} rel="noreferrer" target="_blank">View source</a>
+            <p className="lx-cta-sub">No subscription. No markup on tokens. Bring your own keys and the workspace is yours.</p>
+            <div className="lx-cta-btns">
+              <Magnetic as={Link} className="lx-btn lx-btn-primary lx-btn-lg" to="/install">Install options <span className="lx-arr">↗</span></Magnetic>
+              <Magnetic as="a" className="lx-btn lx-btn-outline lx-btn-lg" href={GITHUB} rel="noreferrer" target="_blank">View source <span className="lx-arr">↗</span></Magnetic>
             </div>
           </div>
         </section>
       </main>
 
-      <footer className="lp-foot">
-        <div className="lp-wrap lp-foot-in">
+      <footer className="lx-foot">
+        <div className="lx-wrap lx-foot-in">
           <div>
-            <div className="lp-foot-word">ANTI<span className="lp-grad">CODEX</span></div>
+            <div className="lx-foot-word">ANTI<span className="lx-grad">CODEX</span></div>
             <p>The universal AI workspace · Created by Thaddeus Tagoe (TTECHNOLOGIES) · Apache-2.0</p>
           </div>
           <nav aria-label="Footer links">
@@ -564,6 +579,10 @@ export default function LandingPage() {
       </footer>
     </div>
   );
+}
+
+export default function LandingPage() {
+  return <MotionProvider><LandingInner /></MotionProvider>;
 }
 
 const WAYS = [

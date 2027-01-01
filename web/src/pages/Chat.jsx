@@ -389,8 +389,10 @@ export default function ChatPage() {
     <div className="chat-wrap" ref={scrollRef} style={{ display: 'flex', flexDirection: 'column' }}>
       <div className={empty ? 'composer-wrap floating' : 'chat-col'} style={empty ? { width: 'min(100%, 52rem)', minWidth: 0, boxSizing: 'border-box', marginInline: 'auto' } : {}}>
         {empty && (
-          <div className="hero" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box', paddingInline: 0, textAlign: 'start' }}>
-            <h1>What would you like to work on?</h1>
+          <div className="hero nx-hero" style={{ width: '100%', maxWidth: 'none', boxSizing: 'border-box', paddingInline: 0, textAlign: 'start' }}>
+            <div className="nx-hero-copy">
+            <span className="nx-hero-badge"><span className="nx-dot" aria-hidden="true" /> workspace ready</span>
+            <h1>What can I do for <em>you</em>?</h1>
             <div className="sub">
               Chat, code, agents and media, powered by the models you connect.
             </div>
@@ -411,6 +413,18 @@ export default function ChatPage() {
                   {tile.label} <b>{tile.value}</b>
                 </button>
               ))}
+            </div>
+            </div>
+            <div className="nx-orbit" aria-hidden="true">
+              <span className="nx-ring" />
+              <span className="nx-ring nx-ring-2" />
+              <span className="nx-orbit-core"><span>ACX</span></span>
+              <span className="nx-chip">⌕ Search</span>
+              <span className="nx-chip">✦ Imagine</span>
+              <span className="nx-chip">▶ Video</span>
+              <span className="nx-chip">∞ Research</span>
+              <span className="nx-chip">⇄ MCP</span>
+              <span className="nx-chip">✦ Skills</span>
             </div>
           </div>
         )}

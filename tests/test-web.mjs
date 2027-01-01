@@ -233,14 +233,62 @@ ok('codex workspace file tree has an explicit width', /\.file-tree\s*\{[^}]*widt
 ok('codex workspace rows are styled (.file-item)', /\.file-item/.test(cssSrc));
 ok('codex workspace editor fills its pane and scrolls', /\.editor-pane textarea\s*\{[^}]*flex: 1[^}]*min-height: 0/.test(cssSrc));
 ok('codex workspace terminal is bounded so the composer stays reachable', /\.workspace \.term\s*\{[^}]*max-height/.test(cssSrc));
-ok('panes switch via tabs on narrow windows (desktop minimum size)', (() => {
-  const i = cssSrc.indexOf('@media (max-width: 1180px)');
-  if (i < 0) return false;
-  const block = cssSrc.slice(i, i + 1400);
-  return /\.workspace-tabs\s*\{\s*display: flex/.test(block)
-    && /\.workspace\[data-panel="files"\] > \.file-tree/.test(block)
-    && /\.workspace\[data-panel="agent"\] > \.agent-pane\s*\{\s*display: flex/.test(block);
+// More than one sheet can define the same breakpoint (the landing and the
+// workspace skin both do), so scan every 1180px block instead of assuming the
+// first one in file order belongs to the Codex workspace.
+const mediaBlocks = (query) => {
+  const out = [];
+  let i = cssSrc.indexOf(query);
+  while (i >= 0) {
+    const open = cssSrc.indexOf('{', i);
+    let depth = 0, j = open;
+    for (; j < cssSrc.length; j++) {
+      if (cssSrc[j] === '{') depth++;
+      else if (cssSrc[j] === '}') { depth--; if (!depth) break; }
+    }
+    out.push(cssSrc.slice(open, j + 1));
+    i = cssSrc.indexOf(query, j);
+  }
+  return out;
+};
+ok('panes switch via tabs on narrow windows (desktop minimum size)', mediaBlocks('@media (max-width: 1180px)').some((block) =>
+  /\.workspace-tabs\s*\{\s*display: flex/.test(block)
+  && /\.workspace\[data-panel="files"\] > \.file-tree/.test(block)
+  && /\.workspace\[data-panel="agent"\] > \.agent-pane\s*\{\s*display: flex/.test(block)));
+ok('the workspace skin is the last sheet in the cascade', (() => {
+  const main = fs.readFileSync(path.join(root, 'web', 'src', 'main.jsx'), 'utf8');
+  const i = main.indexOf("'./app-ui.css'");
+  return i > 0 && main.indexOf("'./workspace.css'") < i && i > main.indexOf("'./craft.css'");
 })());
+// Typography: the product ships its own faces. A CDN reference would mean an
+// offline install falls back to whatever the OS calls a sans-serif, and a page
+// view would disclose itself to a font host - both contradict the local-first
+// claim on the landing page.
+{
+  const fontCss = fs.readFileSync(path.join(root, 'web', 'src', 'fonts.css'), 'utf8');
+  const indexHtml = fs.readFileSync(path.join(root, 'web', 'index.html'), 'utf8');
+  const shell = [fontCss, indexHtml, cssSrc].join('\n');
+  ok('no third-party font CDN is referenced', !/fonts\.(googleapis|gstatic)\.com/.test(shell));
+  ok('the three self-hosted families are declared', ['Inter Variable', 'JetBrains Mono Variable', 'Instrument Serif']
+    .every((f) => new RegExp(`font-family: '${f}'`).test(fontCss)));
+  ok('every face swaps instead of hiding text', (fontCss.match(/font-display: ?swap/g) || []).length >= 6);
+  const files = fs.readdirSync(path.join(root, 'web', 'public', 'fonts'));
+  ok('the woff2 files ship in the repo', ['inter-latin-var.woff2', 'jetbrains-mono-latin-var.woff2', 'instrument-serif-400.woff2']
+    .every((f) => files.includes(f)));
+  ok('the OFL licences travel with the fonts', ['OFL-Inter.txt', 'OFL-JetBrainsMono.txt', 'OFL-InstrumentSerif.txt']
+    .every((f) => files.includes(f)));
+  ok('the first paint is preloaded', /rel="preload"[^>]+as="font"/.test(indexHtml) && /inter-latin-var\.woff2/.test(indexHtml));
+  ok('display is a token, not a hard-coded family', /--display:\s*'Instrument Serif', Georgia, "Times New Roman", serif/.test(cssSrc));
+  ok('the app and the landing share one token set', /--lx-sans:\s*'Inter Variable'/.test(cssSrc) && /--lx-display:\s*'Instrument Serif'/.test(cssSrc));
+}
+
+ok('the shell has a route transition surface', /\.route-stage\s*\{[^}]*animation: nx-route-in/.test(cssSrc)
+  && /\.route-sweep\s*\{/.test(cssSrc) && /\.app \.route-stage\s*\{\s*animation: none/.test(cssSrc));
+ok('the motion toggle can still the whole workspace', /\.app\.app-calm \*[\s\S]{0,120}animation: none !important/.test(cssSrc)
+  && /\.app\.app-calm \.route-sweep\s*\{\s*display: none/.test(cssSrc));
+ok('the empty chat state is a real hero, not a bare heading', /\.nx-orbit\s*\{/.test(cssSrc)
+  && /\.chat-wrap \.hero-stats\s*\{[^}]*display: flex/.test(cssSrc)
+  && /\.chat-wrap \.suggest-grid\s*\{[^}]*display: grid/.test(cssSrc));
 ok('main allows panes to shrink', /\.main\s*\{[^}]*min-height: 0/.test(cssSrc));
 ok('remote SSH sandbox has a target switch and profile styles',
   /\.sb-target\s*\{/.test(cssSrc) && /\.sb-remote\s*\{/.test(cssSrc) && /\.sb-profile\s*\{/.test(cssSrc));
