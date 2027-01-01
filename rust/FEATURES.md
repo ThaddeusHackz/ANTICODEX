@@ -41,7 +41,7 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 
 | App | State | What exists | What does not |
 |---|---|---|---|
-| ANTICODEX Harness | **partial** | `acx` CLI: provider table, motion self-check, OpenRouter connect / key-info / disconnect | the GPUI window, sessions, agent loop, tools, approvals, diffs, terminal, plugins, MCP, scheduler, computer use |
+| ANTICODEX Harness | **partial** | the first GPUI window (`apps/harness`): theme-driven shell, Nib drawn from the rig with eight live moods, reduced-motion toggle, the frame guard's own stats; plus the `acx` CLI (provider table, motion self-check, OpenRouter connect / key-info / disconnect) | sessions, agent loop, tools, approvals, diffs, terminal, plugins, MCP, scheduler, computer use; no persistence |
 | ANTICODEX BOT | **absent** | — | roster, rooms, memory, voice, Descent/Ink/Perch |
 | ANTICODEX (PC) | **absent** | — | `wry` shell, account, tray, updater |
 | ANTICODEX IDE | **absent** | — | editor core, LSP, DAP, index, extensions |
@@ -56,7 +56,7 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 | Offline mode | **partial**: Ollama is in the provider table and the workspace builds with `--no-default-features`; nothing switches modes yet |
 | Themes | **absent** |
 | Auto-update | **absent** |
-| Screenshots | **absent** until the first GPUI window renders |
+| Screenshots | **partial**: the `window` CI job captures the first window under Xvfb as an artifact; it proves the frame renders, not that it looks right to a person |
 
 ## What the green run does not prove
 

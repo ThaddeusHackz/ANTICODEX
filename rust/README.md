@@ -17,10 +17,12 @@ runs, what does not, and what has only been compiled but never exercised.
 | `crates/acx-providers` | the eight providers, three wire protocols, SSE decoder, per-protocol event mapping | 13 tests, green on 3 OSes |
 | `crates/acx-ui` | theme tokens with WCAG-checked contrast, the Nib mascot rig, split ratios, staggered reveals | 21 tests, green on 3 OSes; renderer-independent by design |
 | `apps/harness-cli` | `acx` — providers, motion self-check, OpenRouter connect, key info, disconnect | 3 tests; the binary is executed by CI, not just linked |
-| `apps/{harness,bot,ide,anticodex}` | the GPUI apps | **not written yet** |
+| `apps/harness` | the first GPUI window: shell layout from the theme tokens, Nib drawn from the rig, eight mood chips, reduced-motion toggle, live frame stats | written; the `window` job opens, draws, screenshots and closes it under Xvfb |
+| `apps/{bot,ide,anticodex}` | the remaining GPUI apps | **not written yet** |
 
-74 tests total. The GPUI apps come next because they need the foundation these
-crates provide — the window is M1's first commit, not an empty file parked here.
+75 tests total. The window is deliberately thin on purpose: it draws the shell
+and the mascot and states what is missing, rather than faking a transcript with
+disabled buttons. Sessions, tools and the agent loop are the next commits.
 
 ## Build and test
 

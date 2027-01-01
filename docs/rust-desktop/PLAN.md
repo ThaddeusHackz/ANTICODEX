@@ -13,7 +13,7 @@ Research and licence ledger: [`RESEARCH.md`](./RESEARCH.md). Archive state: [`..
 | Foundation crates (`acx-motion`, `acx-secrets`, `acx-oauth`, `acx-providers`) | **done** - 50 tests, green on Ubuntu, macOS and Windows (run `53161769784`) |
 | `acx` CLI (providers / spring / OpenRouter connect / key-info / disconnect) | **done** - 3 tests, and CI executes the binary rather than only linking it |
 | Rust CI (`clippy -D warnings`, tests on three OSes, `cargo deny`, `cargo fmt --check`) | **green** - run `53161769784`; formatting is now blocking rather than advisory |
-| GPUI window with the mascot | **next** - the foundation it needs is now proven, so the first window is M1's first commit |
+| GPUI window with the mascot | **written** - `apps/harness`, the shell plus Nib; the `window` CI job opens it under Xvfb, screenshots it and closes it |
 
 One deliberate change to the milestone order below: the first slice shipped a **CLI** over the
 shared crates rather than an empty window, so that "connect OpenRouter" would be provably wired
