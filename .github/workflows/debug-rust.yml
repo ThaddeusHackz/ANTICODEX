@@ -51,6 +51,8 @@ jobs:
           echo "=== deny exit: $? ===" >> /tmp/out.txt
           cargo fmt --all -- --check >> /tmp/out.txt 2>&1
           echo "=== fmt --check exit: $? ===" >> /tmp/out.txt
+          cargo fmt --all >> /tmp/out.txt 2>&1
+          git diff > /tmp/fmt.patch
           grep -vE '^\s*(Compiling|Checking|Downloaded|Updating|Locking|Adding|Finished)' /tmp/out.txt | tail -c 45000 > /tmp/body.md
       - name: open and close the window on a virtual display
         working-directory: rust
@@ -68,6 +70,12 @@ jobs:
           ' >> /tmp/out.txt 2>&1
           echo "=== smoke: $? ===" >> /tmp/out.txt
           tail -c 6000 /tmp/app.log >> /tmp/out.txt
+      - name: post the rustfmt patch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "### rustfmt patch (automated)"; echo '```diff'; head -c 40000 /tmp/fmt.patch 2>/dev/null; echo '```'; } > /tmp/fmt.md
+          gh api -X POST "repos/${{ github.repository }}/issues/76/comments" -F body=@/tmp/fmt.md
       - name: post diagnostics to the pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

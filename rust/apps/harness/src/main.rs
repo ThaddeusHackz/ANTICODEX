@@ -326,6 +326,8 @@ fn main_panel(
                 )
                 .child(
                     div()
+                        // GPUI needs an id before an element can take a handler.
+                        .id("reduced-motion")
                         // A real control: it changes the rig's policy, now.
                         .cursor_pointer()
                         .p_2()
@@ -369,6 +371,7 @@ fn main_panel(
                             };
                             let colour = if active { theme.text } else { theme.muted };
                             div()
+                                .id(each.id())
                                 .cursor_pointer()
                                 .p_2()
                                 .rounded_md()

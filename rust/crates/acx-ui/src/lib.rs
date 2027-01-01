@@ -340,6 +340,22 @@ impl Mood {
         }
     }
 
+    /// A stable element id for views that need one (GPUI requires an id before
+    /// an element can take a click handler).
+    #[must_use]
+    pub const fn id(self) -> &'static str {
+        match self {
+            Mood::Idle => "mood-idle",
+            Mood::Thinking => "mood-thinking",
+            Mood::Typing => "mood-typing",
+            Mood::RunningTool => "mood-running-tool",
+            Mood::WaitingForApproval => "mood-waiting-for-approval",
+            Mood::Success => "mood-success",
+            Mood::Error => "mood-error",
+            Mood::Sleeping => "mood-sleeping",
+        }
+    }
+
     /// Whether the mood is asking the user for something.
     #[must_use]
     pub const fn needs_you(self) -> bool {
@@ -532,20 +548,17 @@ impl Nib {
     /// Whether another frame would change anything visible.
     ///
     /// A view uses this to stop asking for frames instead of burning a core on a
-    /// mascot that is asleep. Idle and Sleeping are deliberately static: the rig
-    /// still describes idle breathing, but nothing asks the compositor for
-    /// frames, so an untouched window costs nothing.
+    /// mascot that has nothing to show. The working moods are continuous:
+    /// thinking, typing, running a tool and waiting for approval all keep
+    /// moving. Success and Error are transient - they animate for their burst or
+    /// their shake and then rest. Idle and Sleeping are static by design.
     #[must_use]
     pub fn wants_frames(&self) -> bool {
-        matches!(
+        let continuous = matches!(
             self.mood,
-            Mood::Thinking
-                | Mood::Typing
-                | Mood::RunningTool
-                | Mood::WaitingForApproval
-                | Mood::Success
-                | Mood::Error
-        ) || self.particles > 0.0
+            Mood::Thinking | Mood::Typing | Mood::RunningTool | Mood::WaitingForApproval
+        );
+        continuous || self.particles > 0.0
     }
 
     /// Advance the rig by `dt` seconds and return the new pose.
@@ -861,6 +874,15 @@ mod tests {
     }
 
     #[test]
+    fn every_mood_has_a_unique_element_id() {
+        let mut seen: Vec<&'static str> = Vec::new();
+        for mood in Mood::all() {
+            assert!(!seen.contains(&mood.id()), "{:?} reuses an id", mood);
+            seen.push(mood.id());
+        }
+    }
+
+    #[test]
     fn every_mood_has_a_label_and_the_alerting_ones_say_so() {
         assert_eq!(Mood::all().len(), 8);
         for mood in Mood::all() {
@@ -932,13 +954,20 @@ mod tests {
         nib.set_mood(Mood::Idle);
         assert!(!nib.wants_frames(), "back to rest, back to no frames");
 
-        // A burst keeps the frames coming until the last particle is gone.
+        // Success is transient: it animates for its burst, then rests.
         nib.set_mood(Mood::Success);
-        assert!(nib.wants_frames());
+        assert!(nib.wants_frames(), "the burst needs frames");
         for _ in 0..90 {
             nib.tick(1.0 / 60.0);
         }
         assert!(!nib.wants_frames(), "the burst is over; stop drawing");
+
+        // The working moods never rest, so the frames keep coming.
+        nib.set_mood(Mood::WaitingForApproval);
+        for _ in 0..600 {
+            nib.tick(1.0 / 60.0);
+        }
+        assert!(nib.wants_frames(), "an approval prompt is still live");
     }
 
     #[test]
