@@ -3,6 +3,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import App from './App.jsx';
 import { AppProvider } from './lib/state.jsx';
+import { AppMotionProvider } from './app-motion.jsx';
 import { watchInstallability } from './lib/pwa.js';
 import ConversationSearch from './ConversationSearch.jsx';
 import { startSignatureMotion } from './signature-motion.js';
@@ -12,6 +13,7 @@ import './logo-motion.css';
 import './liquid-glass.css';
 import './auth-glass.css';
 import './workspace.css';
+import './app-ui.css';
 
 watchInstallability();
 startSignatureMotion({
@@ -25,8 +27,10 @@ ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
     <BrowserRouter>
       <AppProvider>
-        <App />
-        <ConversationSearch />
+        <AppMotionProvider>
+          <App />
+          <ConversationSearch />
+        </AppMotionProvider>
       </AppProvider>
     </BrowserRouter>
   </React.StrictMode>

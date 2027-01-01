@@ -6,7 +6,8 @@ import { useApp, loadThreads, mergeThreads } from './lib/state.jsx';
 import * as api from './lib/api.js';
 import { Brand, Toast, CommandPalette } from './ui.jsx';
 import Icon, { ICON_NAMES } from './Icon.jsx';
-import ModelPicker from './ModelPicker.jsx';
+import ModelPicker, { modelLabel } from './ModelPicker.jsx';
+import { AppAmbient, RouteStage, MotionToggle, StatusChip, PaletteTrigger, RouteSkeleton, useAppMotion } from './app-motion.jsx';
 import EffortPicker from './EffortPicker.jsx';
 import ChatPage from './pages/Chat.jsx';
 // Route-level code splitting: every page except Chat (the landing route) and
@@ -254,6 +255,9 @@ function Sidebar({ threads, onOpenPalette, onSearch, searching, setSearching, se
       </div>
 
       <div className="sidebar-foot" style={{ position: 'relative' }}>
+        {wide && (
+          <div className="sidebar-hint"><kbd>⌘K</kbd> jump <span className="hint-sep">·</span> <kbd>⌘\</kbd> rail</div>
+        )}
         {menuOpen && wide && (
           <div className="model-menu" style={{ bottom: 62, top: 'auto', left: 8, width: 250 }}>
             <button className="m-item" onClick={() => { setMenuOpen(false); nav('/settings'); }}>
@@ -315,7 +319,7 @@ function MobileScrim() {
 }
 
 function Topbar({ onOpenPalette }) {
-  const { sidebarOpen, setSidebarOpen, railed } = useApp();
+  const { sidebarOpen, setSidebarOpen, railed, cfg, model } = useApp();
   const loc = useLocation();
   const nav = useNavigate();
   const title = useMemo(() => {
@@ -334,7 +338,9 @@ function Topbar({ onOpenPalette }) {
       <ModelPicker />
       <EffortPicker />
       <div className="spacer" />
-      <button className="icon-btn" aria-label="Command palette" title="Command palette (⌘K)" onClick={onOpenPalette}><Icon name="search" size={16} strokeWidth={1.5} /><span className="tiny" style={{ opacity: .6 }}>K</span></button>
+      <PaletteTrigger onClick={onOpenPalette} />
+      <StatusChip cfg={cfg} model={modelLabel(model, cfg?.picker)} />
+      <MotionToggle />
       <button className="icon-btn" aria-label="Connectors" title="Connectors" onClick={() => nav('/mcp')}><Icon name="connectors" size={16} strokeWidth={1.5} /></button>
       <button className="icon-btn" aria-label="Settings" title="Settings" onClick={() => nav('/settings')}><Icon name="settings" size={16} strokeWidth={1.5} /></button>
     </div>
@@ -342,7 +348,8 @@ function Topbar({ onOpenPalette }) {
 }
 
 function Shell({ children }) {
-  const { setSidebarOpen } = useApp();
+  const { setSidebarOpen, railed, setRailed } = useApp();
+  const { enabled } = useAppMotion();
   const loc = useLocation();
   const [searching, setSearching] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
@@ -361,11 +368,17 @@ function Shell({ children }) {
   useEffect(() => {
     const onKey = (e) => {
       if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); setPaletteOpen((v) => !v); }
+      // ⌘\\ / Ctrl-\\ gives the canvas back without hunting for the chevron.
+      if ((e.metaKey || e.ctrlKey) && e.key === '\\') {
+        e.preventDefault();
+        setRailed(!railed);
+        setSidebarOpen(true);
+      }
       if (e.key === 'Escape') setPaletteOpen(false);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, []);
+  }, [railed, setRailed, setSidebarOpen]);
 
   useEffect(() => {
     setThreads(loadThreads());
@@ -394,7 +407,8 @@ function Shell({ children }) {
   }, [searchQuery]);
 
   return (
-    <div className="app">
+    <div className={`app${enabled ? '' : ' app-calm'}`}>
+      <AppAmbient />
       <Sidebar
         threads={threads}
         onOpenPalette={() => setPaletteOpen(true)}
@@ -409,7 +423,7 @@ function Shell({ children }) {
       <MobileScrim />
       <main className="main">
         <Topbar onOpenPalette={() => setPaletteOpen(true)} />
-        {children}
+        <RouteStage key={loc.pathname}>{children}</RouteStage>
       </main>
       {paletteOpen && <CommandPalette onClose={() => setPaletteOpen(false)} onNavigate={(to) => { setPaletteOpen(false); nav(to); }} />}
     </div>
@@ -463,7 +477,7 @@ export default function App() {
       <EmailLinkHandler />
       <DesktopLinkHandler />
       <DesktopDeepLinkHandler />
-      <Suspense fallback={<div role="status" style={{ padding: '2rem', opacity: 0.6 }}>Loading…</div>}>
+      <Suspense fallback={<RouteSkeleton />}>
       <Routes>
         <Route path="/login" element={<AuthRoute><LoginPage /></AuthRoute>} />
         <Route path="/signup" element={<AuthRoute><SignupPage /></AuthRoute>} />

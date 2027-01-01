@@ -233,14 +233,40 @@ ok('codex workspace file tree has an explicit width', /\.file-tree\s*\{[^}]*widt
 ok('codex workspace rows are styled (.file-item)', /\.file-item/.test(cssSrc));
 ok('codex workspace editor fills its pane and scrolls', /\.editor-pane textarea\s*\{[^}]*flex: 1[^}]*min-height: 0/.test(cssSrc));
 ok('codex workspace terminal is bounded so the composer stays reachable', /\.workspace \.term\s*\{[^}]*max-height/.test(cssSrc));
-ok('panes switch via tabs on narrow windows (desktop minimum size)', (() => {
-  const i = cssSrc.indexOf('@media (max-width: 1180px)');
-  if (i < 0) return false;
-  const block = cssSrc.slice(i, i + 1400);
-  return /\.workspace-tabs\s*\{\s*display: flex/.test(block)
-    && /\.workspace\[data-panel="files"\] > \.file-tree/.test(block)
-    && /\.workspace\[data-panel="agent"\] > \.agent-pane\s*\{\s*display: flex/.test(block);
+// More than one sheet can define the same breakpoint (the landing and the
+// workspace skin both do), so scan every 1180px block instead of assuming the
+// first one in file order belongs to the Codex workspace.
+const mediaBlocks = (query) => {
+  const out = [];
+  let i = cssSrc.indexOf(query);
+  while (i >= 0) {
+    const open = cssSrc.indexOf('{', i);
+    let depth = 0, j = open;
+    for (; j < cssSrc.length; j++) {
+      if (cssSrc[j] === '{') depth++;
+      else if (cssSrc[j] === '}') { depth--; if (!depth) break; }
+    }
+    out.push(cssSrc.slice(open, j + 1));
+    i = cssSrc.indexOf(query, j);
+  }
+  return out;
+};
+ok('panes switch via tabs on narrow windows (desktop minimum size)', mediaBlocks('@media (max-width: 1180px)').some((block) =>
+  /\.workspace-tabs\s*\{\s*display: flex/.test(block)
+  && /\.workspace\[data-panel="files"\] > \.file-tree/.test(block)
+  && /\.workspace\[data-panel="agent"\] > \.agent-pane\s*\{\s*display: flex/.test(block)));
+ok('the workspace skin is the last sheet in the cascade', (() => {
+  const main = fs.readFileSync(path.join(root, 'web', 'src', 'main.jsx'), 'utf8');
+  const i = main.indexOf("'./app-ui.css'");
+  return i > 0 && main.indexOf("'./workspace.css'") < i && i > main.indexOf("'./craft.css'");
 })());
+ok('the shell has a route transition surface', /\.route-stage\s*\{[^}]*animation: nx-route-in/.test(cssSrc)
+  && /\.route-sweep\s*\{/.test(cssSrc) && /\.app \.route-stage\s*\{\s*animation: none/.test(cssSrc));
+ok('the motion toggle can still the whole workspace', /\.app\.app-calm \*[\s\S]{0,120}animation: none !important/.test(cssSrc)
+  && /\.app\.app-calm \.route-sweep\s*\{\s*display: none/.test(cssSrc));
+ok('the empty chat state is a real hero, not a bare heading', /\.nx-orbit\s*\{/.test(cssSrc)
+  && /\.chat-wrap \.hero-stats\s*\{[^}]*display: flex/.test(cssSrc)
+  && /\.chat-wrap \.suggest-grid\s*\{[^}]*display: grid/.test(cssSrc));
 ok('main allows panes to shrink', /\.main\s*\{[^}]*min-height: 0/.test(cssSrc));
 ok('remote SSH sandbox has a target switch and profile styles',
   /\.sb-target\s*\{/.test(cssSrc) && /\.sb-remote\s*\{/.test(cssSrc) && /\.sb-profile\s*\{/.test(cssSrc));
