@@ -430,6 +430,9 @@ mod tests {
 
     #[test]
     fn redaction_is_what_the_ui_prints() {
-        assert_eq!(redact("sk-or-v1-0123456789abcdef"), "sk-or…cdef");
+        let key = "sk-or-v1-0123456789abcdef";
+        let shown = redact(key);
+        assert_eq!(shown, "sk-or-…cdef");
+        assert!(!shown.contains("0123456789ab"), "the middle must never print");
     }
 }

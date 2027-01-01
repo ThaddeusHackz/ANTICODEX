@@ -31,6 +31,9 @@ allow = [
   "CC0-1.0",
   "Unlicense",
   "BSL-1.0",
+  # The Mozilla root-certificate program's data licence. Permissive, no
+  # copyleft, and the only reason it appears at all is webpki-roots.
+  "CDLA-Permissive-2.0",
 ]
 
 [[licenses.exceptions]]

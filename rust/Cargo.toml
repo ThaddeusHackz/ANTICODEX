@@ -15,10 +15,10 @@ license = "Apache-2.0"
 rust-version = "1.80"
 
 [workspace.dependencies]
-acx-motion = { path = "crates/acx-motion" }
-acx-secrets = { path = "crates/acx-secrets" }
-acx-oauth = { path = "crates/acx-oauth" }
-acx-providers = { path = "crates/acx-providers" }
+acx-motion = { version = "0.1.0", path = "crates/acx-motion" }
+acx-secrets = { version = "0.1.0", path = "crates/acx-secrets" }
+acx-oauth = { version = "0.1.0", path = "crates/acx-oauth" }
+acx-providers = { version = "0.1.0", path = "crates/acx-providers" }
 
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"

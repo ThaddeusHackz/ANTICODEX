@@ -325,7 +325,7 @@ fn respond(stream: &mut TcpStream, status: u16, title: &str, body: &str) -> std:
     );
     let response = format!(
         "HTTP/1.1 {status} {reason}\r\nContent-Type: text/html; charset=utf-8\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{}",
-        html.as_bytes().len(),
+        html.len(),
         html
     );
     stream.write_all(response.as_bytes())?;
@@ -521,7 +521,6 @@ pub use ureq_transport::UreqTransport;
 mod tests {
     use super::*;
     use std::cell::RefCell;
-    use std::io::Read as _;
     use std::net::TcpStream;
 
     struct FakeTransport {

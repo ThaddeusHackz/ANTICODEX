@@ -42,7 +42,13 @@ jobs:
           echo "=== no-default-features exit: $? ===" >> /tmp/out.txt
           cargo deny --all-features check licenses bans sources >> /tmp/out.txt 2>&1
           echo "=== deny exit: $? ===" >> /tmp/out.txt
-          grep -vE '^\s*(Compiling|Checking|Downloaded|Updating|Locking|Adding)' /tmp/out.txt | tail -c 55000 > /tmp/body.md
+          cargo run -q -p acx-harness-cli -- providers >> /tmp/out.txt 2>&1
+          echo "=== providers exit: $? ===" >> /tmp/out.txt
+          cargo run -q -p acx-harness-cli -- spring >> /tmp/out.txt 2>&1
+          echo "=== spring exit: $? ===" >> /tmp/out.txt
+          cargo fmt --all >> /tmp/out.txt 2>&1
+          git diff > /tmp/fmt.patch
+          grep -vE '^\s*(Compiling|Checking|Downloaded|Updating|Locking|Adding)' /tmp/out.txt | tail -c 45000 > /tmp/body.md
       - name: post diagnostics to the pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -54,3 +60,9 @@ jobs:
             echo '```'
           } > /tmp/comment.md
           gh api -X POST "repos/${{ github.repository }}/issues/76/comments" -F body=@/tmp/comment.md
+      - name: post the rustfmt patch
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          { echo "### rustfmt patch (automated)"; echo '```diff'; head -c 45000 /tmp/fmt.patch; echo '```'; } > /tmp/fmt.md
+          gh api -X POST "repos/${{ github.repository }}/issues/76/comments" -F body=@/tmp/fmt.md
