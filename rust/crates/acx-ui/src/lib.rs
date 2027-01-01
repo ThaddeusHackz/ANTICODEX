@@ -946,7 +946,10 @@ mod tests {
     #[test]
     fn a_window_only_asks_for_frames_when_a_frame_would_show_something() {
         let mut nib = Nib::new(MotionPreference::Full);
-        assert!(!nib.wants_frames(), "an idle mascot must not animate forever");
+        assert!(
+            !nib.wants_frames(),
+            "an idle mascot must not animate forever"
+        );
         nib.set_mood(Mood::Sleeping);
         assert!(!nib.wants_frames());
         nib.set_mood(Mood::RunningTool);

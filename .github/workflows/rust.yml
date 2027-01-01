@@ -58,10 +58,14 @@ jobs:
         run: cargo run -q -p acx-harness-cli -- spring | tail -2
 
   window:
-    name: window (linux, xvfb)
-    runs-on: ubuntu-latest
+    name: window (${{ matrix.os }})
     # A first GPUI build compiles a renderer and a windowing stack from scratch.
     timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v4
       - uses: dtolnay/rust-toolchain@stable
@@ -69,6 +73,7 @@ jobs:
         with:
           workspaces: rust
       - name: the native libraries GPUI needs on Linux
+        if: runner.os == 'Linux'
         # The list is GPUI's own linux-deps action, plus a virtual display, a
         # software Vulkan driver and ImageMagick for the screenshot.
         run: |
@@ -84,6 +89,12 @@ jobs:
         # --smoke walks Nib's moods, requests every frame and quits by itself, so
         # this proves the platform layer starts, presents and shuts down on a
         # machine with no user - not that a binary linked.
+        #
+        # Linux only: a GitHub macOS runner has a session but no window server
+        # worth trusting, and a Windows runner has no interactive desktop at all.
+        # On those two the build above is the honest claim: it compiles and
+        # links, and the frame loop is exercised on Linux.
+        if: runner.os == 'Linux'
         run: |
           xvfb-run -a -s "-screen 0 1280x800x24" bash -c '
             set -euo pipefail
@@ -95,6 +106,7 @@ jobs:
             test -s /tmp/harness-window.png
           '
       - name: keep the screenshot
+        if: runner.os == 'Linux'
         uses: actions/upload-artifact@v4
         with:
           name: harness-window-linux

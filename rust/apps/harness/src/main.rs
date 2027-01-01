@@ -22,10 +22,10 @@
 use std::time::Instant;
 
 use acx_motion::{FrameDecision, FrameGuard, MotionPreference};
-use acx_ui::{BURST_PARTICLES, HARNESS, Mood, Nib, NibPose, Theme};
+use acx_ui::{Mood, Nib, NibPose, Theme, BURST_PARTICLES, HARNESS};
 use gpui::{
-    App, Bounds, Context, IntoElement, Render, Window, WindowBounds, WindowOptions, div, prelude::*,
-    px, rgb, rgba, size,
+    div, prelude::*, px, rgb, rgba, size, App, Bounds, Context, IntoElement, Render, Window,
+    WindowBounds, WindowOptions,
 };
 use gpui_platform::application;
 
@@ -138,7 +138,11 @@ impl Render for Harness {
             self.frames,
             self.guard.worst().as_millis(),
             self.guard.overruns(),
-            if reduced { "reduced motion" } else { "full motion" },
+            if reduced {
+                "reduced motion"
+            } else {
+                "full motion"
+            },
         );
 
         div()
@@ -235,13 +239,7 @@ fn nib(theme: Theme, pose: NibPose) -> impl IntoElement {
     let mouth_width = 14.0 + 10.0 * pose.mouth.max(0.0);
     let ink = rgb(theme.mascot_ink.hex());
 
-    let eye = || {
-        div()
-            .w(px(6.0))
-            .h(px(eye_height))
-            .rounded_md()
-            .bg(ink)
-    };
+    let eye = || div().w(px(6.0)).h(px(eye_height)).rounded_md().bg(ink);
 
     // The burst: dots that appear with the celebration and vanish with it. The
     // rig owns the count; the view only cools it down to a drawable number.
@@ -254,15 +252,9 @@ fn nib(theme: Theme, pose: NibPose) -> impl IntoElement {
         .items_center()
         .gap_1()
         .child(div().h(px(lift)))
-        .child(
-            div()
-                .flex()
-                .gap_1()
-                .h(px(10.0))
-                .children((0..DRAWN_PARTICLES).map(move |_| {
-                    div().w(px(2.0)).h(px(6.0)).rounded_md().bg(dot)
-                })),
-        )
+        .child(div().flex().gap_1().h(px(10.0)).children(
+            (0..DRAWN_PARTICLES).map(move |_| div().w(px(2.0)).h(px(6.0)).rounded_md().bg(dot)),
+        ))
         .child(
             div()
                 .flex()
@@ -275,13 +267,7 @@ fn nib(theme: Theme, pose: NibPose) -> impl IntoElement {
                 .rounded_md()
                 .bg(rgb(theme.mascot.hex()))
                 .child(div().flex().gap_2().child(eye()).child(eye()))
-                .child(
-                    div()
-                        .w(px(mouth_width))
-                        .h(px(2.0))
-                        .rounded_md()
-                        .bg(ink),
-                ),
+                .child(div().w(px(mouth_width)).h(px(2.0)).rounded_md().bg(ink)),
         )
 }
 
@@ -398,16 +384,11 @@ fn main_panel(
                         .text_color(rgb(theme.text.hex()))
                         .child("The shell, not the agent"),
                 )
-                .child(
-                    div()
-                        .text_sm()
-                        .text_color(rgb(theme.muted.hex()))
-                        .child(
-                            "A window that cannot yet act is a shell. Rather than draw a fake \
+                .child(div().text_sm().text_color(rgb(theme.muted.hex())).child(
+                    "A window that cannot yet act is a shell. Rather than draw a fake \
                              transcript and grey out buttons, this one shows its own state and \
                              says what is unfinished.",
-                        ),
-                ),
+                )),
         )
 }
 
