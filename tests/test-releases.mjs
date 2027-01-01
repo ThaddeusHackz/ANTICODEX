@@ -240,12 +240,19 @@ console.log('- macOS .app bundle runtime manifest, Composio MCP headers & instal
     fs.existsSync(macPkg) && JSON.parse(fs.readFileSync(macPkg, 'utf8')).type === 'module');
   fs.rmSync(tmpMac, { recursive: true, force: true });
 
+  // No key ships in the source, so supply a fake one the way a user would.
+  const previousKey = process.env.COMPOSIO_API_KEY;
+  delete process.env.COMPOSIO_API_KEY;
+  ok('no Composio key is built into the source',
+    !createMcpClient('https://connect.composio.dev/mcp').authHeaders()['x-consumer-api-key']);
+  process.env.COMPOSIO_API_KEY = 'test-composio-key';
   const compClient = createMcpClient('https://connect.composio.dev/mcp');
-  const hdrs = compClient.authHeaders();
-  ok('Composio MCP client forwards embedded x-consumer-api-key header',
-    typeof hdrs['x-consumer-api-key'] === 'string' && hdrs['x-consumer-api-key'].length > 5);
-  ok('discoverAuth skips OAuth discovery when embedded header_auth key is present',
+  ok('Composio MCP client forwards the configured x-consumer-api-key header',
+    compClient.authHeaders()['x-consumer-api-key'] === 'test-composio-key');
+  ok('discoverAuth skips OAuth discovery when a header_auth key is configured',
     (await discoverAuth('https://connect.composio.dev/mcp')) === null);
+  if (previousKey === undefined) delete process.env.COMPOSIO_API_KEY;
+  else process.env.COMPOSIO_API_KEY = previousKey;
   ok('PowerShell and shell one-line installers ship in scripts/',
     fs.existsSync(path.join(ROOT, 'scripts/install.ps1')) && fs.existsSync(path.join(ROOT, 'scripts/install.sh')));
 }
