@@ -255,7 +255,11 @@ fn handle_connection(mut stream: TcpStream, expected_state: &str) -> Option<Resu
         }
     }
     let request = String::from_utf8_lossy(&buffer);
-    let mut parts = request.lines().next().unwrap_or_default().split_whitespace();
+    let mut parts = request
+        .lines()
+        .next()
+        .unwrap_or_default()
+        .split_whitespace();
     let method = parts.next().unwrap_or_default();
     let target = parts.next().unwrap_or_default();
     if method != "GET" || !target.starts_with(CALLBACK_PATH) {
@@ -304,7 +308,12 @@ fn handle_connection(mut stream: TcpStream, expected_state: &str) -> Option<Resu
             Some(Ok(Callback { code, state }))
         }
         _ => {
-            let _ = respond(&mut stream, 400, "No code.", "The callback carried no code.");
+            let _ = respond(
+                &mut stream,
+                400,
+                "No code.",
+                "The callback carried no code.",
+            );
             Some(Err(OAuthError::MissingCode))
         }
     }
@@ -461,7 +470,10 @@ pub fn parse_key_info(body: &Value) -> Result<KeyInfo> {
         .get("data")
         .ok_or_else(|| OAuthError::BadResponse("no `data` object".to_string()))?;
     Ok(KeyInfo {
-        label: data.get("label").and_then(Value::as_str).map(str::to_string),
+        label: data
+            .get("label")
+            .and_then(Value::as_str)
+            .map(str::to_string),
         usage: data.get("usage").and_then(Value::as_f64).unwrap_or(0.0),
         limit: data.get("limit").and_then(Value::as_f64),
         limit_remaining: data.get("limit_remaining").and_then(Value::as_f64),
@@ -530,7 +542,10 @@ mod tests {
 
     impl FakeTransport {
         fn new(replies: Vec<HttpResponse>) -> Self {
-            Self { replies: RefCell::new(replies), seen: RefCell::new(Vec::new()) }
+            Self {
+                replies: RefCell::new(replies),
+                seen: RefCell::new(Vec::new()),
+            }
         }
     }
 
@@ -575,7 +590,10 @@ mod tests {
         let url = authorize_url(
             &pkce,
             "http://127.0.0.1:43210/callback",
-            &AuthOptions { key_label: Some("ANTICODEX Harness".into()), limit: Some(12.5) },
+            &AuthOptions {
+                key_label: Some("ANTICODEX Harness".into()),
+                limit: Some(12.5),
+            },
         )
         .unwrap();
         assert!(url.starts_with("https://openrouter.ai/auth?"));
@@ -589,14 +607,21 @@ mod tests {
         ] {
             assert!(url.contains(needle), "missing {needle} in {url}");
         }
-        assert!(!url.contains("client_id"), "PKCE flow has no client registration");
+        assert!(
+            !url.contains("client_id"),
+            "PKCE flow has no client registration"
+        );
     }
 
     #[test]
     fn optional_parameters_stay_out_when_unset() {
         let pkce = Pkce::generate();
-        let url = authorize_url(&pkce, "http://127.0.0.1:1/callback", &AuthOptions::default())
-            .unwrap();
+        let url = authorize_url(
+            &pkce,
+            "http://127.0.0.1:1/callback",
+            &AuthOptions::default(),
+        )
+        .unwrap();
         assert!(!url.contains("key_label"));
         assert!(!url.contains("limit="));
     }
@@ -604,8 +629,12 @@ mod tests {
     #[test]
     fn a_non_loopback_callback_is_refused() {
         let pkce = Pkce::generate();
-        let err = authorize_url(&pkce, "https://evil.example/callback", &AuthOptions::default())
-            .unwrap_err();
+        let err = authorize_url(
+            &pkce,
+            "https://evil.example/callback",
+            &AuthOptions::default(),
+        )
+        .unwrap_err();
         assert!(matches!(err, OAuthError::Url(_)));
         assert!(authorize_url(&pkce, "", &AuthOptions::default()).is_err());
     }
@@ -631,11 +660,16 @@ mod tests {
             stream.read_to_string(&mut response).unwrap();
             response
         });
-        let result = listener.accept_code(&state, Duration::from_secs(5)).unwrap();
+        let result = listener
+            .accept_code(&state, Duration::from_secs(5))
+            .unwrap();
         assert_eq!(result.code, "code-123");
         assert_eq!(result.state.as_deref(), Some(state.as_str()));
         let response = driver.join().unwrap();
-        assert!(response.starts_with("HTTP/1.1 200"), "browser saw {response}");
+        assert!(
+            response.starts_with("HTTP/1.1 200"),
+            "browser saw {response}"
+        );
         assert!(response.contains("You can close this tab"));
     }
 
@@ -664,11 +698,14 @@ mod tests {
         std::thread::spawn(move || {
             std::thread::sleep(Duration::from_millis(60));
             let mut stream = TcpStream::connect(("127.0.0.1", port)).unwrap();
-            let request =
-                format!("GET {CALLBACK_PATH}?state=s HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n");
+            let request = format!(
+                "GET {CALLBACK_PATH}?state=s HTTP/1.1\r\nHost: x\r\nConnection: close\r\n\r\n"
+            );
             let _ = stream.write_all(request.as_bytes());
         });
-        let err = listener.accept_code("s", Duration::from_secs(5)).unwrap_err();
+        let err = listener
+            .accept_code("s", Duration::from_secs(5))
+            .unwrap_err();
         assert!(matches!(err, OAuthError::MissingCode));
     }
 
@@ -684,7 +721,9 @@ mod tests {
             );
             let _ = stream.write_all(request.as_bytes());
         });
-        let err = listener.accept_code("s", Duration::from_secs(5)).unwrap_err();
+        let err = listener
+            .accept_code("s", Duration::from_secs(5))
+            .unwrap_err();
         assert!(matches!(err, OAuthError::CallbackError(_)));
     }
 
@@ -742,7 +781,10 @@ mod tests {
 
     #[test]
     fn a_200_without_a_key_is_not_success() {
-        let transport = FakeTransport::new(vec![HttpResponse { status: 200, body: json!({}) }]);
+        let transport = FakeTransport::new(vec![HttpResponse {
+            status: 200,
+            body: json!({}),
+        }]);
         let client = OpenRouterAuth::new(transport);
         let err = client.exchange("c", &Pkce::generate()).unwrap_err();
         assert!(matches!(err, OAuthError::BadResponse(_)));

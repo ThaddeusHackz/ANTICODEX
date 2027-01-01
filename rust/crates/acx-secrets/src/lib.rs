@@ -127,7 +127,8 @@ impl SecretStore for MemoryStore {
 
     fn put(&mut self, name: &str, value: &str) -> Result<()> {
         validate_name(name)?;
-        self.entries.insert(name.to_string(), Zeroizing::new(value.to_string()));
+        self.entries
+            .insert(name.to_string(), Zeroizing::new(value.to_string()));
         Ok(())
     }
 
@@ -238,7 +239,8 @@ impl SecretStore for EncryptedStore {
 
     fn put(&mut self, name: &str, value: &str) -> Result<()> {
         validate_name(name)?;
-        self.entries.insert(name.to_string(), Zeroizing::new(value.to_string()));
+        self.entries
+            .insert(name.to_string(), Zeroizing::new(value.to_string()));
         self.save()
     }
 
@@ -264,7 +266,9 @@ fn validate_name(name: &str) -> Result<()> {
         return Err(SecretError::Io("secret name must be 1..=128 bytes".into()));
     }
     if name.chars().any(|c| c.is_control()) {
-        return Err(SecretError::Io("secret name must not contain control characters".into()));
+        return Err(SecretError::Io(
+            "secret name must not contain control characters".into(),
+        ));
     }
     Ok(())
 }
@@ -283,7 +287,13 @@ fn seal(passphrase: &str, plaintext: &[u8]) -> Result<Vec<u8>> {
     out.extend_from_slice(&nonce);
     let aad = &out[..HEADER_LEN];
     let ciphertext = cipher
-        .encrypt(XNonce::from_slice(&nonce), Payload { msg: plaintext, aad })
+        .encrypt(
+            XNonce::from_slice(&nonce),
+            Payload {
+                msg: plaintext,
+                aad,
+            },
+        )
         .map_err(|_| SecretError::Corrupt)?;
     out.extend_from_slice(&ciphertext);
     Ok(out)
@@ -301,7 +311,10 @@ fn open_sealed(passphrase: &str, bytes: &[u8]) -> Result<Zeroizing<Vec<u8>>> {
     let plaintext = cipher
         .decrypt(
             XNonce::from_slice(nonce),
-            Payload { msg: &bytes[HEADER_LEN..], aad: &bytes[..HEADER_LEN] },
+            Payload {
+                msg: &bytes[HEADER_LEN..],
+                aad: &bytes[..HEADER_LEN],
+            },
         )
         .map_err(|_| SecretError::WrongPassphrase)?;
     Ok(Zeroizing::new(plaintext))
@@ -357,7 +370,9 @@ mod keychain {
         /// Bind to a keychain service name, e.g. `"dev.anticodex.harness"`.
         #[must_use]
         pub fn new(service: impl Into<String>) -> Self {
-            Self { service: service.into() }
+            Self {
+                service: service.into(),
+            }
         }
 
         fn entry(&self, name: &str) -> Result<keyring::Entry> {
@@ -374,7 +389,9 @@ mod keychain {
             let _ = self.delete(&probe);
             match value {
                 Some(v) if v.as_str() == "ok" => Ok(()),
-                _ => Err(SecretError::KeychainUnavailable("probe did not read back".into())),
+                _ => Err(SecretError::KeychainUnavailable(
+                    "probe did not read back".into(),
+                )),
             }
         }
     }
@@ -481,8 +498,14 @@ mod tests {
         store.put("openrouter", "sk-or-v1-DO-NOT-LEAK-ME").unwrap();
         let raw = fs::read(&path).unwrap();
         let haystack = String::from_utf8_lossy(&raw);
-        assert!(!haystack.contains("DO-NOT-LEAK-ME"), "secret found in the sealed file");
-        assert!(!haystack.contains("openrouter"), "key name found in the sealed file");
+        assert!(
+            !haystack.contains("DO-NOT-LEAK-ME"),
+            "secret found in the sealed file"
+        );
+        assert!(
+            !haystack.contains("openrouter"),
+            "key name found in the sealed file"
+        );
         assert_eq!(&raw[..8], FILE_MAGIC);
         cleanup_test_dir(&dir);
     }
@@ -514,7 +537,10 @@ mod tests {
         assert!(EncryptedStore::open(&path, "passphrase").is_err());
         raw[..8].copy_from_slice(b"NOTOURS1");
         fs::write(&path, &raw).unwrap();
-        assert_eq!(EncryptedStore::open(&path, "passphrase").unwrap_err(), SecretError::Corrupt);
+        assert_eq!(
+            EncryptedStore::open(&path, "passphrase").unwrap_err(),
+            SecretError::Corrupt
+        );
         cleanup_test_dir(&dir);
     }
 
@@ -541,17 +567,22 @@ mod tests {
 
     #[test]
     fn redaction_keeps_a_hint_and_hides_the_secret() {
-        assert_eq!(redact("sk-or-v1-0123456789abcdef"), "sk-or…cdef");
+        // Six prefix characters and four suffix characters survive; the middle
+        // is what identifies the key and it never prints.
+        let shown = redact("sk-or-v1-0123456789abcdef");
+        assert_eq!(shown, "sk-or-…cdef");
+        assert!(!shown.contains("0123456789"), "the middle must never print");
         assert_eq!(redact("short"), "…");
         assert_eq!(redact(""), "…");
-        assert!(!redact("sk-or-v1-0123456789abcdef").contains("0123456789"));
     }
 
     #[test]
     fn store_modes_describe_themselves_without_overstating() {
         assert!(StoreMode::Keychain.is_os_protected());
         assert!(!StoreMode::EncryptedFile.is_os_protected());
-        assert!(StoreMode::EncryptedFile.describe().contains("not in the OS keychain"));
+        assert!(StoreMode::EncryptedFile
+            .describe()
+            .contains("not in the OS keychain"));
         assert!(StoreMode::Memory.describe().contains("disappears"));
         assert!(!StoreMode::Memory.is_persistent());
     }

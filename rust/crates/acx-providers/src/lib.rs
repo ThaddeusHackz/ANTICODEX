@@ -286,7 +286,10 @@ impl SseParser {
         self.buffer.push_str(chunk);
         let mut frames = Vec::new();
         loop {
-            let boundary = self.buffer.find("\n\n").or_else(|| self.buffer.find("\r\n\r\n"));
+            let boundary = self
+                .buffer
+                .find("\n\n")
+                .or_else(|| self.buffer.find("\r\n\r\n"));
             let Some(index) = boundary else { break };
             let is_crlf = self.buffer.as_bytes().get(index) == Some(&b'\r');
             let block: String = self.buffer.drain(..index).collect();
@@ -433,7 +436,10 @@ fn openai_events(frame: &SseFrame) -> Vec<StreamEvent> {
             usage.get("prompt_tokens").and_then(Value::as_u64),
             usage.get("completion_tokens").and_then(Value::as_u64),
         ) {
-            events.push(StreamEvent::Usage { input_tokens: input, output_tokens: output });
+            events.push(StreamEvent::Usage {
+                input_tokens: input,
+                output_tokens: output,
+            });
         }
     }
     events
@@ -488,7 +494,10 @@ fn anthropic_events(frame: &SseFrame) -> Vec<StreamEvent> {
                 .and_then(Value::as_u64);
             input
                 .map(|input_tokens| {
-                    vec![StreamEvent::Usage { input_tokens, output_tokens: 0 }]
+                    vec![StreamEvent::Usage {
+                        input_tokens,
+                        output_tokens: 0,
+                    }]
                 })
                 .unwrap_or_default()
         }
@@ -499,7 +508,10 @@ fn anthropic_events(frame: &SseFrame) -> Vec<StreamEvent> {
                 .and_then(Value::as_u64);
             output
                 .map(|output_tokens| {
-                    vec![StreamEvent::Usage { input_tokens: 0, output_tokens }]
+                    vec![StreamEvent::Usage {
+                        input_tokens: 0,
+                        output_tokens,
+                    }]
                 })
                 .unwrap_or_default()
         }
@@ -541,7 +553,10 @@ fn gemini_events(frame: &SseFrame) -> Vec<StreamEvent> {
             usage.get("promptTokenCount").and_then(Value::as_u64),
             usage.get("candidatesTokenCount").and_then(Value::as_u64),
         ) {
-            events.push(StreamEvent::Usage { input_tokens: input, output_tokens: output });
+            events.push(StreamEvent::Usage {
+                input_tokens: input,
+                output_tokens: output,
+            });
         }
     }
     events
@@ -558,7 +573,11 @@ mod tests {
             let spec = spec_for(id);
             assert_eq!(spec.id, id);
             assert!(!spec.label.is_empty());
-            assert!(spec.key_hint.ends_with('.'), "{} hint is not a sentence", spec.label);
+            assert!(
+                spec.key_hint.ends_with('.'),
+                "{} hint is not a sentence",
+                spec.label
+            );
             if id == ProviderId::Ollama {
                 assert!(!spec.requires_key);
                 assert_eq!(spec.auth, AuthStyle::None);
@@ -610,7 +629,9 @@ mod tests {
         assert!(google.contains(&("x-goog-api-key", "g-key".to_string())));
         let local = headers(spec_for(ProviderId::Ollama), None);
         assert_eq!(local.len(), 1, "a local model sends no credential");
-        assert!(!format!("{local:?}").to_lowercase().contains("authorization"));
+        assert!(!format!("{local:?}")
+            .to_lowercase()
+            .contains("authorization"));
     }
 
     #[test]
@@ -662,19 +683,28 @@ mod tests {
             &events[2],
             StreamEvent::ToolCall { id: Some(id), name, .. } if id == "c1" && name == "read_file"
         ));
-        assert_eq!(events[3], StreamEvent::Usage { input_tokens: 12, output_tokens: 7 });
+        assert_eq!(
+            events[3],
+            StreamEvent::Usage {
+                input_tokens: 12,
+                output_tokens: 7
+            }
+        );
         assert_eq!(events[4], StreamEvent::Done);
     }
 
     #[test]
     fn a_stream_that_never_reports_usage_produces_no_usage_event() {
         let mut parser = SseParser::new();
-        let frames = parser.feed("data: {\"choices\":[{\"delta\":{\"content\":\"x\"}}]}\n\ndata: [DONE]\n\n");
+        let frames = parser
+            .feed("data: {\"choices\":[{\"delta\":{\"content\":\"x\"}}]}\n\ndata: [DONE]\n\n");
         let events: Vec<StreamEvent> = frames
             .iter()
             .flat_map(|f| parse_event(Protocol::OpenAiCompatible, f))
             .collect();
-        assert!(!events.iter().any(|e| matches!(e, StreamEvent::Usage { .. })));
+        assert!(!events
+            .iter()
+            .any(|e| matches!(e, StreamEvent::Usage { .. })));
         assert!(!events.iter().any(|e| matches!(e, StreamEvent::Error(_))));
     }
 
@@ -738,7 +768,13 @@ mod tests {
         );
         let events = parse_event(Protocol::Gemini, &frames[0]);
         assert_eq!(events[0], StreamEvent::Text("yo".into()));
-        assert_eq!(events[1], StreamEvent::Usage { input_tokens: 3, output_tokens: 2 });
+        assert_eq!(
+            events[1],
+            StreamEvent::Usage {
+                input_tokens: 3,
+                output_tokens: 2
+            }
+        );
     }
 
     #[test]
@@ -746,7 +782,9 @@ mod tests {
         let mut parser = SseParser::new();
         let frames = parser.feed("data: not json\n\ndata: \n\n");
         for frame in &frames {
-            assert!(parse_event(Protocol::OpenAiCompatible, frame).is_empty() || frame.data.is_empty());
+            assert!(
+                parse_event(Protocol::OpenAiCompatible, frame).is_empty() || frame.data.is_empty()
+            );
         }
         assert!(SseParser::new().finish().is_empty());
     }

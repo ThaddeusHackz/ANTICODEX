@@ -42,13 +42,29 @@ pub struct Spring {
 
 impl Spring {
     /// Panel reveals, mascot hops, hover lifts. Slight overshoot.
-    pub const SNAPPY: Spring = Spring { stiffness: 520.0, damping: 33.0, mass: 1.0 };
+    pub const SNAPPY: Spring = Spring {
+        stiffness: 520.0,
+        damping: 33.0,
+        mass: 1.0,
+    };
     /// Large surface movement (panes morphing, drawers).
-    pub const GENTLE: Spring = Spring { stiffness: 170.0, damping: 26.0, mass: 1.0 };
+    pub const GENTLE: Spring = Spring {
+        stiffness: 170.0,
+        damping: 26.0,
+        mass: 1.0,
+    };
     /// Success bursts and approval nudges. Deliberate overshoot.
-    pub const BOUNCY: Spring = Spring { stiffness: 430.0, damping: 18.0, mass: 1.0 };
+    pub const BOUNCY: Spring = Spring {
+        stiffness: 430.0,
+        damping: 18.0,
+        mass: 1.0,
+    };
     /// Reduced motion and one-shot corrections: converges in one frame.
-    pub const INSTANT: Spring = Spring { stiffness: 4000.0, damping: 200.0, mass: 1.0 };
+    pub const INSTANT: Spring = Spring {
+        stiffness: 4000.0,
+        damping: 200.0,
+        mass: 1.0,
+    };
 
     /// Build a spring. Panics on a non-positive mass, which is a programming
     /// error rather than a runtime condition.
@@ -57,7 +73,11 @@ impl Spring {
         assert!(mass > 0.0, "spring mass must be positive");
         assert!(stiffness > 0.0, "spring stiffness must be positive");
         assert!(damping >= 0.0, "spring damping must not be negative");
-        Self { stiffness, damping, mass }
+        Self {
+            stiffness,
+            damping,
+            mass,
+        }
     }
 
     /// Critical damping for this spring: the smallest damping that never
@@ -131,9 +151,11 @@ impl SpringValue {
     /// A value at rest at `position`.
     #[must_use]
     pub const fn new(position: f32) -> Self {
-        Self { position, velocity: 0.0 }
+        Self {
+            position,
+            velocity: 0.0,
+        }
     }
-
 }
 
 /// Two coupled springs, for positions and sizes.
@@ -149,7 +171,10 @@ impl SpringValue2 {
     /// A point at rest.
     #[must_use]
     pub const fn new(x: f32, y: f32) -> Self {
-        Self { x: SpringValue::new(x), y: SpringValue::new(y) }
+        Self {
+            x: SpringValue::new(x),
+            y: SpringValue::new(y),
+        }
     }
 
     /// Advance both axes.
@@ -262,7 +287,12 @@ impl FrameGuard {
     /// A guard with an explicit per-frame budget.
     #[must_use]
     pub fn new(budget: Duration) -> Self {
-        Self { budget, worst: Duration::ZERO, frames: 0, overruns: 0 }
+        Self {
+            budget,
+            worst: Duration::ZERO,
+            frames: 0,
+            overruns: 0,
+        }
     }
 
     /// Record a frame and decide the next one.
@@ -339,7 +369,11 @@ mod tests {
     #[test]
     fn a_snappy_spring_arrives_in_under_a_second() {
         let value = run(Spring::SNAPPY, 0.0, 100.0, 60);
-        assert!((value.position - 100.0).abs() < 0.5, "got {}", value.position);
+        assert!(
+            (value.position - 100.0).abs() < 0.5,
+            "got {}",
+            value.position
+        );
         assert!(Spring::SNAPPY.is_settled(&value, 100.0));
     }
 
@@ -393,7 +427,11 @@ mod tests {
         for _ in 0..240 {
             Spring::SNAPPY.step(&mut value, -50.0, 1.0 / 60.0);
         }
-        assert!((value.position + 50.0).abs() < 0.5, "settled at {}", value.position);
+        assert!(
+            (value.position + 50.0).abs() < 0.5,
+            "settled at {}",
+            value.position
+        );
     }
 
     #[test]
@@ -415,7 +453,10 @@ mod tests {
 
     #[test]
     fn a_non_finite_state_recovers_instead_of_poisoning_the_tree() {
-        let mut value = SpringValue { position: f32::NAN, velocity: f32::INFINITY };
+        let mut value = SpringValue {
+            position: f32::NAN,
+            velocity: f32::INFINITY,
+        };
         Spring::SNAPPY.step(&mut value, 42.0, 1.0 / 60.0);
         assert_eq!(value.position, 42.0);
         assert_eq!(value.velocity, 0.0);
@@ -445,10 +486,16 @@ mod tests {
     #[test]
     fn a_late_frame_costs_exactly_one_animation_step() {
         let mut guard = FrameGuard::new(Duration::from_millis(16));
-        assert_eq!(guard.record(Duration::from_millis(8)), FrameDecision::Animate);
+        assert_eq!(
+            guard.record(Duration::from_millis(8)),
+            FrameDecision::Animate
+        );
         // Late frame, then an on-time frame: one hold, then straight back to work.
         assert_eq!(guard.record(Duration::from_millis(40)), FrameDecision::Hold);
-        assert_eq!(guard.record(Duration::from_millis(8)), FrameDecision::Animate);
+        assert_eq!(
+            guard.record(Duration::from_millis(8)),
+            FrameDecision::Animate
+        );
         assert_eq!(guard.record(Duration::from_millis(40)), FrameDecision::Hold);
         assert_eq!(guard.overruns(), 2);
         assert_eq!(guard.frames(), 4);
@@ -469,7 +516,10 @@ mod tests {
         for _ in 0..20 {
             guard.record(Duration::from_millis(90));
         }
-        assert!(!guard.is_healthy(), "20 overruns in 130 frames is not healthy");
+        assert!(
+            !guard.is_healthy(),
+            "20 overruns in 130 frames is not healthy"
+        );
         guard.reset();
         assert_eq!(guard.frames(), 0);
         assert_eq!(guard.worst(), Duration::ZERO);

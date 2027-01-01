@@ -47,6 +47,8 @@ jobs:
           cargo run -q -p acx-harness-cli -- spring >> /tmp/out.txt 2>&1
           echo "=== spring exit: $? ===" >> /tmp/out.txt
           cargo fmt --all >> /tmp/out.txt 2>&1
+          cargo fmt --all -- --check >> /tmp/out.txt 2>&1
+          echo "=== fmt --check exit: $? ===" >> /tmp/out.txt
           git diff > /tmp/fmt.patch
           grep -vE '^\s*(Compiling|Checking|Downloaded|Updating|Locking|Adding)' /tmp/out.txt | tail -c 45000 > /tmp/body.md
       - name: post diagnostics to the pull request

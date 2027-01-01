@@ -20,11 +20,9 @@ use std::process::{Command, ExitCode};
 use std::time::Duration;
 
 use acx_motion::{FrameDecision, FrameGuard, Spring, SpringValue};
-use acx_oauth::{
-    authorize_url, AuthOptions, LoopbackListener, Pkce, DEFAULT_CALLBACK_TIMEOUT,
-};
 #[cfg(feature = "http")]
 use acx_oauth::OpenRouterAuth;
+use acx_oauth::{authorize_url, AuthOptions, LoopbackListener, Pkce, DEFAULT_CALLBACK_TIMEOUT};
 use acx_providers::{chat_endpoint, headers, spec_for, ProviderId, PROVIDERS};
 use acx_secrets::{redact, EncryptedStore, MemoryStore, SecretStore, StoreMode};
 
@@ -49,7 +47,9 @@ fn main() -> ExitCode {
         "connect" => match rest.first().map(String::as_str) {
             Some("openrouter") | None => connect_openrouter(&rest[rest.len().min(1)..]),
             Some(other) => {
-                eprintln!("acx: only OpenRouter has a one-click connect so far (asked for {other}).");
+                eprintln!(
+                    "acx: only OpenRouter has a one-click connect so far (asked for {other})."
+                );
                 eprintln!("     Other providers take a key: acx providers shows what each needs.");
                 ExitCode::from(2)
             }
@@ -87,7 +87,10 @@ fn print_help() {
 }
 
 fn print_providers() {
-    println!("{:<12} {:<26} {:<9} {:<9} key", "id", "label", "protocol", "auth");
+    println!(
+        "{:<12} {:<26} {:<9} {:<9} key",
+        "id", "label", "protocol", "auth"
+    );
     for spec in PROVIDERS.iter() {
         let protocol = match spec.protocol {
             acx_providers::Protocol::OpenAiCompatible => "openai",
@@ -106,18 +109,33 @@ fn print_providers() {
             spec.label,
             protocol,
             auth,
-            if spec.requires_key { "required" } else { "not needed" }
+            if spec.requires_key {
+                "required"
+            } else {
+                "not needed"
+            }
         );
         println!("{:12} {}", "", spec.key_hint);
     }
     println!();
     println!("Streaming URLs (model-specific for Gemini):");
-    for id in [ProviderId::OpenRouter, ProviderId::Anthropic, ProviderId::Ollama] {
+    for id in [
+        ProviderId::OpenRouter,
+        ProviderId::Anthropic,
+        ProviderId::Ollama,
+    ] {
         let spec = spec_for(id);
-        println!("  {}  {}", spec.id.as_str(), chat_endpoint(spec, spec.base_url, "MODEL"));
+        println!(
+            "  {}  {}",
+            spec.id.as_str(),
+            chat_endpoint(spec, spec.base_url, "MODEL")
+        );
     }
     let google = spec_for(ProviderId::Google);
-    println!("  google  {}", chat_endpoint(google, google.base_url, "gemini-3-pro"));
+    println!(
+        "  google  {}",
+        chat_endpoint(google, google.base_url, "gemini-3-pro")
+    );
     println!();
     println!("Header shape for a keyed request (Anthropic shown):");
     for (name, value) in headers(spec_for(ProviderId::Anthropic), Some("sk-ant-REDACTED")) {
@@ -200,7 +218,9 @@ fn open_store(passphrase: Option<String>) -> Box<dyn SecretStore> {
             Err(e) => println!("secrets: the OS keychain did not answer ({e})."),
         }
     }
-    let passphrase = std::env::var("ACX_PASSPHRASE").ok().filter(|p| !p.is_empty());
+    let passphrase = std::env::var("ACX_PASSPHRASE")
+        .ok()
+        .filter(|p| !p.is_empty());
     if let Some(passphrase) = passphrase {
         let path = config_dir().join("keys.bin");
         if let Ok(store) = EncryptedStore::open(&path, passphrase) {
@@ -210,7 +230,10 @@ fn open_store(passphrase: Option<String>) -> Box<dyn SecretStore> {
     }
     let mode = StoreMode::Memory;
     println!("secrets: {}", mode.describe());
-    println!("         set ACX_PASSPHRASE to seal keys in {} instead.", config_dir().join("keys.bin").display());
+    println!(
+        "         set ACX_PASSPHRASE to seal keys in {} instead.",
+        config_dir().join("keys.bin").display()
+    );
     Box::new(MemoryStore::new())
 }
 
@@ -268,7 +291,10 @@ fn connect_openrouter(args: &[String]) -> ExitCode {
         }
     };
     let pkce = Pkce::generate();
-    let options = AuthOptions { key_label: label, limit };
+    let options = AuthOptions {
+        key_label: label,
+        limit,
+    };
     let url = match authorize_url(&pkce, &listener.callback_url(), &options) {
         Ok(url) => url,
         Err(e) => {
@@ -283,7 +309,11 @@ fn connect_openrouter(args: &[String]) -> ExitCode {
         println!("(could not open a browser here — open the URL above yourself)");
     }
     println!();
-    println!("waiting up to {}s for the callback on {} …", timeout.as_secs(), listener.callback_url());
+    println!(
+        "waiting up to {}s for the callback on {} …",
+        timeout.as_secs(),
+        listener.callback_url()
+    );
     let callback = match listener.accept_code(pkce.state(), timeout) {
         Ok(callback) => callback,
         Err(e) => {
@@ -302,7 +332,11 @@ fn connect_openrouter(args: &[String]) -> ExitCode {
                     eprintln!("acx: could not store the key: {e}");
                     return ExitCode::FAILURE;
                 }
-                println!("connected. key {} ({})", redact(issued.key.as_str()), store.mode().describe());
+                println!(
+                    "connected. key {} ({})",
+                    redact(issued.key.as_str()),
+                    store.mode().describe()
+                );
                 match client.key_info(issued.key.as_str()) {
                     Ok(info) => print_key_info(&info),
                     Err(e) => println!("(usage not readable yet: {e})"),
@@ -351,7 +385,10 @@ fn print_key_info(info: &acx_oauth::KeyInfo) {
         Some(remaining) => println!("remaining:  ${remaining:.2}"),
         None => println!("remaining:  unlimited"),
     }
-    println!("free tier:  {}", if info.is_free_tier { "yes" } else { "no" });
+    println!(
+        "free tier:  {}",
+        if info.is_free_tier { "yes" } else { "no" }
+    );
 }
 
 fn key_info() -> ExitCode {
@@ -395,12 +432,18 @@ fn disconnect() -> ExitCode {
     match store.delete(OPENROUTER_SLOT) {
         Ok(true) => {
             println!("removed the local copy of the OpenRouter key.");
-            println!("a user key cannot revoke itself — revoke it here: {}", acx_oauth::DISCONNECT_URL);
+            println!(
+                "a user key cannot revoke itself — revoke it here: {}",
+                acx_oauth::DISCONNECT_URL
+            );
             ExitCode::SUCCESS
         }
         Ok(false) => {
             println!("nothing stored; nothing to remove.");
-            println!("if the key exists elsewhere, revoke it here: {}", acx_oauth::DISCONNECT_URL);
+            println!(
+                "if the key exists elsewhere, revoke it here: {}",
+                acx_oauth::DISCONNECT_URL
+            );
             ExitCode::SUCCESS
         }
         Err(e) => {
@@ -433,6 +476,9 @@ mod tests {
         let key = "sk-or-v1-0123456789abcdef";
         let shown = redact(key);
         assert_eq!(shown, "sk-or-…cdef");
-        assert!(!shown.contains("0123456789ab"), "the middle must never print");
+        assert!(
+            !shown.contains("0123456789ab"),
+            "the middle must never print"
+        );
     }
 }
