@@ -87,7 +87,7 @@ fn print_help() {
 }
 
 fn print_providers() {
-    println!("{:<12} {:<26} {:<9} {:<9} {}", "id", "label", "protocol", "auth", "key");
+    println!("{:<12} {:<26} {:<9} {:<9} key", "id", "label", "protocol", "auth");
     for spec in PROVIDERS.iter() {
         let protocol = match spec.protocol {
             acx_providers::Protocol::OpenAiCompatible => "openai",

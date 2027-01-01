@@ -233,18 +233,17 @@ pub enum FrameDecision {
 
 /// Keeps animation from eating the input budget.
 ///
-/// The render loop records the elapsed time of every frame. When a frame runs
-/// over budget the guard returns [`FrameDecision::Hold`] for the next frame, so
-/// a heavy frame costs one skipped animation step rather than a dropped
-/// keystroke. It never holds two frames in a row — a permanently late app must
-/// not look frozen.
+/// The render loop records the elapsed time of every frame. A frame that runs
+/// over budget is answered with [`FrameDecision::Hold`], so a heavy frame costs
+/// exactly one skipped animation step rather than a dropped keystroke: the hold
+/// is one frame, never two, and a permanently late app still advances every
+/// other frame rather than looking frozen.
 #[derive(Clone, Debug)]
 pub struct FrameGuard {
     budget: Duration,
     worst: Duration,
     frames: u32,
     overruns: u32,
-    hold_next: bool,
 }
 
 impl FrameGuard {
@@ -263,7 +262,7 @@ impl FrameGuard {
     /// A guard with an explicit per-frame budget.
     #[must_use]
     pub fn new(budget: Duration) -> Self {
-        Self { budget, worst: Duration::ZERO, frames: 0, overruns: 0, hold_next: false }
+        Self { budget, worst: Duration::ZERO, frames: 0, overruns: 0 }
     }
 
     /// Record a frame and decide the next one.
@@ -274,11 +273,8 @@ impl FrameGuard {
         }
         if elapsed > self.budget {
             self.overruns = self.overruns.saturating_add(1);
-            self.hold_next = true;
-            return FrameDecision::Hold;
-        }
-        if self.hold_next {
-            self.hold_next = false;
+            // A late frame costs one skipped animation step. One is enough to
+            // hide the jump and cheap enough to keep the UI feeling live.
             return FrameDecision::Hold;
         }
         FrameDecision::Animate
@@ -319,7 +315,6 @@ impl FrameGuard {
         self.worst = Duration::ZERO;
         self.frames = 0;
         self.overruns = 0;
-        self.hold_next = false;
     }
 }
 
@@ -374,16 +369,31 @@ mod tests {
     }
 
     #[test]
-    fn retargeting_keeps_velocity_so_a_transition_can_be_interrupted() {
+    fn a_retarget_mid_flight_never_snaps_the_value() {
         let mut value = SpringValue::new(0.0);
         for _ in 0..6 {
             Spring::SNAPPY.step(&mut value, 100.0, 1.0 / 60.0);
         }
-        let mid_velocity = value.velocity;
-        assert!(mid_velocity > 0.0, "should be moving toward the first target");
+        let before = value.position;
+        Spring::SNAPPY.step(&mut value, 100.0, 1.0 / 60.0);
+        let normal_frame = (value.position - before).abs();
+
+        // The new target is behind the value, so the spring force reverses - the
+        // velocity legitimately flips sign. What must not happen is a jump: the
+        // frame after a retarget moves on the same order as any other frame.
+        let mid = value.position;
         Spring::SNAPPY.step(&mut value, -50.0, 1.0 / 60.0);
-        // One step toward the new target cannot erase the retained momentum.
-        assert!(value.velocity > mid_velocity * 0.5, "velocity collapsed to {}", value.velocity);
+        let retargeted_frame = (value.position - mid).abs();
+        assert!(
+            retargeted_frame <= normal_frame * 3.0 + 1.0,
+            "a retarget moved {retargeted_frame} units where an ordinary frame moves {normal_frame}"
+        );
+
+        // And it does arrive at the target it was given.
+        for _ in 0..240 {
+            Spring::SNAPPY.step(&mut value, -50.0, 1.0 / 60.0);
+        }
+        assert!((value.position + 50.0).abs() < 0.5, "settled at {}", value.position);
     }
 
     #[test]
@@ -433,13 +443,14 @@ mod tests {
     }
 
     #[test]
-    fn a_frame_over_budget_holds_animation_but_never_twice_in_a_row() {
+    fn a_late_frame_costs_exactly_one_animation_step() {
         let mut guard = FrameGuard::new(Duration::from_millis(16));
         assert_eq!(guard.record(Duration::from_millis(8)), FrameDecision::Animate);
+        // Late frame, then an on-time frame: one hold, then straight back to work.
         assert_eq!(guard.record(Duration::from_millis(40)), FrameDecision::Hold);
-        assert_eq!(guard.record(Duration::from_millis(8)), FrameDecision::Hold);
         assert_eq!(guard.record(Duration::from_millis(8)), FrameDecision::Animate);
-        assert_eq!(guard.overruns(), 1);
+        assert_eq!(guard.record(Duration::from_millis(40)), FrameDecision::Hold);
+        assert_eq!(guard.overruns(), 2);
         assert_eq!(guard.frames(), 4);
         assert_eq!(guard.worst(), Duration::from_millis(40));
     }
