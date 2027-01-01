@@ -191,7 +191,7 @@ fn open_store(passphrase: Option<String>) -> Box<dyn SecretStore> {
     }
     #[cfg(feature = "keychain")]
     {
-        let store = acx_secrets::KeychainStore::new(SERVICE);
+        let mut store = acx_secrets::KeychainStore::new(SERVICE);
         match store.probe() {
             Ok(()) => {
                 println!("secrets: {}", store.mode().describe());

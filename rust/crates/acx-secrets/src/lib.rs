@@ -156,6 +156,7 @@ struct StoreFile {
 /// The key is Argon2id(passphrase, salt, m=19456 KiB, t=2, p=1, 32 bytes). The
 /// header is authenticated as associated data, so a swapped salt is a failure,
 /// not a silent decrypt with the wrong key.
+#[derive(Debug)]
 pub struct EncryptedStore {
     path: PathBuf,
     passphrase: Zeroizing<String>,
@@ -274,7 +275,7 @@ fn seal(passphrase: &str, plaintext: &[u8]) -> Result<Vec<u8>> {
     rand::rngs::OsRng.fill_bytes(&mut salt);
     rand::rngs::OsRng.fill_bytes(&mut nonce);
     let key = derive_key(passphrase, &salt)?;
-    let cipher = XChaCha20Poly1305::new_from_slice(&key)
+    let cipher = XChaCha20Poly1305::new_from_slice(&key[..])
         .map_err(|e| SecretError::Io(format!("cipher init failed: {e}")))?;
     let mut out = Vec::with_capacity(HEADER_LEN + plaintext.len() + 16);
     out.extend_from_slice(FILE_MAGIC);
@@ -295,7 +296,7 @@ fn open_sealed(passphrase: &str, bytes: &[u8]) -> Result<Zeroizing<Vec<u8>>> {
     let salt = &bytes[8..8 + SALT_LEN];
     let nonce = &bytes[8 + SALT_LEN..HEADER_LEN];
     let key = derive_key(passphrase, salt)?;
-    let cipher = XChaCha20Poly1305::new_from_slice(&key)
+    let cipher = XChaCha20Poly1305::new_from_slice(&key[..])
         .map_err(|e| SecretError::Io(format!("cipher init failed: {e}")))?;
     let plaintext = cipher
         .decrypt(
@@ -366,7 +367,7 @@ mod keychain {
 
         /// Write, read back and delete a probe entry. Called at startup so the
         /// UI can say "the keychain works" instead of assuming it.
-        pub fn probe(&self) -> Result<()> {
+        pub fn probe(&mut self) -> Result<()> {
             let probe = format!("probe-{}", std::process::id());
             self.put(&probe, "ok")?;
             let value = self.get(&probe)?;

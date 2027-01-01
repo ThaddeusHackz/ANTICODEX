@@ -166,9 +166,10 @@ impl SpringValue2 {
 }
 
 /// What the user (or the OS) asked animation to do.
-#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
 pub enum MotionPreference {
     /// Everything: springs, staggered reveals, particles.
+    #[default]
     Full,
     /// No particles, no transform animation, no colour sweeps. Opacity and
     /// state changes still happen — instantly.
@@ -218,12 +219,6 @@ impl MotionPreference {
         } else {
             None
         }
-    }
-}
-
-impl Default for MotionPreference {
-    fn default() -> Self {
-        MotionPreference::Full
     }
 }
 

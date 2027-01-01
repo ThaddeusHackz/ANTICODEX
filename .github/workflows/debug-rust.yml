@@ -9,7 +9,7 @@ on:
   # workflow_dispatch needs the file on the default branch, which this branch is
   # not, so a push to this file is the trigger. Temporary, like the file.
   push:
-    paths: ['.github/workflows/debug-rust.yml']
+    paths: ['.github/workflows/debug-rust.yml', 'rust/**']
   workflow_dispatch:
 
 permissions:
@@ -25,6 +25,7 @@ jobs:
       - uses: dtolnay/rust-toolchain@stable
         with:
           components: clippy
+      - uses: taiki-e/install-action@cargo-deny
       - name: compile and collect diagnostics
         working-directory: rust
         run: |
@@ -37,7 +38,11 @@ jobs:
           echo "=== test build exit: $? ===" >> /tmp/out.txt
           cargo test --workspace --all-features >> /tmp/out.txt 2>&1
           echo "=== test exit: $? ===" >> /tmp/out.txt
-          tail -c 55000 /tmp/out.txt > /tmp/body.md
+          cargo test --workspace --no-default-features >> /tmp/out.txt 2>&1
+          echo "=== no-default-features exit: $? ===" >> /tmp/out.txt
+          cargo deny --all-features check licenses bans sources >> /tmp/out.txt 2>&1
+          echo "=== deny exit: $? ===" >> /tmp/out.txt
+          grep -vE '^\s*(Compiling|Checking|Downloaded|Updating|Locking|Adding)' /tmp/out.txt | tail -c 55000 > /tmp/body.md
       - name: post diagnostics to the pull request
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
