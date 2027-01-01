@@ -6,6 +6,10 @@ name: debug-rust
 # workflow is green.
 
 on:
+  # workflow_dispatch needs the file on the default branch, which this branch is
+  # not, so a push to this file is the trigger. Temporary, like the file.
+  push:
+    paths: ['.github/workflows/debug-rust.yml']
   workflow_dispatch:
 
 permissions:
