@@ -320,12 +320,6 @@ console.log('\n- pages are wired -');
 // --- installers -------------------------------------------------------------
 console.log('\n- installers -');
 {
-  const macScript = read('desktop/package-mac.mjs');
-  ok('the macOS packager refuses to claim a signature it cannot make', /unsigned/i.test(macScript) && /codesign/.test(macScript));
-  ok('…and names what only macOS can do', /notarytool/.test(macScript) && /hdiutil/.test(macScript));
-  ok('…and rebuilds the renderer first', /npm', \['run', 'build'\]/.test(macScript) && /--skip-build/.test(macScript));
-  const winScript = read('desktop/package-win.mjs');
-  ok('the Windows packager keeps the skill atlas in the bundle', /skills-atlas/.test(winScript));
 
   const iosDir = path.join(ROOT, 'web', 'ios');
   // `dist/` is build output and gitignored, so a fresh checkout has no iOS asset

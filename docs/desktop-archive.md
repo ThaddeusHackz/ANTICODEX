@@ -24,11 +24,11 @@ Supporting, **not** desktop apps, and **not** in the deletion manifest: `bin/ant
 `sdk/` (`@anticodex/sdk`), `web/` (the site, incl. `web/ios/App` Capacitor target), `api/`,
 `relay/`, `supabase/`, `data/`, `skills/`.
 
-## 2. Name collision that must be resolved
+## 2. Name collision, now resolved
 
-`desktop/package.json` already claims **`productName: "ANTICODEX Harness"`** for the
-website-connected app. The standalone Harness in the new lineup cannot share that name. When the
-Electron apps go, the name is freed for the real standalone Harness, and App 1 becomes plain
+`desktop/package.json` claimed **`productName: "ANTICODEX Harness"`** for the website-connected
+app, which the standalone Harness cannot share. With the Electron apps gone the name is free:
+the standalone Harness owns "ANTICODEX Harness", and the website-as-an-app is plain
 **ANTICODEX**.
 
 ## 3. Release pipeline attached to them
@@ -44,24 +44,40 @@ Electron apps go, the name is freed for the real standalone Harness, and App 1 b
 | `grokbot` | ~333 | `grokbot/` matrix | version gate |
 | `cli-sdk` | ~426 | CLI + SDK | **kept** — not a desktop app |
 
-## 4. Tests that exist only because of these apps
+## 4. Tests that existed only because of these apps - and what was done
 
-`tests/` is the repo contract (`AGENTS.md`: *tests are the contract*), and three suites are
-bound to Electron internals:
+`tests/` is the repo contract (`AGENTS.md`: *tests are the contract*), so deleting the apps
+meant touching every suite that reached into them. The real blast radius was larger than the
+first draft of this document said: **ten files**, not three.
 
-| Suite | Lines | What it pins |
+| File | Why it touched Electron | What changed |
 |---|---|---|
-| `tests/test-desktop.mjs` | 869 | 233 assertions importing `desktop/keychain.mjs` and `desktop/updater.mjs`: in-process bridge parity with the website, key encryption honesty, LAN gateway discovery, updater version comparison |
-| `tests/test-desktop-accounts.mjs` | — | website↔desktop account bridging |
-| `tests/test-grokbot.mjs` | — | the bot messenger's loopback server and UI |
+| `tests/test-desktop.mjs` (869 lines, 233 assertions) | imported `desktop/keychain.mjs` and `desktop/updater.mjs` | archived with the app |
+| `tests/test-desktop-accounts.mjs` | website↔desktop account bridging | archived |
+| `tests/test-grokbot.mjs` | the bot messenger's loopback server | archived |
+| `tests/test-api.mjs` | `node --check desktop/main.mjs` + `package-win.mjs` | assertion removed |
+| `tests/test-atlas.mjs` | read the macOS/Windows packagers | installer block removed (the iOS block stays) |
+| `tests/test-agent.mjs` | read `desktop/main.mjs` for the `diagnose` op | assertion removed; the Glasser sweep now covers `rust/` instead of `desktop/` |
+| `tests/test-releases.mjs` | imported `desktop/updater.mjs`, read the four packagers | updater and packager blocks removed; the asset-matcher and publish-gate assertions stay |
+| `tests/test-smoke.mjs` | manifest MIME check against `desktop/main.mjs` | narrowed to `server.mjs` |
+| `tests/test-transform-starter.mjs` | imported `desktop/website-account.mjs` | the two Electron window tests removed |
+| `tests/test-universal-tools.mjs` | imported `desktop/keychain.mjs` | keychain-mirror test removed; the vault tests stay |
+| `tests/test-web.mjs` | asserted `desktop/main.mjs` + `desktop/package.json` exist | entries removed |
 
-Deleting the apps without addressing these turns `npm test` red on purpose. So the manifest below
-has a decision attached to it: **retire the suites into the archive tag** (they are preserved
-there) and let the Rust crates own equivalent coverage — `acx-secrets` for key storage honesty,
-`acx-agent`/`acx-fs` for parity, `xtask` for update-manifest comparison. Until those crates have
-tests, the coverage genuinely does not exist, and this document says so rather than pretending.
+**Coverage that is genuinely gone** until the Rust crates replace it: keychain encryption
+honesty, in-process bridge parity for the packaged app, the updater's product matching and
+download staging, and the messenger's loopback server. `acx-secrets` now owns the first of
+those; `xtask` will own the update-manifest comparison; the rest returns with the apps.
 
-## 5. Deletion manifest — awaiting "yes"
+Also removed: `docs/DESKTOP-SIGNIN.md`, the `package:*` / `release:*` / `test:desktop` npm
+scripts, the desktop entries in `scripts/bump-release-version.mjs` and
+`scripts/verify-release.mjs`, and the GROK BOT screenshot step in
+`scripts/capture-screenshots.mjs`.
+
+## 5. Deletion manifest - EXECUTED
+
+Approved by the owner ("continue and start"). Everything below is gone from the working
+tree and recoverable from `archive/electron-desktop-3.2.1`:
 
 ```
 desktop/                                  (17 files)
@@ -71,23 +87,20 @@ ide/                                      (5 files)
 tests/test-desktop.mjs
 tests/test-desktop-accounts.mjs
 tests/test-grokbot.mjs
-docs/DESKTOP-SIGNIN.md                    (describes the website-linked Electron signin)
+docs/DESKTOP-SIGNIN.md
 ```
 
-Then these files need edits, not deletion (they mention the paths):
+Edited, not deleted: `README.md`, `AGENTS.md`, `CHANGELOG.md`, `.gitignore`,
+`package.json`, `lib/codex-map.js`, `lib/shared-vault.js`, `scripts/run-tests.mjs`,
+`scripts/bump-release-version.mjs`, `scripts/verify-release.mjs`,
+`scripts/capture-screenshots.mjs`, `scripts/split-skill-atlas.mjs`, and the eight suites
+listed above.
 
-- `README.md` (tree listing / feature claims), `AGENTS.md` (repo map + "desktop backend" role),
-  `scripts/run-tests.mjs` (suite groups `desktop & apps`, `grokbot`), root `package.json` scripts,
-  `lib/release-assets.js` if it maps desktop asset names, `CHANGELOG.md` (new entry, old entries
-  stay), `docs/ENGINEERING-NOTES.md` if it references the Electron build.
-
-Not touched at all: everything under `web/`, `api/`, `server.mjs`, `vercel.json`, the other
-suites, and the current `arena/d0f86dd5-anticodex` work.
+Not touched: everything under `web/`, `api/`, `server.mjs`, `vercel.json`, `bin/`, `sdk/`,
+and every other suite.
 
 ## 6. Why archive-then-delete rather than delete outright
 
-The three apps are ~30 files of behaviour documentation we are about to reimplement — computer-use,
-keychain and updater logic, the bot messenger's loopback server, packaging gates. The tag keeps
-that readable while `main` stops pretending it is a product. Nothing is lost by deleting them from
-the working tree, and nothing is gained by leaving three dead Electron shells in the release
-pipeline.
+The three apps were ~30 files of behaviour documentation we are about to reimplement -
+computer-use, keychain and updater logic, the bot messenger's loopback server, packaging
+gates. The tag keeps that readable while `main` stops pretending it is a product.

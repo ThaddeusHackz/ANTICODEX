@@ -592,13 +592,6 @@ async function main() {
     ['command-r-08-2024', 'command-r7b-12-2024'].every((id) => find('cohere').includes(id)) &&
     find('bedrock').includes('amazon.nova-2-lite-v1:0') &&
     ['deepseek-v4-flash-0731', 'deepseek-r1'].every((id) => find('deepseek').includes(id)));
-  ok('desktop main + packager syntax', (() => {
-    try {
-      execFileSync(process.execPath, ['--check', 'desktop/main.mjs'], { cwd: ROOT });
-      execFileSync(process.execPath, ['--check', 'desktop/package-win.mjs'], { cwd: ROOT });
-      return true;
-    } catch { return false; }
-  })());
 
 
   // --- v2.5: search_all is account-scoped (it used to search EVERY thread) ---

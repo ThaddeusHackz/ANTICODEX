@@ -1,0 +1,74 @@
+name: rust
+
+# The Rust apps are built and tested here and nowhere else. The authoring
+# environment for this tree had no cargo and no crates.io access, so this file is
+# the only place a build may be claimed.
+
+on:
+  push:
+    branches: [main]
+    paths: ['rust/**', '.github/workflows/rust.yml']
+  pull_request:
+    paths: ['rust/**', '.github/workflows/rust.yml']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+defaults:
+  run:
+    working-directory: rust
+
+jobs:
+  test:
+    name: test (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy, rustfmt
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: rust
+      - name: clippy (warnings are errors)
+        run: cargo clippy --workspace --all-targets --all-features -- -D warnings
+      - name: unit tests
+        run: cargo test --workspace --all-features
+      - name: tests without the optional features
+        # Proves the offline path: no keychain, no HTTP, still builds and tests.
+        run: cargo test --workspace --no-default-features
+      - name: the binary actually runs
+        # A test suite can pass while the binary panics on `main`. These two
+        # commands are the difference between "compiles" and "works".
+        run: |
+          cargo run -q -p acx-harness-cli -- providers
+          cargo run -q -p acx-harness-cli -- spring
+      - name: the motion engine keeps its frame budget
+        run: cargo run -q -p acx-harness-cli -- spring | tail -2
+
+  fmt:
+    name: rustfmt
+    runs-on: ubuntu-latest
+    # ADVISORY on purpose: this tree was written without a Rust toolchain, so it
+    # has never been through rustfmt. Flip this to blocking (delete the line
+    # below) as soon as one green run has reformatted the workspace.
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: rustfmt
+      - run: cargo fmt --all -- --check
+
+  licences:
+    name: licences (cargo-deny)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: taiki-e/install-action@cargo-deny
+      - run: cargo deny --all-features check licenses bans sources

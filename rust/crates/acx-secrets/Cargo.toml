@@ -1,0 +1,23 @@
+[package]
+name = "acx-secrets"
+description = "Secret storage with an honest answer about how well it is hidden"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+rust-version.workspace = true
+
+[features]
+default = []
+# The OS keychain path. Off by default so the crate builds and tests anywhere
+# (CI containers have no Secret Service); the shipped apps turn it on.
+keychain = ["dep:keyring"]
+
+[dependencies]
+argon2.workspace = true
+chacha20poly1305.workspace = true
+rand.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+thiserror.workspace = true
+zeroize.workspace = true
+keyring = { version = "3", optional = true }

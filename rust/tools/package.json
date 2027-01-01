@@ -1,0 +1,13 @@
+{
+  "name": "acx-rust-syntax-check",
+  "private": true,
+  "description": "Parse-only Rust check for environments that have no cargo (tree-sitter, WASM grammar)",
+  "type": "module",
+  "scripts": {
+    "check": "node syntax-check.mjs .."
+  },
+  "dependencies": {
+    "tree-sitter-wasms": "^0.1.13",
+    "web-tree-sitter": "^0.25.10"
+  }
+}

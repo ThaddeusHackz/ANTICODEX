@@ -38,7 +38,7 @@ if (!/^\d+\.\d+\.\d+$/.test(version)) {
 }
 
 // 1. versions -----------------------------------------------------------------
-const PACKAGES = ['package.json', 'web/package.json', 'desktop/package.json', 'ide/package.json', 'grokbot/package.json', 'sdk/package.json'];
+const PACKAGES = ['package.json', 'web/package.json', 'sdk/package.json'];
 for (const rel of PACKAGES) {
   let v = null;
   try { v = JSON.parse(fs.readFileSync(path.join(ROOT, rel), 'utf8')).version; } catch { /* reported below */ }

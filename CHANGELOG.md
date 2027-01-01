@@ -12,6 +12,28 @@ invented values, keys never committed, registry-only local spawning, and
 ## Unreleased
 
 ### Added
+- **Rust desktop foundation.** `rust/` is a Cargo workspace with four crates that the
+  native apps will sit on: `acx-motion` (spring physics, reduced motion, frame-budget
+  guard), `acx-secrets` (OS keychain / Argon2id + XChaCha20-Poly1305 file / memory, with an
+  honest `StoreMode`), `acx-oauth` (OpenRouter PKCE, loopback callback with our own `state`,
+  code exchange, key metadata) and `acx-providers` (eight providers, three wire protocols,
+  an SSE decoder that survives arbitrary chunk splits). `apps/harness-cli` builds the `acx`
+  binary: `acx providers`, `acx spring`, `acx connect openrouter`, `acx key-info`,
+  `acx disconnect`. None of it has been compiled yet - there is no Rust toolchain in the
+  environment it was written in, so `.github/workflows/rust.yml` is the only place a build
+  can be claimed. See `rust/FEATURES.md` for the row-by-row truth.
+
+### Removed
+- **The three Electron apps.** `desktop/` (productName "ANTICODEX Harness"), `grokbot/`
+  ("ANTICODEX GROK BOT") and `ide/` ("ANTICODEX V3Code IDE") are gone, archived intact at
+  git tag `archive/electron-desktop-3.2.1`. Five `release.yml` jobs went with them, and the
+  release pipeline now publishes the CLI and SDK tarballs only. Their suites
+  (`test-desktop`, `test-desktop-accounts`, `test-grokbot`) were archived with them, and the
+  assertions that only pinned Electron internals were dropped from `test-api`, `test-atlas`,
+  `test-agent`, `test-releases`, `test-smoke`, `test-transform-starter`,
+  `test-universal-tools` and `test-web`. `docs/desktop-archive.md` lists every file and the
+  coverage that went with it.
+
 - **v4 brand & motion kit.** The terminal-caret mark (`^_`, v3.2) is replaced by
   the interlocking split-spine **a·c** monogram - two symmetric R=14/r=7 rings
   with uniform negative-space channels on a midnight-indigo squircle. Shipped

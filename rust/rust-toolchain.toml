@@ -1,0 +1,5 @@
+# GPUI has no MSRV promise and tracks the latest stable compiler, so the
+# workspace pins a channel rather than a version. Bump deliberately.
+[toolchain]
+channel = "stable"
+components = ["rustfmt", "clippy"]

@@ -25,7 +25,7 @@ console.log('- the hosted config serves the app, not a 404 -');
   ok('a real /api/health function exists (the probe route)', fs.existsSync(path.join(ROOT, 'api/health.js')) && /bridge\.js/.test(read('api/health.js')));
   const headers = JSON.stringify(vercel.headers || []);
   ok('no wildcard CORS blanket over the API', !headers.includes('"*"') && !/Access-Control-Allow-Origin/.test(headers), headers);
-  ok('the manifest is served with a manifest MIME type locally', /application\/manifest\+json/.test(read('server.mjs')) && /application\/manifest\+json/.test(read('desktop/main.mjs')));
+  ok('the manifest is served with a manifest MIME type locally', /application\/manifest\+json/.test(read('server.mjs')));
 }
 
 console.log('- every key route answers 200 on the real server -');

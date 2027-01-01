@@ -174,18 +174,24 @@ console.log(health.version, text);
 One local-first bridge powers every surface so every fix and security policy applies everywhere at once:
 
 ```text
-┌──────────────┐  ┌───────────────────┐  ┌─────────────────┐  ┌──────────────┐  ┌───────────┐
-│  Web / PWA   │  │ ANTICODEX Harness │  │   V3Code IDE    │  │   GROK BOT   │  │ CLI / SDK │
-│ React + Vite │  │  Electron Desktop │  │ Monaco Electron │  │   Electron   │  │ Node 20+  │
-└──────┬───────┘  └─────────┬─────────┘  └────────┬────────┘  └──────┬───────┘  └─────┬─────┘
-       └────────────────────┴─────────────────────┼──────────────────┴────────────────┘
-                                                  │
-                                           api/bridge.js
-                                                  │
-                lib/ (providers · catalog · mcp · agent · workspace · daytona · authx)
-                                                  │
-                          JSON store (data/)  <->  optional Supabase (Postgres + RLS)
+┌──────────────┐   ┌───────────┐
+│  Web / PWA   │   │ CLI / SDK │
+│ React + Vite │   │ Node 20+  │
+└──────┬───────┘   └─────┬─────┘
+       └────────┬────────┘
+                │
+         api/bridge.js
+                │
+lib/ (providers · catalog · mcp · agent · workspace · daytona · authx)
+                │
+     JSON store (data/)  <->  optional Supabase (Postgres + RLS)
 ```
+
+The four native apps - ANTICODEX (the website as a PC app), Harness, BOT and IDE - are
+being rebuilt in Rust under [`rust/`](rust/README.md): GPUI for the app surfaces and `wry`
+for the one surface that renders the site. The Electron shells they replace are archived at
+the git tag `archive/electron-desktop-3.2.1`; [`docs/rust-desktop/PLAN.md`](docs/rust-desktop/PLAN.md)
+is the plan and [`rust/FEATURES.md`](rust/FEATURES.md) is the honest build status.
 
 ---
 
@@ -205,7 +211,7 @@ Tracked openly for contributors and autonomous engineering runs:
 
 1. **Chat Workspace Deep Parity:** Composer ghost-text predictions (`Tab` accept), live streaming dictation waveform, true message branching (`< 1 / N >` edit & fork), KaTeX math rendering, and side-by-side interactive Canvas with standalone app export.
 2. **Next-Gen MCP & Agent Harness:** MCP Elicitation (inline forms/links mid-tool-call), asynchronous MCP Background Tasks + Activity View, Skills over MCP, `/plugin install <git>`, scheduled `/loop` tasks, and isolated git-worktree parallel subagents.
-3. **V3Code IDE & Desktop Harness:** Split Monaco editor groups, ripgrep search/replace, hunk-by-hunk inline `Cmd+K` diffs, integrated PTY terminal, embedded Chromium WebView browser across Harness/IDE/GROK BOT, compact non-intrusive Dynamic Island status bar, and Daytona sandbox configuration across every surface.
+3. **Rust native apps (planned):** Split Monaco editor groups, ripgrep search/replace, hunk-by-hunk inline `Cmd+K` diffs, integrated PTY terminal, embedded Chromium WebView browser across Harness/IDE/GROK BOT, compact non-intrusive Dynamic Island status bar, and Daytona sandbox configuration across every surface.
 
 ---
 
@@ -222,7 +228,6 @@ The v4 identity (the interlocking `a·c` monogram) ships as vectors, raster icon
 |---|---|
 | `web/public/brand/` (17 SVGs) | Mark, lockups (static & animated), wordmark, stacked, mono (dark & light) |
 | `web/public/favicon.svg`, `icon-192/512`, `apple-touch-icon` | Browser tab, PWA, and iOS home screen |
-| `desktop/icons/icon.png/.ico/.icns` | Harness, V3Code IDE, and GROK BOT native app icons |
 | `animations/` | 60 fps MP4 & GIF reveal and loop exports |
 
 ---

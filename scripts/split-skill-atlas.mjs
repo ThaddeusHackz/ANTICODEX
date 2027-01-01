@@ -3,7 +3,7 @@
 //
 // `index.json` used to be one ~45 MB file (45k skill rows). Single files that
 // big break real package pipelines: the website deploy rejects files over
-// 25 MB, and the desktop/IDE/GROK BOT zips are slower to download and extract
+// 25 MB, and every shipped archive is slower to download and extract
 // for the same reason. The shipped artifact becomes a small `index.json`
 // manifest (`skill_shards` array) plus `index-parts/index-skills-NN.json`
 // part files, each far under the limit. `lib/skillkit.js` reassembles the

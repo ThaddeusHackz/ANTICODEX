@@ -1,0 +1,41 @@
+[workspace]
+resolver = "2"
+members = [
+  "crates/acx-motion",
+  "crates/acx-secrets",
+  "crates/acx-oauth",
+  "crates/acx-providers",
+  "apps/harness-cli",
+]
+
+[workspace.package]
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+authors = ["ANTICODEX"]
+repository = "https://github.com/ThaddeusHackz/ANTICODEX"
+rust-version = "1.80"
+
+[workspace.dependencies]
+acx-motion = { path = "crates/acx-motion" }
+acx-secrets = { path = "crates/acx-secrets" }
+acx-oauth = { path = "crates/acx-oauth" }
+acx-providers = { path = "crates/acx-providers" }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+thiserror = "1"
+rand = "0.8"
+sha2 = "0.10"
+base64 = "0.22"
+url = "2"
+zeroize = "1"
+chacha20poly1305 = "0.10"
+argon2 = "0.5"
+ureq = { version = "2.10", features = ["json"] }
+
+# Release builds carry no debug symbols; the apps are ~1 binary each.
+[profile.release]
+opt-level = 3
+lto = "thin"
+strip = "debuginfo"

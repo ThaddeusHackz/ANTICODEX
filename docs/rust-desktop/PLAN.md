@@ -5,6 +5,23 @@ Research and licence ledger: [`RESEARCH.md`](./RESEARCH.md). Archive state: [`..
 
 ---
 
+## Status
+
+| Step | State |
+|---|---|
+| 0. Inventory + archive the Electron apps | **done** - tag `archive/electron-desktop-3.2.1`, manifest executed, see [`../desktop-archive.md`](../desktop-archive.md) |
+| Foundation crates (`acx-motion`, `acx-secrets`, `acx-oauth`, `acx-providers`) | **written, unit-tested, never compiled** - no Rust toolchain in the authoring environment |
+| `acx` CLI (providers / spring / OpenRouter connect / key-info / disconnect) | **written**, same caveat |
+| Rust CI (`clippy -D warnings`, tests on three OSes, `cargo deny`) | **written** - this workflow is the first place a build can be claimed |
+| GPUI window with the mascot | **next** - deliberately after the crates, because it is the one part that cannot be syntax-verified, let alone compiled |
+
+One deliberate change to the milestone order below: the first slice ships a **CLI** over the
+shared crates rather than an empty window, so that "connect OpenRouter" is provably wired
+before a renderer exists. A window that cannot yet act would be the placeholder this project
+refuses to ship. Row-by-row truth lives in [`../../rust/FEATURES.md`](../../rust/FEATURES.md).
+
+---
+
 ## 0. Decisions on the table
 
 | Question | Decision | Why |

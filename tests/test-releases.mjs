@@ -15,7 +15,6 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { parseAssetName, pickAsset, downloadsForRelease, expectedReleaseAssets } from '../lib/release-assets.js';
-import { createUpdater } from '../desktop/updater.mjs';
 
 const ROOT = path.resolve(new URL('..', import.meta.url).pathname);
 const read = (p) => fs.readFileSync(path.join(ROOT, p), 'utf8');
@@ -125,34 +124,6 @@ console.log('- the download matrix groups every real artifact -');
   ok('a missing combination stays absent, never a dead link', partial.desktop.darwin.arm64 === undefined);
 }
 
-console.log('- the updater picks its own product from the real feed -');
-{
-  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'acx-rel-upd-'));
-  const feed = async () => ({ ok: true, json: async () => ({ tag_name: `v${V}`, body: '', published_at: '', assets: FEED.map((a) => ({ name: a.name, size: a.size, browser_download_url: a.url })) }) });
-  for (const [product, platform, arch, want] of [
-    ['desktop', 'win32', 'x64', 'ANTICODEX-HARNESS-3.2.1-win32-x64.zip'],
-    ['desktop', 'darwin', 'arm64', 'ANTICODEX-HARNESS-3.2.1-darwin-arm64.zip'],
-    ['ide', 'win32', 'x64', 'ANTICODEX-V3CODE-3.2.1-win32-x64.zip'],
-    ['grokbot', 'linux', 'x64', 'ANTICODEX-GROKBOT-3.2.1-linux-x64.zip']
-  ]) {
-    const info = await createUpdater('1.0.0', { fs, fetch: feed, platform, arch, product, userData: () => tmp }).check();
-    ok(`createUpdater(${product}) offers ${want}`, info.ok === true && info.asset === want, JSON.stringify({ asset: info.asset, error: info.error }));
-  }
-  // The regression that bricked updates: desktop download from a GROKBOT-first feed.
-  const staged = path.join(tmp, 'pending-update', 'ANTICODEX-win32-x64');
-  const spawn = () => {
-    fs.mkdirSync(staged, { recursive: true });
-    fs.writeFileSync(path.join(staged, 'ANTICODEX.exe'), 'x');
-    const h = {};
-    setTimeout(() => (h.close || []).forEach((cb) => cb(0)), 0);
-    return { on: (e, cb) => { (h[e] = h[e] || []).push(cb); }, unref() {} };
-  };
-  const up = createUpdater('1.0.0', { fs, fetch: async (u) => (String(u).includes('releases/latest') ? feed() : { ok: true, arrayBuffer: async () => new Uint8Array([1]).buffer }), platform: 'win32', arch: 'x64', userData: () => tmp, spawn });
-  const dl = await up.download();
-  ok('desktop download stages the HARNESS zip from the multi-product feed', dl.ok === true && /ANTICODEX-HARNESS-3\.2\.1-win32-x64\.zip$/.test(dl.zipPath || ''), JSON.stringify(dl));
-  fs.rmSync(tmp, { recursive: true, force: true });
-}
-
 console.log('- the publish gate refuses a partial or mislabelled release -');
 {
   const mk = () => {
@@ -203,18 +174,10 @@ console.log('- the publish gate refuses a partial or mislabelled release -');
 
 console.log('- packaging fails loudly; the workflow publishes exactly once -');
 {
-  for (const f of ['desktop/package-win.mjs', 'desktop/package-linux.mjs', 'ide/package-ide.mjs', 'grokbot/package-grokbot.mjs']) {
-    const src = read(f);
-    ok(`${f} exits non-zero when the zip fails`, /zip creation failed/.test(src) && /process\.exit\(1\)/.test(src) && !/zip skipped|zip step skipped/.test(src), f);
-  }
-  const ide = read('ide/package-ide.mjs');
-  const grok = read('grokbot/package-grokbot.mjs');
-  ok('the tar fallback never runs on Linux (GNU tar writes a tar named .zip)', /process\.platform !== 'linux'/.test(ide) && /process\.platform !== 'linux'/.test(grok));
-
   const yml = read('.github/workflows/release.yml');
   const attachSteps = (yml.match(/uses: softprops\/action-gh-release/g) || []).length;
   ok('exactly ONE job attaches to the release', attachSteps === 1, String(attachSteps));
-  ok('the publisher waits for every build job and the tests', /needs: \[windows, macos, linux, ide, grokbot, cli-sdk, tests\]/.test(yml));
+  ok('the publisher waits for every build job and the tests', /needs: \[cli-sdk, tests\]/.test(yml));
   ok('the publisher runs the verify gate before attaching', yml.indexOf('scripts/verify-release.mjs') > 0 && yml.indexOf('scripts/verify-release.mjs') < yml.indexOf('uses: softprops/action-gh-release'));
   ok('artifacts are merged from all jobs before verification', /download-artifact@v4/.test(yml) && /merge-multiple: true/.test(yml));
   ok('this suite runs in CI', /test-releases\.mjs/.test(yml) && /test-releases\.mjs/.test(read('package.json')));
