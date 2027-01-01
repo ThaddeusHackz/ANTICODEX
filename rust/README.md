@@ -16,11 +16,12 @@ runs, what does not, and what has only been compiled but never exercised.
 | `crates/acx-oauth` | OpenRouter PKCE: verifier, S256 challenge, state, loopback listener, code exchange, key info | 16 tests, green on 3 OSes (loopback exercised over a real socket); the `ureq` transport is compiled, not exercised |
 | `crates/acx-providers` | the eight providers, three wire protocols, SSE decoder, per-protocol event mapping | 13 tests, green on 3 OSes |
 | `crates/acx-ui` | theme tokens with WCAG-checked contrast, the Nib mascot rig, split ratios, staggered reveals | 21 tests, green on 3 OSes; renderer-independent by design |
+| `crates/acx-agent` | turns and streamed-message assembly, the risk-ordered approval gate, the undo journal | 22 tests, green on 3 OSes; no I/O, no network, no window |
 | `apps/harness-cli` | `acx` — providers, motion self-check, OpenRouter connect, key info, disconnect | 3 tests; the binary is executed by CI, not just linked |
 | `apps/harness` | the first GPUI window: shell layout from the theme tokens, Nib drawn from the rig, eight mood chips, reduced-motion toggle, live frame stats | builds on all three OSes; on Linux CI it opens, draws 300 frames, screenshots itself and exits 0 |
 | `apps/{bot,ide,anticodex}` | the remaining GPUI apps | **not written yet** |
 
-75 tests total. The window is deliberately thin on purpose: it draws the shell
+98 tests total. The window is deliberately thin on purpose: it draws the shell
 and the mascot and states what is missing, rather than faking a transcript with
 disabled buttons. Sessions, tools and the agent loop are the next commits.
 
@@ -58,8 +59,8 @@ pointing at `openrouter.ai/settings/keys` — a user key cannot revoke itself.
 ## CI
 
 `.github/workflows/rust.yml` is the only place a build is claimed, and it is
-green: run **53202250814** on Ubuntu, macOS and Windows — clippy with
-`-D warnings`, `cargo test --workspace --all-features` (75 tests),
+green: run **53204376534** on Ubuntu, macOS and Windows — clippy with
+`-D warnings`, `cargo test --workspace --all-features` (98 tests),
 `cargo test --workspace --no-default-features` (the offline path with no
 keychain and no HTTP), a real invocation of the `acx` binary, `cargo deny`
 (licences, bans, sources), a now-blocking `cargo fmt --check`, and a `window`

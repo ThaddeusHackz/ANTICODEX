@@ -818,7 +818,10 @@ mod tests {
 
         assert!(approvals.answer(first, Answer::Approved).is_some());
         assert_eq!(approvals.pending().len(), 1);
-        assert!(approvals.answer(first, Answer::Denied).is_none(), "double answer");
+        assert!(
+            approvals.answer(first, Answer::Denied).is_none(),
+            "double answer"
+        );
         assert_eq!(approvals.approved_count(), 1);
         assert_eq!(approvals.answered().len(), 1);
         assert_eq!(approvals.pending()[0].summary, "cargo test");
@@ -846,7 +849,10 @@ mod tests {
         let mut journal = Journal::new();
         journal.record_write("new.txt", None, "contents");
         let restore = journal.undo_last().expect("something to undo");
-        assert_eq!(restore.content, None, "a created file is removed, not emptied");
+        assert_eq!(
+            restore.content, None,
+            "a created file is removed, not emptied"
+        );
     }
 
     #[test]

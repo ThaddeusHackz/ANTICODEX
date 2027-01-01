@@ -7,7 +7,7 @@ not shown in any UI). A feature that is absent is not rendered as a disabled
 control.
 
 Everything below was compiled and tested by the `rust` workflow, run
-**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 75 unit
+**53161769784**: Ubuntu, macOS and Windows, clippy with `-D warnings`, 98 unit
 tests with all features, the same tests with no optional features, a real
 invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 
@@ -36,6 +36,9 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 | Reduced motion across the rig and panels | done | snaps every value in one tick and drops particles mid-burst |
 | Draggable split ratios (spring-tracked, clamped) | done | intent clamps instantly; the drawn value can never leave its range |
 | Staggered reveals | done | 22 ms apart, capped at 220 ms, zero under reduced motion |
+| Turn assembly from a provider stream | done | `acx-agent`, 22 tests: text, reasoning, tool arguments in fragments, usage, errors, late events |
+| Approval gate (risk-ordered, unknown tools refused) | done | policy decisions and the human answer queue are pure logic, tested without a window |
+| Undo / rewind journal | done | records writes and deletes; undo restores, rewind goes newest-first, stale marks are inert |
 
 ## Apps
 
@@ -51,8 +54,8 @@ invocation of the `acx` binary, `cargo deny`, `cargo fmt --check`.
 | Capability | State |
 |---|---|
 | Chibi mascot with eight states | **partial**: rig, moods and timing are done and tested (`acx-ui`); no art is drawn yet, because there is no window to draw it in |
-| Undo / rewind journal | **absent** |
-| Approval gate | **absent** |
+| Undo / rewind journal | **done in the core, absent in the window**: `acx-agent::Journal` is tested; nothing calls it yet |
+| Approval gate | **done in the core, absent in the window**: `acx-agent::Policy` and `Approvals` are tested; nothing asks yet |
 | Offline mode | **partial**: Ollama is in the provider table and the workspace builds with `--no-default-features`; nothing switches modes yet |
 | Themes | **absent** |
 | Auto-update | **absent** |
